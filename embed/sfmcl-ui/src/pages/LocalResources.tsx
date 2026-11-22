@@ -1,3 +1,4 @@
+import { useSessionState } from "../windowSession";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -20,6 +21,7 @@ import {
   Badge,
   Button,
   Empty,
+  ErrorBanner,
   PixelFrame,
   ResourceImage,
   TabList,
@@ -84,13 +86,16 @@ export function LocalResources({
       ? resource.kind
       : undefined;
   const detail = listOnlyKind ? undefined : resource;
-  const [kind, setKind] = useState(listOnlyKind ?? "mod");
+  const [kind, setKind] = useSessionState(
+    "LocalResources.kind",
+    listOnlyKind ?? "mod",
+  );
   const tabContent = useTabContentTransition(
     kinds.findIndex((item) => item.value === kind),
     !detail,
   );
-  const [query, setQuery] = useState("");
-  const [modPage, setModPage] = useState(0);
+  const [query, setQuery] = useSessionState("LocalResources.query", "");
+  const [modPage, setModPage] = useSessionState("LocalResources.modPage", 0);
   const [resources, setResources] = useState<Record<string, ListedResource[]>>(
     {},
   );
@@ -341,16 +346,14 @@ export function LocalResources({
           </div>
         </div>
         <TabPanel ref={tabContent} id="version-resources" value={kind}>
+          <ErrorBanner message={loading ? "" : errors[kind] || ""}>
+            <Button onClick={refresh}>重试</Button>
+          </ErrorBanner>
           {loading ? (
             <p className="loading-text" role="status">
               正在读取资源…
             </p>
-          ) : errors[kind] ? (
-            <div className="inline-error resource-error" role="alert">
-              {errors[kind]}
-              <Button onClick={refresh}>重试</Button>
-            </div>
-          ) : items.length ? (
+          ) : errors[kind] ? null : items.length ? (
             <>
               <div className="resource-list">
                 {visibleItems.map((item) => (

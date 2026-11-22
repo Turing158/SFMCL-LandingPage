@@ -3,6 +3,8 @@ import "./bridge";
 import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./src/App";
+import { OnboardingProvider } from "./src/Onboarding";
+import { initializeWindowSession } from "./src/windowSession";
 import { Provider, useApp } from "./src/store";
 import { ConfirmationDialogHost } from "./src/ConfirmationDialog";
 import { TooltipHost } from "./src/Tooltip";
@@ -54,15 +56,19 @@ function PreviewApp() {
   return (
     <>
       <div className="preview-app-surface">
-        <App />
+        <OnboardingProvider><App /></OnboardingProvider>
       </div>
       <ConfirmationDialogHost />
       <TooltipHost />
     </>
   );
 }
+const disposeWindowSession = initializeWindowSession();
 const disposeScrollbars = initializeScrollbars();
-if (import.meta.hot) import.meta.hot.dispose(disposeScrollbars);
+if (import.meta.hot) import.meta.hot.dispose(() => {
+  disposeWindowSession();
+  disposeScrollbars();
+});
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Provider><PreviewApp /></Provider>

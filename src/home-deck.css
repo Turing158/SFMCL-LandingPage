@@ -132,8 +132,6 @@ html.home-deck-open, .home-deck-open body { overflow: hidden; overscroll-behavio
 .resource-card:is(:hover, :focus-visible) .resource-art-arrow { translate: 3px 0; }
 .home-deck .resource-card-copy { flex: 1; padding: 16px 20px; }
 .home-deck .resource-card-copy h4 { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 18px; white-space: normal; overflow-wrap: anywhere; }
-.resource-card-copy h4 svg { color: #a8bd9b; opacity: 0; transition: opacity 200ms; }
-.resource-card:is(:hover, :focus-visible) h4 svg { opacity: 1; }
 .home-deck .resource-card-copy p { margin-top: 6px; font-size: 14px; }
 .home-deck .resource-footer { justify-content: center; margin-top: 16px; }
 @keyframes resource-icon-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -12px; } }
@@ -273,7 +271,6 @@ html.home-deck-open, .home-deck-open body { overflow: hidden; overscroll-behavio
   .home-deck .resource-project-art .resource-tag { bottom: 8px; left: 8px; padding: 3px 5px; }
   .home-deck .resource-card-copy { padding: 10px 7px; }
   .home-deck .resource-card-copy h4 { font-size: 14px; line-height: 1.5; }
-  .home-deck .resource-card-copy h4 svg { display: none; }
   .home-deck .resource-card-copy p { display: none; }
   .home-deck .resource-footer { margin-top: 12px; }
   .home-deck .steps-grid { grid-template-columns: 1fr; gap: 16px; }

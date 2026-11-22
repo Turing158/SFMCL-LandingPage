@@ -6,9 +6,8 @@
   animation-play-state: paused !important;
 }
 
-/* Draw one rounded canvas behind the page. The desktop corner masks and
-   inset-shadow overlay leave seams when rasterized inside a scaled iframe.
-   Keep the canvas anchored to the footer so navigation only moves content. */
+/* Use the launcher's content canvas. Its old footer backdrop covered the new
+   isolated content layer after 1.0.3 introduced a separate image background. */
 .preview-app-surface .workspace {
   isolation: isolate;
   background: var(--sidebar);
@@ -20,16 +19,10 @@
 }
 
 .preview-app-surface .workspace-footer-region::before {
-  z-index: 0;
-  box-shadow: none;
-  background-color: var(--bg);
-  background-image: var(--app-background-image, none);
-  background-size: cover;
-  background-position: center;
+  content: none;
 }
 
-.preview-app-surface .page {
-  z-index: 1;
+.preview-app-surface .workspace-content {
   border-radius: var(--workspace-corner-radius) 0 0 var(--workspace-corner-radius);
 }
 

@@ -1,0 +1,85 @@
+.workspace-content {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+}
+.workspace-content > main {
+  position: relative;
+  z-index: 1;
+}
+.content-background {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--bg);
+  pointer-events: none;
+}
+.content-background-image,
+.content-background-overlay {
+  position: absolute;
+  inset: 0;
+}
+.content-background-image {
+  background-size: cover;
+  background-position: center;
+}
+.content-background-overlay {
+  background: var(--bg);
+}
+.background-effect-hint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.background-settings-controls {
+  min-width: 0;
+}
+.background-settings .background-settings-controls > .field:first-child {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.background-settings-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(-10px);
+  visibility: hidden;
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.22, 0.8, 0.25, 1),
+    opacity 220ms ease,
+    transform 300ms cubic-bezier(0.22, 0.8, 0.25, 1),
+    visibility 0s 300ms;
+}
+.background-settings-disclosure[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition-delay: 0s;
+}
+.background-settings-disclosure-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.background-settings .background-settings-image .field {
+  margin-bottom: 0;
+}
+.background-effect-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.background-effect-label output {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.background-settings-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}

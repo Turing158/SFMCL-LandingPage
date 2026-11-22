@@ -1,5 +1,6 @@
 import type {
   Bootstrap,
+  DownloadFile,
   Settings,
   Tasks,
   Version,
@@ -47,6 +48,7 @@ const directory = "C:/Minecraft";
 const data: Bootstrap = {
   version: launcherVersion,
   dataDir: "C:/SFMCL-T",
+  backgroundPath: "/assets/minecraft-wiki/forest.webp",
   defaultDownloadCacheDir: "C:/SFMCL-T/downloads/cache",
   players: [
     {
@@ -66,6 +68,7 @@ const data: Bootstrap = {
   ],
   settings: {
     schemaVersion: 1,
+    onboardingVersion: 1,
     gameDirs: [{ name: "我的世界", path: directory }],
     activeDir: directory,
     activeVersion: "1.21.4",
@@ -100,6 +103,8 @@ const data: Bootstrap = {
     accent: "forest",
     backgroundType: "none",
     background: "",
+    backgroundOverlayOpacity: 65,
+    backgroundBlur: 0,
     hardwareAcceleration: true,
     homeCleanMode: false,
     homeNoticeLayout: "masonry",
@@ -107,6 +112,7 @@ const data: Bootstrap = {
     downloadTaskDisplay: "always",
     minecraftDownloadSource: "auto",
     downloadConcurrency: 8,
+    downloadConnectionLimit: 16,
     downloadCacheDir: "",
     microsoftClientId: "",
     closeOnLaunch: false,
@@ -184,6 +190,23 @@ const copy = <T>(value: T): T => structuredClone(value);
 // Reuse the fixed task snapshot between polls so
 // the launcher does not render its entire tree every 500 ms for identical data.
 const tasksSnapshot = copy(tasks);
+const downloadFiles = new Map(tasks.downloads.map((download) => [
+  download.id,
+  Array.from({ length: download.fileCount }, (_, index): DownloadFile => {
+    const completed = download.status === "completed" || index < download.completed;
+    const active = !completed && index < download.completed + 2;
+    const name = index === 0 ? "client.jar" : `library-${index + 1}.jar`;
+    const path = `${directory}/.minecraft/${index === 0 ? "versions/1.21.4" : "libraries"}/${name}`;
+    const total = index === 0 ? 28311552 : 1048576;
+    return {
+      spec: { url: "", path, size: total },
+      status: completed ? "completed" : active ? download.status : "queued",
+      downloaded: completed ? total : active ? Math.floor(total * .64) : 0,
+      total,
+      attempts: completed || active ? 1 : 0,
+    };
+  }),
+]));
 const gameSettings = () => copy(data.settings);
 const javaRuntime = (path: string) => ({
   path,
@@ -227,6 +250,10 @@ async function request(operation: string, payload: Payload) {
       return copy(data);
     case "tasks":
       return tasksSnapshot;
+    case "downloads.files":
+      return copy((downloadFiles.get(payload.id) || []).slice(
+        payload.offset || 0, (payload.offset || 0) + 100,
+      ));
     case "settings.save":
       data.settings = copy(payload as Settings);
       previewSuccess("设置修改成功");
@@ -353,6 +380,8 @@ async function request(operation: string, payload: Payload) {
         ? localModSamples(version.path) : [];
     }
     case "image":
+      if (payload.path === data.backgroundPath || payload.path === data.settings.background)
+        return "/assets/minecraft-wiki/forest.webp";
       return "/assets/steve.png";
     case "updates":
       return { status: "latest", currentVersion: data.version, latestVersion: data.version };

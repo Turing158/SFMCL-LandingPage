@@ -237,7 +237,7 @@ function Features({ theme }: { theme: Theme }) {
               </div>
             </div>
             <h3>下载进度，心中有数。</h3>
-            <p>下载中可调整同时下载数，侧栏随时查看进度。</p>
+            <p>大文件自动分段下载，文件与连接数分别可调。</p>
           </article>
           <article
             className="feature-card appearance-feature"
@@ -293,7 +293,7 @@ function Features({ theme }: { theme: Theme }) {
               </div>
             </div>
             <h3>有像素感，也有你的风格。</h3>
-            <p>四套主题配色，让界面更像你。</p>
+            <p>四套配色，背景透明度与虚化随心调。</p>
           </article>
         </div>
         <div className="feature-footnote">
@@ -442,7 +442,7 @@ function Resources() {
                 <ExternalLink className="resource-art-arrow" size={19} aria-hidden="true" />
               </div>
               <div className="resource-card-copy">
-                <h4>{card.title}<ExternalLink size={17} aria-hidden="true" /></h4>
+                <h4>{card.title}</h4>
                 <p>{card.desc}</p>
               </div>
             </a>
@@ -485,6 +485,7 @@ function QuickStart() {
         <div className="section-heading">
           <div>
             <h2>三步，然后出发。</h2>
+            <p>首次打开有新手引导，带你找到每个入口。</p>
           </div>
         </div>
         <div className="steps-grid">
@@ -515,8 +516,12 @@ function Faq() {
   const questions: [string, ReactNode][] = [
     ["支持哪些系统？", "Windows 10 / 11，提供 x64 与 x86 版本。"],
     ["需要安装 Java 吗？", "需要。在设置中扫描或添加 Java，选择适合游戏版本的环境。"],
-    ["支持哪些登录方式？", "Microsoft、离线与第三方登录。第三方账号不能代替正版认证。"],
+    ["支持哪些登录方式？", "Microsoft、离线、LittleSkin 与第三方登录。第三方账号不能代替正版认证。"],
     ["已有游戏可以导入吗？", <>可以。添加已有游戏目录，或拖入整合包。安装时也能直接添加目标目录。详见<Link to="/docs/modpacks" className="faq-doc-link">导入整合包</Link>。</>],
+    [
+      "如何重新查看新手引导？",
+      <>在「设置 → 启动器设置 → 新手引导」点击「重新查看引导」，跟随提示认识登录、目录、Java 和启动入口。也可阅读<Link to="/docs" className="faq-doc-link">快速上手</Link>。</>,
+    ],
     [
       "可以同时运行多个游戏吗？",
       <>

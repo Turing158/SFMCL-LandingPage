@@ -29,9 +29,11 @@ const visualControls = [
   '.home-announcement-toggle',
   '.notice-toggle',
   '.notification-deck button',
+  '.onboarding-layer button',
+  '.background-settings-actions button:last-child',
 ].join(', ');
 const visualLabels = /^(?:选择角色 |选择 |切换模型|切换预览朝向|游戏设置 |查看 .+ 本地资源|显示 |仅显示收藏版本$|移除.+筛选$|移除分类筛选$|清空|上一页$|下一页$|返回|关闭$|编辑布局$|完成编辑$|重置筛选$|清除筛选$|筛选$|收起筛选$)/;
-const deepLabels = /^(?:查看 .+ (?:详情|日志)$|查看 Minecraft .+ 安装配置$|查看文件|查看日志$|更多$|前往模组页面$|管理 )/;
+const deepLabels = /^(?:查看 .+ (?:详情|日志)$|查看 Minecraft .+ 安装配置$|查看日志$|更多$|前往模组页面$|管理 )/;
 
 type Interaction = 'visual' | 'success' | 'deep';
 function labelOf(control: Element) {
@@ -40,6 +42,8 @@ function labelOf(control: Element) {
 }
 function interactionOf(control: Element): Interaction {
   const label = labelOf(control);
+  if (['重新查看引导', '查看文件', '关闭对话框', '关闭错误提示'].includes(label))
+    return 'visual';
   if (deepLabels.test(label) || control.matches('.catalog-project-info'))
     return 'deep';
   if (control.matches(visualControls) || visualLabels.test(label))
@@ -106,7 +110,8 @@ export function initializePreviewInteractions(notify: (message: string) => void)
         control.dataset.previewInert = 'true';
       } else if (interaction === 'success') {
         // Empty forms and missing desktop prerequisites must still succeed.
-        if (control instanceof HTMLButtonElement && control.disabled)
+        if (control instanceof HTMLButtonElement && control.disabled &&
+          !control.closest('.background-settings'))
           control.disabled = false;
         if (control.getAttribute('aria-disabled') === 'true')
           control.removeAttribute('aria-disabled');
