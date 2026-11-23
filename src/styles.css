@@ -3826,6 +3826,52 @@ button.text-link {
   width: 100%;
   aspect-ratio: 7 / 4;
 }
+.launcher-preview-slot.has-holiday-controls {
+  aspect-ratio: auto;
+}
+.launcher-preview-holiday-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.launcher-preview-holiday-controls > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.launcher-preview-holiday-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  flex-shrink: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+.launcher-preview-holiday-toggle:hover {
+  background: var(--surface-soft);
+  border-color: var(--green);
+}
+.launcher-preview-holiday-toggle:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .launcher-preview-holiday-toggle { transition: none; }
+}
 .launcher-viewport {
   position: relative;
   width: 100%;
@@ -3886,6 +3932,9 @@ button.text-link {
   background: transparent;
   box-shadow: none;
 }
+.has-holiday-controls .is-expanded .launcher-preview {
+  width: min(1280px, 100%, calc((100dvh - 100px) * 1.75));
+}
 .launcher-preview-disclaimer {
   font-size: 11px;
   color: var(--muted);
@@ -3901,6 +3950,9 @@ button.text-link {
   }
   .is-expanded .launcher-preview {
     width: min(1280px, 100%, calc((100dvh - 24px) * 1.75));
+  }
+  .has-holiday-controls .is-expanded .launcher-preview {
+    width: min(1280px, 100%, calc((100dvh - 76px) * 1.75));
   }
   .launcher-preview-disclaimer {
     font-size: 11px;

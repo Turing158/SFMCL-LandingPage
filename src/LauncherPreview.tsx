@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
 import type { Theme } from "./App";
 
 export default function LauncherPreview({ theme }: { theme: Theme }) {
   const [expanded, setExpanded] = useState(false);
   const [closing, setClosing] = useState(false);
   const [scale, setScale] = useState(1);
+  const [holiday, setHoliday] = useState<{ name: string; daily: boolean } | null>(null);
   const panel = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -104,7 +106,17 @@ export default function LauncherPreview({ theme }: { theme: Theme }) {
       )
         return;
       const data = event.data;
-      if (data?.type === "sfmcl-preview-ready") syncMotion();
+      if (data?.type === "sfmcl-preview-ready") {
+        syncMotion();
+        frame.current?.contentWindow?.postMessage(
+          { type: "sfmcl-preview-holiday-query" }, location.origin,
+        );
+      }
+      if (data?.type === "sfmcl-preview-holiday-state" &&
+          typeof data.daily === "boolean") {
+        setHoliday(typeof data.name === "string"
+          ? { name: data.name, daily: data.daily } : null);
+      }
       if (data?.type === "sfmcl-preview-close" && expanded) closePreview();
       if (data?.type === "sfmcl-preview-expand") {
         if (data.expanded === true) openPreview();
@@ -140,7 +152,7 @@ export default function LauncherPreview({ theme }: { theme: Theme }) {
   }, [expanded, closePreview, openPreview, syncMotion]);
   return (
     <>
-      <div className="launcher-preview-slot">
+      <div className={`launcher-preview-slot ${holiday ? "has-holiday-controls" : ""}`}>
         <div
           ref={panel}
           className={`launcher-preview-panel ${expanded ? "is-expanded" : ""} ${closing ? "is-closing" : ""}`}
@@ -166,6 +178,21 @@ export default function LauncherPreview({ theme }: { theme: Theme }) {
                 sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
               />
             </div>
+            {holiday && (
+              <div className="launcher-preview-holiday-controls">
+                <span role="status">{holiday.name} · {holiday.daily ? "日常界面" : "节日界面"}</span>
+                <button
+                  type="button"
+                  className="launcher-preview-holiday-toggle"
+                  onClick={() => frame.current?.contentWindow?.postMessage(
+                    { type: "sfmcl-preview-holiday-toggle", daily: !holiday.daily }, location.origin,
+                  )}
+                >
+                  <RotateCcw size={15} aria-hidden="true" />
+                  {holiday.daily ? "恢复节日界面" : "切回日常界面"}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

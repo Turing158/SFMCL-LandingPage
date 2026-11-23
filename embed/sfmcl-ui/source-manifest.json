@@ -1,6 +1,6 @@
 {
   "source": "D:\\EducationalData\\rust\\SFMCL-T\\SFMCL-T",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "files": [
     {
       "path": "about.css",
@@ -20,7 +20,7 @@
     },
     {
       "path": "App.tsx",
-      "sha256": "377d42466a45cd2047f94f771b8dc7e752489c63b3a75f97b2a214f98ec56923"
+      "sha256": "8c7b8086089a579d75071847ad5b725353f121d94ebff95a5755127f04644c83"
     },
     {
       "path": "autoSave.ts",
@@ -135,6 +135,62 @@
       "sha256": "b60d43d2fa986117492ef9d02c1d4b310a76c57fd97a4ee6611f7ac0c2a371ec"
     },
     {
+      "path": "holidays/artwork.ts",
+      "sha256": "4fe92ddacca49c0ec63b87387022b33e1a955e2b8c1ee097865d8d52eacd0ad6"
+    },
+    {
+      "path": "holidays/assets/dragon-boat-steve.svg",
+      "sha256": "8b32294d346a050fbf00cacd4fe1ff1d58be7bf80201721e8f374cad5fcb7c02"
+    },
+    {
+      "path": "holidays/assets/mid-autumn-chang-e-rabbit.svg",
+      "sha256": "3bd952c07f67ea8e0fa64304f693ab5312070ab22aafa9bd5d23e34e637f02d1"
+    },
+    {
+      "path": "holidays/assets/minecraft-jack-o-lantern-front.png",
+      "sha256": "43285095327dd3e3d1e8f4ede882a888b793581ff470c0c839198e7ed3a83262"
+    },
+    {
+      "path": "holidays/assets/minecraft-jack-o-lantern.source.md",
+      "sha256": "21603b26066ac522fdcf36bba86968deef2176acac34f27871c81fd675284f35"
+    },
+    {
+      "path": "holidays/assets/spring-couplet-lettering.svg",
+      "sha256": "21a3d5b38d774c20f915dfdc09d50544f4a9708ddf30d44852622c82de909847"
+    },
+    {
+      "path": "holidays/assets/spring-fu-inverted.svg",
+      "sha256": "e1192ef549e99a96d1085d6cefa5164a66b7cece1c0067d6dfbb72392a7ece44"
+    },
+    {
+      "path": "holidays/assets/sprites.svg",
+      "sha256": "28c236a8785916dc58a8e9bb03be2d6e4244ef65b3aed7449725ebd88cdde078"
+    },
+    {
+      "path": "holidays/calendar.ts",
+      "sha256": "792de80b5a6f0d7c439fd53cc78dbecd3200f67ec43d7022717ab77298aac132"
+    },
+    {
+      "path": "holidays/HolidayDecorations.tsx",
+      "sha256": "c6ac816633784465d3a6ea9b6e2415a3566e26fc0c9e29063dfb158db11840c3"
+    },
+    {
+      "path": "holidays/HolidayProvider.tsx",
+      "sha256": "09df573713f4189058a2d340fde9326f2518798c89c3199da9d0a4ca23c121e2"
+    },
+    {
+      "path": "holidays/overlays.d.mts",
+      "sha256": "038c8d8e6c4af026c6cc4e173cfb92a7ed25c62eb1c232b459d5d196636d6d9e"
+    },
+    {
+      "path": "holidays/overlays.mjs",
+      "sha256": "0361beb2b0e896116467e267bcb280841fedc1ed2fd2b1bff0cb665fe284f5d4"
+    },
+    {
+      "path": "holidays/types.ts",
+      "sha256": "eaed758d22f24d990f8133b486cac72480451dc65d07be03982defdf0d1360b4"
+    },
+    {
       "path": "home-content.css",
       "sha256": "d13cbcaa5172c03d7cc53c09764ef22b000ae5653b862b7049fb60a1f22205b6"
     },
@@ -144,7 +200,7 @@
     },
     {
       "path": "HomeContent.tsx",
-      "sha256": "4a3886c3f80b0dae080954fce10a89f419a06fd930855fe08691022c37085ec1"
+      "sha256": "d6c1a566be088daf39dbe2b62d5f3c310368061c378ce8d98e076bf79ee29d30"
     },
     {
       "path": "homeContentConfig.ts",
@@ -176,7 +232,7 @@
     },
     {
       "path": "LaunchDock.tsx",
-      "sha256": "df88dbec498ec6c2730d56b175065cf18ac5f334b800899351be7646c1d20a0d"
+      "sha256": "9c1e95b4182d00dd44b8a1a86b36eb43668c4cc803633b98b0cf8c74a8167c46"
     },
     {
       "path": "launchState.ts",
@@ -368,7 +424,7 @@
     },
     {
       "path": "pages/ResourceSubpage.tsx",
-      "sha256": "2016f3ae3428bd27f311450d89c5bcc8f4ef7f05d65444b47ba4e1d7d915e14a"
+      "sha256": "0ac6e2e8e1b017c2da4b74bbb6f2ac655d9d91ddeec6f8b38f4295c970ae074e"
     },
     {
       "path": "pages/Settings.tsx",
@@ -380,7 +436,7 @@
     },
     {
       "path": "pages/Versions.tsx",
-      "sha256": "6c152996df9558b0e853e1dc8ab5f3b7ef9b127c369c3e941c5c22ba8ddab639"
+      "sha256": "d6cc774afd24dc1e0a59646243a4df7d3c8f22d8907f286ffaefbecac2e660fc"
     },
     {
       "path": "pages/VersionSettings.tsx",
@@ -488,7 +544,7 @@
     },
     {
       "path": "store.tsx",
-      "sha256": "10df78800f9cc673ea5fb983f8e7290464ede12a8fd46603a2c2f7fe32d28f0c"
+      "sha256": "3d481f9303ed2ebb2bddbf0df823425c7c2850ff97302f2c13d05ecb3140ff68"
     },
     {
       "path": "styles.css",
@@ -656,11 +712,11 @@
     },
     {
       "path": "windowMotion.ts",
-      "sha256": "bd1cc7ec4f7105f16688855e1d7db58885bde3501de68c4a82511bcafe3a1420"
+      "sha256": "5ab771321e112fc87b97cd05d70d00cf75bc91f7e6f8be40976ef857a2fad29f"
     },
     {
       "path": "windowSession.ts",
-      "sha256": "f0f7bff326d60a3702d544949e8a91560ca9b97f3798a0e46cda770a53de7090"
+      "sha256": "245556f3fa7e8413571db1c97a2a890596ca9181c12375037d29cccd7f4754af"
     },
     {
       "path": "WorkspaceFooter.tsx",

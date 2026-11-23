@@ -46,16 +46,20 @@ function Hero({
       const gridStyle = getComputedStyle(grid);
       const heroStyle = getComputedStyle(hero);
       const frame = parseFloat(gridStyle.getPropertyValue("--hero-preview-frame"));
+      const toolbar = grid.querySelector<HTMLElement>(".launcher-preview-holiday-controls")?.offsetHeight || 0;
+      grid.style.setProperty("--hero-preview-toolbar-height", `${toolbar}px`);
       const availableHeight = stage.clientHeight - copy.offsetHeight
         - parseFloat(heroStyle.paddingTop) - parseFloat(heroStyle.paddingBottom)
         - parseFloat(gridStyle.rowGap) - 2;
       // Fit the original 7:4 window below the actual copy, including its frame.
-      const width = Math.max(0, (availableHeight - frame) * 1.75 + frame);
+      const width = Math.max(0, (availableHeight - frame - toolbar) * 1.75 + frame);
       grid.style.setProperty("--hero-preview-max-width", `${width}px`);
     };
     const observer = new ResizeObserver(fitPreview);
     observer.observe(stage);
     observer.observe(copy);
+    const preview = grid.querySelector(".launcher-preview-slot");
+    if (preview) observer.observe(preview);
     fitPreview();
     return () => observer.disconnect();
   }, []);
@@ -210,7 +214,7 @@ function Features({ theme }: { theme: Theme }) {
               </span>
             </div>
             <h3>每个世界，各有空间。</h3>
-            <p>独立目录、游戏多开，随时切换与管理。</p>
+            <p>独立目录与游戏多开，托盘恢复接着玩。</p>
           </article>
           <article className="feature-card download-feature">
             <div className="card-label">
@@ -293,7 +297,7 @@ function Features({ theme }: { theme: Theme }) {
               </div>
             </div>
             <h3>有像素感，也有你的风格。</h3>
-            <p>四套配色，背景透明度与虚化随心调。</p>
+            <p>配色与背景随心调，节日界面按日期自动呈现。</p>
           </article>
         </div>
         <div className="feature-footnote">
@@ -525,7 +529,7 @@ function Faq() {
     [
       "可以同时运行多个游戏吗？",
       <>
-        可以。游戏运行后点击启动区的「继续启动」，再选择角色与版本启动另一实例。展开进程列表可查看或结束各个游戏；退出启动器后游戏继续运行，重新打开可恢复管理。操作详见
+        可以。点击「继续启动」可启动另一实例，展开进程列表可分别管理。隐藏到托盘会在启动进度达到 100% 后保存界面，重新显示后恢复操作；退出启动器后游戏继续运行。操作详见
         <Link to="/docs/java" className="faq-doc-link">启动设置</Link>。
       </>,
     ],

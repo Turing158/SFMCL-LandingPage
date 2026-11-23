@@ -8,6 +8,12 @@
 
 /* Use the launcher's content canvas. Its old footer backdrop covered the new
    isolated content layer after 1.0.3 introduced a separate image background. */
+.preview-app-surface .app {
+  /* Fractional iframe scaling must sample the same chrome color beneath the
+     separately composited sidebar, titlebar and workspace. */
+  background: var(--sidebar);
+}
+
 .preview-app-surface .workspace {
   isolation: isolate;
   background: var(--sidebar);
@@ -22,12 +28,28 @@
   content: none;
 }
 
-.preview-app-surface .workspace-content {
-  border-radius: var(--workspace-corner-radius) 0 0 var(--workspace-corner-radius);
-}
-
 .preview-app-surface .workspace-footer-clip {
   z-index: 30;
+}
+
+/* Clip the background once so the stepped corners share the content bounds,
+   including while the footer changes height. Keep page controls outside this
+   decorative clip, and avoid overlapping corner caps at fractional scales. */
+.preview-app-surface .content-background {
+  clip-path: polygon(
+    var(--workspace-corner-size) 0,
+    100% 0,
+    100% 100%,
+    var(--workspace-corner-size) 100%,
+    var(--workspace-corner-size) calc(100% - var(--workspace-corner-step)),
+    var(--workspace-corner-step) calc(100% - var(--workspace-corner-step)),
+    var(--workspace-corner-step) calc(100% - var(--workspace-corner-size)),
+    0 calc(100% - var(--workspace-corner-size)),
+    0 var(--workspace-corner-size),
+    var(--workspace-corner-step) var(--workspace-corner-size),
+    var(--workspace-corner-step) var(--workspace-corner-step),
+    var(--workspace-corner-size) var(--workspace-corner-step)
+  );
 }
 
 .preview-app-surface .workspace::before,

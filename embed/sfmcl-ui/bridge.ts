@@ -11,6 +11,7 @@ import { playerPreviewDefaults } from "./src/playerPreview";
 import type { MultiplayerSnapshot } from "./src/useMultiplayer";
 import { version as launcherVersion } from "./source-manifest.json";
 import { localModSamples, sampleCategories, searchSamples } from "./resourceSamples";
+import { createLaunchSimulation } from "./launchSimulation";
 
 // Only the browser/IPC boundary is adapted. The application components and CSS
 // are the original files, and all demo operations stay in this frame's memory.
@@ -118,33 +119,24 @@ const data: Bootstrap = {
     closeOnLaunch: false,
   } as Settings,
 };
-const versions: Version[] = ["1.21.4", "1.20.1-Fabric"].map((id) => ({
-  id,
-  version: id.split("-")[0],
+const versions: Version[] = [
+  { id: "1.21.4", loader: "Vanilla", javaMajor: 21, favorite: true },
+  { id: "1.20.1-Fabric", loader: "Fabric", javaMajor: 17, favorite: true },
+  { id: "1.21.1-NeoForge", loader: "NeoForge", javaMajor: 21, favorite: true },
+  { id: "1.20.1-Forge", loader: "Forge", javaMajor: 17, favorite: false },
+  { id: "1.19.4-Quilt", loader: "Quilt", javaMajor: 17, favorite: false },
+  { id: "1.16.5-OptiFine", loader: "OptiFine", javaMajor: 8, favorite: false },
+  { id: "1.12.2-LiteLoader", loader: "LiteLoader", javaMajor: 8, favorite: false },
+].map((version) => ({
+  ...version,
+  version: version.id.split("-")[0],
   kind: "release",
-  loader: id.includes("Fabric") ? "Fabric" : "Vanilla",
-  path: `${directory}/.minecraft/versions/${id}`,
+  path: `${directory}/.minecraft/versions/${version.id}`,
   directory,
-  javaMajor: id.includes("Fabric") ? 17 : 21,
   icon: "",
 }));
 const tasks: Tasks = {
-  jobs: [...versions.map((version, index) => ({
-    id: `showcase-game-${index}`,
-    createdAt: Math.floor(Date.now() / 1000) - (index + 1) * 300,
-    title: `启动 ${version.id}`,
-    status: "running" as const,
-    steps: ["检查环境", "准备游戏文件", "启动 Java", "游戏运行"].map((name, step) => ({
-      name, status: step === 3 ? "running" as const : "completed" as const,
-      detail: step === 3 ? "游戏已启动" : "成功",
-    })),
-    currentStep: 3,
-    log: [`Minecraft ${version.version} 已启动`],
-    launch: {
-      versionId: version.id, gameVersion: version.version, directory,
-      playerName: index === 0 ? "Alex" : "Steve", offlineLan: false, running: true,
-    },
-  })), {
+  jobs: [{
     id: "showcase-install", title: "安装 Minecraft 1.21.4", status: "completed",
     steps: ["检查环境", "下载游戏", "安装完成"].map((name) => ({
       name, status: "completed", detail: "成功",
@@ -187,9 +179,8 @@ const notices: Payload[] = [
 const hidden: string[] = [];
 const versionSettings = new Map<string, VersionSettings>();
 const copy = <T>(value: T): T => structuredClone(value);
-// Reuse the fixed task snapshot between polls so
-// the launcher does not render its entire tree every 500 ms for identical data.
-const tasksSnapshot = copy(tasks);
+const launchSimulation = createLaunchSimulation(tasks);
+if (import.meta.hot) import.meta.hot.dispose(() => launchSimulation.dispose());
 const downloadFiles = new Map(tasks.downloads.map((download) => [
   download.id,
   Array.from({ length: download.fileCount }, (_, index): DownloadFile => {
@@ -249,7 +240,23 @@ async function request(operation: string, payload: Payload) {
     case "bootstrap":
       return copy(data);
     case "tasks":
-      return tasksSnapshot;
+      return launchSimulation.getSnapshot();
+    case "launch": {
+      const version = versions.find((item) =>
+        item.id === (payload.id || data.settings.activeVersion) &&
+        item.directory === (payload.directory || data.settings.activeDir),
+      );
+      const player = data.players.find((item) => item.uuid === data.settings.activePlayer);
+      if (!version) throw new Error("请先选择一个游戏版本");
+      if (!player) throw new Error("请先选择一个角色");
+      return launchSimulation.launch({
+        version, playerName: player.name,
+        directory: version.directory || directory,
+        offlineLan: data.settings.offlineLan,
+      });
+    }
+    case "jobs.cancel":
+      return launchSimulation.cancel(payload.id);
     case "downloads.files":
       return copy((downloadFiles.get(payload.id) || []).slice(
         payload.offset || 0, (payload.offset || 0) + 100,

@@ -1,5 +1,6 @@
 // Keep the synced launcher source untouched. The showcase retains navigation
-// and visual controls, while action buttons only acknowledge a successful click.
+// and visual controls. Launch controls drive simulated tasks; other action
+// buttons only acknowledge a successful click.
 const controls = 'button, a[href], [role="button"], .pixel-select-option';
 const searchForms = '.catalog-search, .catalog-filter-fields';
 const visualControls = [
@@ -20,6 +21,8 @@ const visualControls = [
   '.catalog-filter-toggle',
   '.job-toggle',
   '.launch-switch',
+  '.launch-primary',
+  '.launch-process-stop',
   '.launch-version-option',
   '.launch-process-toggle',
   '.launch-process-restore',

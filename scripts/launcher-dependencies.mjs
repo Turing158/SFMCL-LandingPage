@@ -2,7 +2,7 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { dirname, extname, join, resolve } from "node:path";
 import ts from "typescript";
 
-const extensions = ["", ".ts", ".tsx", ".js", ".jsx", ".json", ".css"];
+const extensions = ["", ".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs", ".cts", ".cjs", ".json", ".css"];
 const slash = (path) => path.replaceAll("\\", "/");
 const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -57,11 +57,11 @@ export async function launcherDependencies(root) {
     if (modules.has(file)) return;
     modules.add(file);
     const extension = extname(file);
-    if (![".ts", ".tsx", ".js", ".jsx", ".css", ".html", ".json"].includes(extension))
+    if (![".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs", ".cts", ".cjs", ".css", ".html", ".json"].includes(extension))
       return;
     const content = await readFile(file, "utf8");
     const imports = new Set();
-    if ([".ts", ".tsx", ".js", ".jsx"].includes(extension)) {
+    if ([".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs", ".cts", ".cjs"].includes(extension)) {
       const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true);
       const walk = (node) => {
         if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&

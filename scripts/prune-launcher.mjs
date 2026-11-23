@@ -11,9 +11,11 @@ export async function pruneLauncher(root) {
   const ambientTypes = await readFile(join(root, "src/vite-env.d.ts"), "utf8");
   for (const file of await listFiles(sourceRoot)) {
     if (graph.modules.has(file)) continue;
+    // Keep attribution beside the launcher's imported artwork.
+    if (file.endsWith(".source.md")) continue;
     // Ambient declarations are implicit dependencies. Only remove the duplicate
     // Vite declaration already supplied by the website's TypeScript entry.
-    if (file.endsWith(".d.ts") && await readFile(file, "utf8") !== ambientTypes)
+    if (/\.d\.(?:ts|mts|cts)$/.test(file) && await readFile(file, "utf8") !== ambientTypes)
       continue;
     candidates.push({ file, boundary: sourceRoot, kind: "code" });
   }

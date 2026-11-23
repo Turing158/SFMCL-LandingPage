@@ -11,6 +11,7 @@ import { TooltipHost } from "./src/Tooltip";
 import { initializeScrollbars } from "./src/scrollbars";
 import { setPreviewTheme, setPreviewExpanded } from "./bridge";
 import { initializePreviewInteractions } from "./interactions";
+import { PreviewHolidayProvider } from "./holidayPreview";
 import "./src/styles.css";
 import "./src/pixel-geometry.css";
 import "./src/controls.css";
@@ -56,7 +57,9 @@ function PreviewApp() {
   return (
     <>
       <div className="preview-app-surface">
-        <OnboardingProvider><App /></OnboardingProvider>
+        <PreviewHolidayProvider>
+          <OnboardingProvider><App /></OnboardingProvider>
+        </PreviewHolidayProvider>
       </div>
       <ConfirmationDialogHost />
       <TooltipHost />
