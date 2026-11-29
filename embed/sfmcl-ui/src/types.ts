@@ -21,6 +21,8 @@ export interface GameSettings {
   windowY: number;
   launcherAction: "keep" | "minimize" | "tray";
   restoreLauncher: boolean;
+  preLaunchCommand: CommandSettings;
+  postExitCommand: CommandSettings;
   serverEnabled: boolean;
   serverHost: string;
   serverPort: number;
@@ -31,6 +33,14 @@ export interface GameSettings {
   jvmArgs: string;
   gameArgs: string;
   offlineLan: boolean;
+}
+export interface CommandSettings {
+  enabled: boolean;
+  shell: "cmd" | "powershell" | "sh";
+  command: string;
+  workingDirectory: string;
+  timeoutSeconds: number;
+  continueOnFailure: boolean;
 }
 export interface VersionSettings {
   useGlobal: boolean;
@@ -47,6 +57,7 @@ export interface GameSettingGroups {
   server?: boolean;
   world?: boolean;
   process?: boolean;
+  commands?: boolean;
 }
 export type GameSettingGroup = keyof GameSettingGroups;
 export type HomeNoticeLayout = "single" | "parallel" | "masonry";
@@ -129,6 +140,20 @@ export interface FavoriteVersion extends Version {
   directory: string;
   directoryName: string;
 }
+export interface DatapackTarget {
+  directory: string;
+  versionId: string;
+  worldId: string;
+}
+export interface DatapackBrowseTarget {
+  target: DatapackTarget;
+  version: Version;
+}
+export interface DatapackWorld {
+  id: string;
+  name: string;
+  version: string;
+}
 export interface Java {
   path: string;
   version: string;
@@ -148,8 +173,19 @@ export interface Step {
   status: Status;
   detail: string;
 }
+export interface CrashReport {
+  category: string;
+  title: string;
+  description: string;
+  suggestions: string[];
+  exitCode: number | null;
+  logPath?: string | null;
+  acknowledged: boolean;
+}
 export interface Job {
   id: string;
+  modUpdatePath?: string;
+  datapackWorld?: string;
   createdAt?: number;
   title: string;
   status: Status;
@@ -158,6 +194,9 @@ export interface Job {
   downloadId?: string;
   error?: string;
   log: string[];
+  crashReport?: CrashReport;
+  commandRuns?: { preLaunch: CommandRun; postExit: CommandRun };
+  gameExit?: { code: number | null; reason: string };
   launch?: {
     versionId: string;
     gameVersion: string;
@@ -167,9 +206,17 @@ export interface Job {
     running: boolean;
   };
 }
+export interface CommandRun {
+  status:
+    "pending" | "running" | "completed" | "failed" | "cancelled" | "skipped";
+  exitCode: number | null;
+  durationMs: number;
+  error: string | null;
+}
 export interface Download {
   id: string;
   title: string;
+  folderDownload?: boolean;
   status: Status;
   downloaded: number;
   total: number;
@@ -269,6 +316,21 @@ export interface ResourceFile {
   loaders: string[];
   file?: DownloadSpec;
   dependencies: ResourceDependency[];
+}
+export interface ResourceInstallPlan {
+  token: string | null;
+  items: {
+    projectId: string;
+    versionId: string;
+    name: string;
+    version: string;
+    kind: ResourceDependency["kind"];
+    status: "install" | "installed" | "disabled";
+    path: string;
+    main: boolean;
+  }[];
+  issues: string[];
+  warnings: string[];
 }
 export type LocalDataOperation = "migrate" | "backup" | "restore";
 export interface LocalDataResult {

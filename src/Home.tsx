@@ -20,19 +20,12 @@ import {
 import type { Theme } from "./App";
 import { loaders, REPO, resourceGroups, VERSION } from "./data";
 import { Landscape, MinecraftIcon } from "./Scene";
-import type { ReleaseState } from "./useReleases";
 import LauncherPreview from "./LauncherPreview";
 import ImportedModpack from "./ImportedModpack";
 import { appearancePalettes } from "./appearancePalettes";
 import HomeDeck from "./HomeDeck";
 
-function Hero({
-  theme,
-  releaseState,
-}: {
-  theme: Theme;
-  releaseState: ReleaseState;
-}) {
+function Hero({ theme }: { theme: Theme }) {
   const heroGrid = useRef<HTMLDivElement>(null);
   const heroCopy = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -64,10 +57,6 @@ function Hero({
     return () => observer.disconnect();
   }, []);
 
-  const version =
-    releaseState.releases
-      .find((release) => !release.prerelease)
-      ?.tag_name.replace(/^v/, "") || VERSION;
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-haze" aria-hidden="true" />
@@ -96,7 +85,7 @@ function Hero({
             。
           </h1>
           <p className="hero-description">
-            选好角色，装好版本，出发。
+            装好模组，开个房间，和好友一起出发。
           </p>
           <div className="hero-buttons">
             <Link to="/download" className="button button-primary">
@@ -115,7 +104,7 @@ function Hero({
           </div>
           <div className="hero-meta">
             <span className="version-label">
-              <span className="status-dot" />v{version}
+              <span className="status-dot" />v{VERSION} · 界面预览
             </span>
             <span>Windows 10 / 11</span>
             <span>免费开源</span>
@@ -214,7 +203,7 @@ function Features({ theme }: { theme: Theme }) {
               </span>
             </div>
             <h3>每个世界，各有空间。</h3>
-            <p>独立目录与游戏多开，托盘恢复接着玩。</p>
+            <p>独立管理版本与存档，批量管理已装模组。</p>
           </article>
           <article className="feature-card download-feature">
             <div className="card-label">
@@ -241,7 +230,7 @@ function Features({ theme }: { theme: Theme }) {
               </div>
             </div>
             <h3>下载进度，心中有数。</h3>
-            <p>大文件自动分段下载，文件与连接数分别可调。</p>
+            <p>自动解析模组前置，下载进度集中查看。</p>
           </article>
           <article
             className="feature-card appearance-feature"
@@ -521,7 +510,7 @@ function Faq() {
     ["支持哪些系统？", "Windows 10 / 11，提供 x64 与 x86 版本。"],
     ["需要安装 Java 吗？", "需要。在设置中扫描或添加 Java，选择适合游戏版本的环境。"],
     ["支持哪些登录方式？", "Microsoft、离线、LittleSkin 与第三方登录。第三方账号不能代替正版认证。"],
-    ["已有游戏可以导入吗？", <>可以。添加已有游戏目录，或拖入整合包。安装时也能直接添加目标目录。详见<Link to="/docs/modpacks" className="faq-doc-link">导入整合包</Link>。</>],
+    ["已有游戏可以导入吗？", <>可以。添加已有游戏目录或拖入整合包。已安装的版本也可以制作、导出或更新整合包。详见<Link to="/docs/modpacks" className="faq-doc-link">整合包指南</Link>。</>],
     [
       "如何重新查看新手引导？",
       <>在「设置 → 启动器设置 → 新手引导」点击「重新查看引导」，跟随提示认识登录、目录、Java 和启动入口。也可阅读<Link to="/docs" className="faq-doc-link">快速上手</Link>。</>,
@@ -536,7 +525,7 @@ function Faq() {
     [
       "如何和好友一起联机？",
       <>
-        先统一游戏版本与模组。房主将世界「对局域网开放」，在「联机」页面创建房间并分享邀请码；官方使用 8 位短码，自定义使用完整长码。离线好友加入前，按游戏加载器设置房主的离线联机。步骤详见
+        房主对局域网开放世界，在「陶瓦联机」建房并分享邀请码。SFMCL 联机和自定义联机也可自动填写游戏端口。连接步骤与离线角色设置详见
         <Link to="/docs/multiplayer" className="faq-doc-link">联机教程</Link>。
       </>,
     ],
@@ -608,16 +597,14 @@ function Cta() {
 
 export default function Home({
   theme,
-  releaseState,
   footer,
 }: {
   theme: Theme;
-  releaseState: ReleaseState;
   footer: ReactNode;
 }) {
   return (
     <HomeDeck slides={[
-      { id: "intro", title: "从这里开始", content: <Hero theme={theme} releaseState={releaseState} /> },
+      { id: "intro", title: "从这里开始", content: <Hero theme={theme} /> },
       { id: "platform", title: "像素之下", content: <Platform /> },
       { id: "features", title: "准备好冒险", content: <Features theme={theme} /> },
       { id: "modpacks", title: "装下新世界", content: <ImportedModpack /> },

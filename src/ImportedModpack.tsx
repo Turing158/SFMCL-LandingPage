@@ -91,7 +91,7 @@ export default function ImportedModpack() {
               <br />
               装下整个新世界。
             </h2>
-            <p>拖入本地整合包，或在资源中心按中文名搜索。</p>
+            <p>导入、更新，也能制作和分享。</p>
             <ol className="import-steps">
               <li>
                 <span>01</span>

@@ -130,6 +130,14 @@ export function createLaunchSimulation(initial: Tasks) {
 
   return {
     getSnapshot: () => snapshot,
+    recordCompletedJob(title: string) {
+      const id = `showcase-job-${++sequence}`;
+      const job: Job = {
+        id, title, status: "completed", steps: [], currentStep: 0, log: [],
+      };
+      snapshot = { ...snapshot, jobs: [job, ...snapshot.jobs] };
+      return id;
+    },
     launch,
     cancel,
     dispose() {

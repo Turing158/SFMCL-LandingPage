@@ -241,7 +241,7 @@ export default function App() {
       <Routes>
         <Route
           path="/"
-          element={<Home theme={theme} releaseState={releaseState} footer={<Footer compact />} />}
+          element={<Home theme={theme} footer={<Footer compact />} />}
         />
         <Route
           path="/download"
@@ -254,7 +254,7 @@ export default function App() {
         />
         <Route
           path="*"
-          element={<Home theme={theme} releaseState={releaseState} footer={<Footer compact />} />}
+          element={<Home theme={theme} footer={<Footer compact />} />}
         />
       </Routes>
       {(["/download", "/docs", "/changelog"].includes(pathname) || pathname.startsWith("/docs/")) && <Footer />}

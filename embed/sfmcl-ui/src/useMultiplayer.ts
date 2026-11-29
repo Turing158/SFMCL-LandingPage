@@ -4,6 +4,7 @@ import { api, desktop } from "./api";
 import { usePageActive } from "./PageActivity";
 import { useApp } from "./store";
 
+export type MultiplayerService = "official" | "terracotta" | "custom";
 export type MultiplayerSnapshot = {
   state:
     | "idle"
@@ -18,6 +19,10 @@ export type MultiplayerSnapshot = {
   componentVersion: string;
   tunnelReady: boolean;
   tunnelVersion: string;
+  terracottaReady: boolean;
+  terracottaVersion: string;
+  terracottaUnavailable?: string | null;
+  terracottaPhase?: string | null;
   componentJobId: string | null;
   role: "host" | "guest" | null;
   name: string;
@@ -33,7 +38,7 @@ export type MultiplayerSnapshot = {
     local: boolean;
   }[];
   error: string | null;
-  service?: "official" | "custom" | null;
+  service?: MultiplayerService | null;
   inviteCode?: string | null;
 };
 type InvitationPreview = { name: string; gameVersion: string; server: string };
@@ -44,6 +49,8 @@ const initial: MultiplayerSnapshot = {
   componentVersion: "2.6.4",
   tunnelReady: false,
   tunnelVersion: "2026.10.7",
+  terracottaReady: false,
+  terracottaVersion: "0.4.2",
   componentJobId: null,
   role: null,
   name: "",
@@ -61,9 +68,9 @@ export function useMultiplayer() {
     "useMultiplayer.mode",
     "create",
   );
-  const [service, setService] = useSessionState<"official" | "custom">(
+  const [service, setService] = useSessionState<MultiplayerService>(
     "useMultiplayer.service",
-    "official",
+    "terracotta",
   );
   const [roomName, setRoomName] = useSessionState(
     "useMultiplayer.roomName",
@@ -78,19 +85,32 @@ export function useMultiplayer() {
     "useMultiplayer.hostLaunchId",
     "",
   );
+  const [hostChosen, setHostChosen] = useSessionState(
+    "useMultiplayer.hostChosen",
+    false,
+  );
   // Credentials stay in memory; never persist or log the draft.
-  const [invitation, setInvitation] = useSessionState(
-    "useMultiplayer.invitation",
+  const [drafts, setDrafts] = useSessionState("useMultiplayer.invitations", {
+    official: "",
+    terracotta: "",
+    custom: "",
+  });
+  const invitation = drafts[service];
+  const [oldRoom, setOldRoom] = useSessionState(
+    "useMultiplayer.terracotta.room",
     "",
   );
-  const invitationDrafts = useRef({ official: "", custom: "" });
+  const [nodes, setNodes] = useSessionState(
+    "useMultiplayer.terracotta.nodes",
+    "",
+  );
   const [preview, setPreview] = useState<InvitationPreview | null>(null);
   const [snapshot, setSnapshot] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [inspecting, setInspecting] = useState(false);
   const [loading, setLoading] = useState(desktop);
   const [statusUnavailable, setStatusUnavailable] = useState(false);
-  const [checkingPort, setCheckingPort] = useState(false);
+  const [portAction, setPortAction] = useState<"check" | "fill" | null>(null);
   const statusErrorReported = useRef(false);
   const reportedSessionError = useRef("");
   const pending = useRef(false);
@@ -137,7 +157,7 @@ export function useMultiplayer() {
       generation.current++;
       previewGeneration.current++;
       portGeneration.current++;
-      setCheckingPort(false);
+      setPortAction(null);
       setInspecting(false);
     };
   }, [active, refresh]);
@@ -154,11 +174,13 @@ export function useMultiplayer() {
   }, [active, snapshot.error, snapshot.sessionId, reportError]);
   useEffect(() => {
     if (snapshot.role === "guest" && snapshot.state === "ready") {
-      setInvitation("");
+      const current = snapshot.service ?? service;
+      setDrafts((previous) =>
+        previous[current] ? { ...previous, [current]: "" } : previous,
+      );
       setPreview(null);
-      invitationDrafts.current[service] = "";
     }
-  }, [snapshot.role, snapshot.state, service]);
+  }, [snapshot.role, snapshot.state, snapshot.service, service, setDrafts]);
   async function action(operation: string, payload: unknown = {}) {
     if (pending.current) return;
     pending.current = true;
@@ -171,8 +193,9 @@ export function useMultiplayer() {
       setStatusUnavailable(false);
       statusErrorReported.current = false;
       if (operation === "multiplayer.leave") {
-        invitationDrafts.current[service] = "";
-        setInvitation("");
+        const current = snapshot.service ?? service;
+        setDrafts((previous) => ({ ...previous, [current]: "" }));
+        if (current === "terracotta") setOldRoom("");
         setPreview(null);
       }
       return result;
@@ -186,22 +209,32 @@ export function useMultiplayer() {
   function changeInvitation(value: string) {
     previewGeneration.current++;
     setInspecting(false);
-    invitationDrafts.current[service] = value;
-    setInvitation(value);
+    setDrafts((previous) => ({ ...previous, [service]: value }));
     setPreview(null);
   }
-  function changeService(value: "official" | "custom") {
+  function clearPortAction() {
+    portGeneration.current++;
+    setPortAction(null);
+  }
+  function changeMode(value: "create" | "join") {
+    clearPortAction();
+    setMode(value);
+  }
+  function changeService(value: MultiplayerService) {
     previewGeneration.current++;
     setInspecting(false);
-    invitationDrafts.current[service] = invitation;
     setService(value);
-    setInvitation(invitationDrafts.current[value]);
+    clearPortAction();
     setPreview(null);
   }
+  function changeHostLaunch(id: string) {
+    clearPortAction();
+    setHostLaunchId(id);
+    setHostChosen(!!id);
+  }
   function changePort(value: string) {
-    portGeneration.current++;
+    clearPortAction();
     setPort(value);
-    setCheckingPort(false);
   }
   async function inspect() {
     if (inspecting) return;
@@ -237,7 +270,7 @@ export function useMultiplayer() {
   async function checkPort() {
     if (!validatePort()) return;
     const request = ++portGeneration.current;
-    setCheckingPort(true);
+    setPortAction("check");
     try {
       const result = await api<{ reachable: boolean }>(
         "multiplayer.check-local-port",
@@ -250,12 +283,35 @@ export function useMultiplayer() {
     } catch {
       if (request === portGeneration.current) reportError("检查失败，请重试");
     } finally {
-      if (request === portGeneration.current) setCheckingPort(false);
+      if (request === portGeneration.current) setPortAction(null);
+    }
+  }
+  async function fillPort() {
+    const request = ++portGeneration.current;
+    setPortAction("fill");
+    try {
+      const result = await api<{ launchId: string; port: number } | null>(
+        "multiplayer.detect-lan-port",
+        { launchId: hostChosen ? hostLaunchId : undefined },
+      );
+      if (request !== portGeneration.current) return;
+      if (result) {
+        setHostLaunchId(result.launchId);
+        if (result.launchId !== hostLaunchId) setHostChosen(false);
+        setPort(String(result.port));
+      } else {
+        reportError("请先启动游戏进入存档并开启局域网");
+      }
+    } catch {
+      if (request === portGeneration.current)
+        reportError("无法自动填写游戏端口，请重试");
+    } finally {
+      if (request === portGeneration.current) setPortAction(null);
     }
   }
   return {
     mode,
-    setMode,
+    changeMode,
     service,
     changeService,
     inspecting,
@@ -268,9 +324,13 @@ export function useMultiplayer() {
     server,
     setServer,
     hostLaunchId,
-    setHostLaunchId,
+    changeHostLaunch,
     invitation,
     changeInvitation,
+    oldRoom,
+    setOldRoom,
+    nodes,
+    setNodes,
     preview,
     inspect,
     snapshot,
@@ -279,8 +339,9 @@ export function useMultiplayer() {
     busy,
     action,
     refresh,
-    checkingPort,
+    portAction,
     validatePort,
     checkPort,
+    fillPort,
   };
 }

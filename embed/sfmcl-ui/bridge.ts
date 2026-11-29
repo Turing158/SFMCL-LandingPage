@@ -1,6 +1,8 @@
 import type {
   Bootstrap,
   DownloadFile,
+  LocalResource,
+  ResourceInstallPlan,
   Settings,
   Tasks,
   Version,
@@ -12,6 +14,9 @@ import type { MultiplayerSnapshot } from "./src/useMultiplayer";
 import { version as launcherVersion } from "./source-manifest.json";
 import { localModSamples, sampleCategories, searchSamples } from "./resourceSamples";
 import { createLaunchSimulation } from "./launchSimulation";
+import { getHostLaunch, getHostLaunches } from "./src/launchState";
+import { launchSettingDefaults } from "./src/gameSettings";
+import { createModpackPreview } from "./modpackPreview";
 
 // Only the browser/IPC boundary is adapted. The application components and CSS
 // are the original files, and all demo operations stay in this frame's memory.
@@ -68,6 +73,7 @@ const data: Bootstrap = {
     },
   ],
   settings: {
+    ...launchSettingDefaults,
     schemaVersion: 1,
     onboardingVersion: 1,
     gameDirs: [{ name: "我的世界", path: directory }],
@@ -84,22 +90,9 @@ const data: Bootstrap = {
     height: 720,
     windowTitle: "",
     customInfo: "SFMCL-T",
-    windowMode: "default",
-    windowMonitor: "",
-    windowX: 0,
-    windowY: 0,
-    launcherAction: "keep",
-    restoreLauncher: true,
-    serverEnabled: false,
-    serverHost: "",
-    serverPort: 25565,
-    quickPlayEnabled: false,
-    quickPlayWorld: "",
-    processPriority: "normal",
     jvmArgsEnabled: false,
     jvmArgs: "",
     gameArgs: "",
-    offlineLan: false,
     theme,
     accent: "forest",
     backgroundType: "none",
@@ -117,7 +110,7 @@ const data: Bootstrap = {
     downloadCacheDir: "",
     microsoftClientId: "",
     closeOnLaunch: false,
-  } as Settings,
+  },
 };
 const versions: Version[] = [
   { id: "1.21.4", loader: "Vanilla", javaMajor: 21, favorite: true },
@@ -135,6 +128,25 @@ const versions: Version[] = [
   directory,
   icon: "",
 }));
+const fabricVersion = versions[1];
+let localMods = localModSamples(fabricVersion.path);
+const sampleWorld: LocalResource = {
+  name: "周末的生存世界",
+  kind: "world",
+  path: `${fabricVersion.path}/saves/Weekend World`,
+  entryType: "directory",
+  description: "Minecraft 1.20.1",
+  version: "1.20.1",
+  authors: "",
+  icon: "",
+  disabled: false,
+  size: null,
+  details: { gameMode: 0, difficulty: 2, seed: "158", gameRules: { keepInventory: false } },
+};
+let datapacks = [
+  { name: "terralith.zip", description: "示例地形数据包",
+    directory: false, state: "enabled" },
+];
 const tasks: Tasks = {
   jobs: [{
     id: "showcase-install", title: "安装 Minecraft 1.21.4", status: "completed",
@@ -142,6 +154,16 @@ const tasks: Tasks = {
       name, status: "completed", detail: "成功",
     })),
     currentStep: 2, log: ["Minecraft 1.21.4 安装成功"],
+  }, {
+    id: "showcase-crash", title: "启动 1.20.1-Fabric（示例）", status: "failed",
+    steps: [{ name: "启动 Java", status: "failed", detail: "Minecraft 异常退出" }],
+    currentStep: 0, log: [],
+    crashReport: {
+      category: "mod", title: "缺少模组依赖",
+      description: "此示例中的模组需要 Fabric API，Minecraft 因缺少依赖而退出。",
+      suggestions: ["在对应版本的本地模组中检查 Fabric API。", "安装与 Minecraft 版本匹配的依赖后重新启动。"],
+      exitCode: 1, acknowledged: true,
+    },
   }],
   downloads: ["Minecraft 1.21.4", "Fabric API", "Sodium"].map((title, i) => ({
     id: `showcase-download-${i}`,
@@ -180,6 +202,7 @@ const hidden: string[] = [];
 const versionSettings = new Map<string, VersionSettings>();
 const copy = <T>(value: T): T => structuredClone(value);
 const launchSimulation = createLaunchSimulation(tasks);
+const modpackPreview = createModpackPreview(versions, launchSimulation.recordCompletedJob);
 if (import.meta.hot) import.meta.hot.dispose(() => launchSimulation.dispose());
 const downloadFiles = new Map(tasks.downloads.map((download) => [
   download.id,
@@ -207,13 +230,16 @@ const javaRuntime = (path: string) => ({
 });
 const previewSuccess = (message = "操作成功") =>
   window.dispatchEvent(new CustomEvent("sfmcl-preview-success", { detail: message }));
-const multiplayer: MultiplayerSnapshot = {
+const idleMultiplayer: MultiplayerSnapshot = {
   state: "idle", sessionId: null, role: null,
   componentReady: true, componentVersion: "2.6.4",
   tunnelReady: true, tunnelVersion: "2026.10.7", componentJobId: null,
+  terracottaReady: true, terracottaVersion: "0.4.2",
   name: "", gameVersion: "", address: null, worldOpen: false,
   members: [], error: null,
 };
+let multiplayer = idleMultiplayer;
+const terracottaCode = "U/0000-0000-0000-0000";
 const callbacks = new Map<number, (event: unknown) => void>();
 const listeners = new Map<number, { event: string; handler: number }>();
 let callbackId = 0;
@@ -314,8 +340,13 @@ async function request(operation: string, payload: Payload) {
       return { availableMb: 16384 };
     case "multiplayer.status":
       return copy(multiplayer);
+    case "multiplayer.detect-lan-port": {
+      const games = getHostLaunches(launchSimulation.getSnapshot());
+      const host = getHostLaunch(games, payload.launchId || "");
+      return host?.launch?.running ? { launchId: host.id, port: 51234 } : null;
+    }
     case "multiplayer.check-local-port":
-      return { reachable: true };
+      return { reachable: Number(payload.port) === 51234 };
     case "multiplayer.official.preview":
     case "multiplayer.preview":
       return { name: "周末的生存世界", gameVersion: "1.21.4", server: "" };
@@ -324,8 +355,30 @@ async function request(operation: string, payload: Payload) {
     case "multiplayer.official.create":
     case "multiplayer.join":
     case "multiplayer.official.join":
-    case "multiplayer.leave":
       previewSuccess("操作成功");
+      return copy(multiplayer);
+    case "multiplayer.terracotta.create":
+    case "multiplayer.terracotta.join": {
+      const hosting = operation === "multiplayer.terracotta.create";
+      const games = getHostLaunches(launchSimulation.getSnapshot());
+      const host = getHostLaunch(games, payload.launchId || "");
+      if (hosting && !host?.launch?.running) throw new Error("请先启动游戏");
+      multiplayer = {
+        ...idleMultiplayer,
+        state: "ready", sessionId: "showcase-terracotta", service: "terracotta",
+        role: hosting ? "host" : "guest", name: "周末的生存世界（示例）",
+        gameVersion: hosting ? host?.launch?.gameVersion || "" : "1.21.4",
+        address: hosting ? null : "127.0.0.1:51234", worldOpen: true,
+        inviteCode: hosting ? terracottaCode : null,
+        members: [{ id: "showcase-terracotta-host", name: "Alex",
+          ip: "127.0.0.1", connection: "host", latency: null, local: hosting }],
+      };
+      return copy(multiplayer);
+    }
+    case "multiplayer.invitation":
+      return multiplayer.inviteCode || "";
+    case "multiplayer.leave":
+      multiplayer = idleMultiplayer;
       return copy(multiplayer);
     case "system.monitors":
       return {
@@ -382,10 +435,74 @@ async function request(operation: string, payload: Payload) {
     case "resources.search":
       return searchSamples({ ...payload, kind: payload.kind });
     case "resources.local": {
-      const version = versions.find((item) => item.id === payload.versionId);
-      return payload.kind === "mod" && version?.loader === "Fabric"
-        ? localModSamples(version.path) : [];
+      if (payload.versionId !== fabricVersion.id) return [];
+      if (payload.kind === "mod") return copy(localMods);
+      return payload.kind === "world" ? [copy(sampleWorld)] : [];
     }
+    case "resources.localSize":
+      return 1048576;
+    case "resources.localProject":
+      return null;
+    case "resources.batchMods": {
+      const paths: string[] = payload.paths;
+      const disabled = payload.action === "disable";
+      const renamed = new Map(paths.map((path) => [
+        path, disabled ? `${path}.disabled` : path.replace(/\.disabled$/, ""),
+      ]));
+      localMods = localMods.flatMap((mod) => {
+        const path = renamed.get(mod.path);
+        if (!path) return [mod];
+        return payload.action === "delete" ? [] : [{ ...mod, path, disabled }];
+      });
+      return paths.map((path) => ({
+        path, renamedTo: payload.action === "delete" ? null : renamed.get(path), error: null,
+      }));
+    }
+    case "resources.checkModUpdate":
+      return /\/sodium\.jar(?:\.disabled)?$/.test(payload.path)
+        ? { status: "available", token: "showcase-sodium", source: "modrinth",
+            current: "0.5.10", version: "0.5.11", changelog: "示例更新 · 改善区块渲染稳定性。" }
+        : { status: "latest" };
+    case "resources.modUpdatePlan":
+      return {
+        token: "showcase-mod-update",
+        items: [{
+          projectId: "fabric-api", versionId: "showcase-fabric-api",
+          name: "Fabric API", version: "0.92.2",
+          kind: "mod", status: "install", main: false,
+          path: `${fabricVersion.path}/mods/fabric-api.jar`,
+        }],
+        issues: [], warnings: [],
+      } satisfies ResourceInstallPlan;
+    case "resources.discardInstallPlan":
+      return;
+    case "resources.datapacks.list":
+      return { packs: copy(datapacks) };
+    case "resources.datapacks.edit":
+      datapacks = datapacks.flatMap((pack) => {
+        if (pack.name !== payload.name) return [pack];
+        if (payload.action === "delete") return [];
+        return [{ ...pack, state: payload.action === "enable" ? "enabled" : "disabled" }];
+      });
+      return;
+    case "modpacks.export.inspect":
+      return modpackPreview.inspect(payload.id);
+    case "modpacks.export.saveDraft":
+      modpackPreview.saveDraft(payload.id, payload.draft);
+      return;
+    case "modpacks.export.plan":
+      return modpackPreview.exportPlan(payload.paths, payload.options);
+    case "modpacks.update.info":
+      return modpackPreview.updateInfo(payload.id);
+    case "modpacks.update.discover":
+      return modpackPreview.discover(payload.id);
+    case "modpacks.update.prepare":
+      return modpackPreview.prepare(payload.id);
+    case "modpacks.update.plan":
+      return modpackPreview.updatePlan(payload.token);
+    case "modpacks.export.discard":
+    case "modpacks.update.discard":
+      return;
     case "image":
       if (payload.path === data.backgroundPath || payload.path === data.settings.background)
         return "/assets/minecraft-wiki/forest.webp";

@@ -323,7 +323,7 @@ html.home-deck-open, .home-deck-open body { overflow: hidden; overscroll-behavio
   .home-deck .feature-card { padding: 12px; }
   .home-deck .feature-card > p { margin-top: 8px; }
   .home-deck .astra-modpack .modpack-art { height: clamp(120px, 24dvh, 168px); }
-  .home-deck .astra-modpack .modpack-copy > p { display: none; }
+  .home-deck .astra-modpack .modpack-copy > p { margin-top: 8px; }
   .home-deck .astra-modpack .modpack-section { gap: 12px; padding-block: 10px; }
   .home-deck .cta-inner { padding-block: 12px; gap: 14px; }
   .home-deck .cta-section h2 { font-size: 28px; }

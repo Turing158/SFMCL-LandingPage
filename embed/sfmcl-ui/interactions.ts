@@ -1,8 +1,7 @@
 // Keep the synced launcher source untouched. The showcase retains navigation
-// and visual controls. Launch controls drive simulated tasks; other action
-// buttons only acknowledge a successful click.
+// and controls backed by sample data. Other desktop actions acknowledge a click.
 const controls = 'button, a[href], [role="button"], .pixel-select-option';
-const searchForms = '.catalog-search, .catalog-filter-fields';
+const interactiveForms = '.catalog-search, .catalog-filter-fields, .multiplayer-page form, .home-custom-form';
 const visualControls = [
   '#sidebar-navigation button',
   '.sidebar-collapse',
@@ -29,11 +28,18 @@ const visualControls = [
   '.multiplayer-offline-lan button[aria-haspopup="dialog"]',
   '.sidebar-favorite',
   '.home-summary-action',
+  '.home-content-action',
+  '.home-widget-hide',
+  '.notice-refresh',
+  '.home-component-library button',
+  '.collapsible-panel-toggle',
   '.home-announcement-toggle',
   '.notice-toggle',
   '.notification-deck button',
   '.onboarding-layer button',
   '.background-settings-actions button:last-child',
+  '.settings-advanced-toggle',
+  '.world-datapack-row button',
 ].join(', ');
 const visualLabels = /^(?:选择角色 |选择 |切换模型|切换预览朝向|游戏设置 |查看 .+ 本地资源|显示 |仅显示收藏版本$|移除.+筛选$|移除分类筛选$|清空|上一页$|下一页$|返回|关闭$|编辑布局$|完成编辑$|重置筛选$|清除筛选$|筛选$|收起筛选$)/;
 const deepLabels = /^(?:查看 .+ (?:详情|日志)$|查看 Minecraft .+ 安装配置$|查看日志$|更多$|前往模组页面$|管理 )/;
@@ -47,6 +53,16 @@ function interactionOf(control: Element): Interaction {
   const label = labelOf(control);
   if (['重新查看引导', '查看文件', '关闭对话框', '关闭错误提示'].includes(label))
     return 'visual';
+  if (
+    control.matches('.versions-local button[aria-label^="管理 "], .local-resource-title') ||
+    control.closest('[aria-label="整合包操作"], [aria-label="模组批量操作"]') ||
+    /^(?:制作整合包|更新|浏览数据包|确认|取消|自动填写|检查端口|查看 .+ 崩溃分析)$/.test(label) ||
+    control.matches('.local-mod-install-button') ||
+    control.matches('.multiplayer-page button[type="submit"]') ||
+    control.closest('.multiplayer-page') && /^(?:查看房间|加入房间|离开房间|关闭房间|启动并连接)$/.test(label) ||
+    control.closest('.modpack-export-page, .modpack-update-page') &&
+      !/^(?:选择位置并导出|开始更新|恢复|打开|选择本地|选择旧包)/.test(label)
+  ) return 'visual';
   if (deepLabels.test(label) || control.matches('.catalog-project-info'))
     return 'deep';
   if (control.matches(visualControls) || visualLabels.test(label))
@@ -75,14 +91,14 @@ export function initializePreviewInteractions(notify: (message: string) => void)
     if (interaction === 'success') acknowledge(control);
   };
   const submit = (event: SubmitEvent) => {
-    if (event.target instanceof HTMLFormElement && event.target.matches(searchForms)) return;
+    if (event.target instanceof HTMLFormElement && event.target.matches(interactiveForms)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     notify('操作成功');
   };
   const keydown = (event: KeyboardEvent) => {
     if (event.altKey && /^Arrow/.test(event.key) && event.target instanceof Element &&
-      event.target.closest('.players-select, .home-widget-row')) {
+      event.target.closest('.players-select')) {
       event.preventDefault();
       event.stopImmediatePropagation();
       notify('调整顺序成功');
@@ -91,7 +107,7 @@ export function initializePreviewInteractions(notify: (message: string) => void)
     if (event.key !== 'Enter' || !(event.target instanceof HTMLInputElement))
       return;
     const form = event.target.closest('form');
-    if (!form || form.matches(searchForms)) return;
+    if (!form || form.matches(interactiveForms)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     const button = form.querySelector('button[type="submit"]');
@@ -100,7 +116,7 @@ export function initializePreviewInteractions(notify: (message: string) => void)
   };
   const pointerdown = (event: PointerEvent) => {
     if (event.target instanceof Element &&
-      event.target.closest('.players-select, .home-widget-row'))
+      event.target.closest('.players-select'))
       event.stopImmediatePropagation();
   };
   const adapt = (root: ParentNode) => {

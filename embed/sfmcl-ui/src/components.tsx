@@ -1,10 +1,19 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useApp } from "./store";
 import { useImageResource } from "./useImageResource";
 import { beginStartupWork } from "./startupReadiness";
 import { AnimatedSwap } from "./AnimatedSwap";
 import { useModalMotion } from "./useModalMotion";
 import "./error-banner.css";
+import "./split-button.css";
+import "./collapsible-panel.css";
 import type {
   ButtonHTMLAttributes,
   HTMLAttributes,
@@ -12,7 +21,15 @@ import type {
   ReactNode,
   Ref,
 } from "react";
-import { Box, Check, ChevronRight, LoaderCircle, X } from "lucide-react";
+import {
+  Box,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  LoaderCircle,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { statusLabel } from "./api";
 import type { Player, Status, Step } from "./types";
 
@@ -20,6 +37,56 @@ import type { Player, Status, Step } from "./types";
 // or creating a containing block for fixed-position menus.
 export function PixelFrame() {
   return <i className="surface-frame" aria-hidden="true" />;
+}
+
+export function CollapsiblePanel({
+  className,
+  title,
+  icon: Icon,
+  open,
+  onToggle,
+  children,
+}: {
+  className: string;
+  title: string;
+  icon: LucideIcon;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <article className={`panel has-surface collapsible-panel ${className}`}>
+      <PixelFrame />
+      <h2>
+        <button
+          type="button"
+          className="collapsible-panel-toggle"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={onToggle}
+        >
+          <Icon size={17} aria-hidden="true" />
+          <span>{title}</span>
+          <ChevronDown
+            className="collapsible-panel-chevron"
+            size={18}
+            aria-hidden="true"
+          />
+        </button>
+      </h2>
+      <div
+        id={id}
+        className="collapsible-panel-reveal"
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div>
+          <div className="collapsible-panel-body">{children}</div>
+        </div>
+      </div>
+    </article>
+  );
 }
 
 export function Button({
@@ -94,6 +161,7 @@ export function TabList({
   items,
   className = "",
   disabled = false,
+  separator,
 }: {
   id: string;
   label: string;
@@ -108,6 +176,7 @@ export function TabList({
   }[];
   className?: string;
   disabled?: boolean;
+  separator?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState<{
@@ -211,44 +280,54 @@ export function TabList({
             <PixelFrame />
           </span>
         )}
-        {items.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            role="tab"
-            disabled={disabled}
-            id={`${id}-tab-${item.value}`}
-            aria-controls={`${id}-panel`}
-            aria-selected={value === item.value}
-            aria-busy={item.loading || undefined}
-            tabIndex={value === item.value ? 0 : -1}
-            className={`has-surface ${value === item.value ? "active" : ""}`}
-            onClick={(event) => {
-              onValueChange(item.value);
-              event.currentTarget.scrollIntoView({
-                block: "nearest",
-                inline: "nearest",
-              });
-            }}
-          >
-            <PixelFrame />
-            <span className="tab-content">
-              {item.icon}
-              {item.label}
-              {(item.loading || item.count !== undefined) && (
-                <Badge
-                  className="tab-count"
-                  aria-label={item.loading ? "正在加载" : undefined}
-                >
-                  {item.loading ? (
-                    <LoaderCircle size={12} className="spin" aria-hidden="true" />
-                  ) : (
-                    item.count
-                  )}
-                </Badge>
-              )}
-            </span>
-          </button>
+        {items.map((item, index) => (
+          <Fragment key={item.value}>
+            {index > 0 && separator != null && (
+              <span className="tab-separator" aria-hidden="true">
+                {separator}
+              </span>
+            )}
+            <button
+              type="button"
+              role="tab"
+              disabled={disabled}
+              id={`${id}-tab-${item.value}`}
+              aria-controls={`${id}-panel`}
+              aria-selected={value === item.value}
+              aria-busy={item.loading || undefined}
+              tabIndex={value === item.value ? 0 : -1}
+              className={`has-surface ${value === item.value ? "active" : ""}`}
+              onClick={(event) => {
+                onValueChange(item.value);
+                event.currentTarget.scrollIntoView({
+                  block: "nearest",
+                  inline: "nearest",
+                });
+              }}
+            >
+              <PixelFrame />
+              <span className="tab-content">
+                {item.icon}
+                {item.label}
+                {(item.loading || item.count !== undefined) && (
+                  <Badge
+                    className="tab-count"
+                    aria-label={item.loading ? "正在加载" : undefined}
+                  >
+                    {item.loading ? (
+                      <LoaderCircle
+                        size={12}
+                        className="spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      item.count
+                    )}
+                  </Badge>
+                )}
+              </span>
+            </button>
+          </Fragment>
         ))}
       </div>
     </div>
@@ -289,9 +368,13 @@ function isDialogBackdrop(event: MouseEvent<HTMLDialogElement>) {
 export function ErrorBanner({
   message,
   children,
+  tone = "error",
+  compact = false,
 }: {
   message: string;
   children?: ReactNode;
+  tone?: "error" | "info";
+  compact?: boolean;
 }) {
   const [display, setDisplay] = useState({ message, present: !!message });
   const open = !!message;
@@ -302,6 +385,8 @@ export function ErrorBanner({
     <div
       className="error-banner"
       data-open={open}
+      data-tone={tone}
+      data-compact={compact || undefined}
       hidden={!display.present}
       aria-hidden={!open}
       inert={!open}
@@ -317,7 +402,10 @@ export function ErrorBanner({
     >
       <div className="error-banner-clip">
         {display.present && (
-          <div className="inline-error resource-error" role="alert">
+          <div
+            className="inline-error resource-error"
+            role={tone === "error" ? "alert" : "status"}
+          >
             <span className="error-banner-message">
               {message || display.message}
             </span>
