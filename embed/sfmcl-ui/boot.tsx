@@ -2,16 +2,7 @@
 import "./bridge";
 import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom/client";
-import App from "./src/App";
-import { OnboardingProvider } from "./src/Onboarding";
-import { initializeWindowSession } from "./src/windowSession";
-import { Provider, useApp } from "./src/store";
-import { ConfirmationDialogHost } from "./src/ConfirmationDialog";
-import { TooltipHost } from "./src/Tooltip";
-import { initializeScrollbars } from "./src/scrollbars";
-import { setPreviewTheme, setPreviewExpanded } from "./bridge";
-import { initializePreviewInteractions } from "./interactions";
-import { PreviewHolidayProvider } from "./holidayPreview";
+// Match the launcher entry: shared styles must precede component overrides.
 import "./src/styles.css";
 import "./src/pixel-geometry.css";
 import "./src/controls.css";
@@ -22,6 +13,16 @@ import "./src/players.css";
 import "./src/tooltip.css";
 import "./src/window-motion.css";
 import "./src/scrollbars.css";
+import App from "./src/App";
+import { OnboardingProvider } from "./src/Onboarding";
+import { initializeWindowSession } from "./src/windowSession";
+import { Provider, useApp } from "./src/store";
+import { ConfirmationDialogHost } from "./src/ConfirmationDialog";
+import { TooltipHost } from "./src/Tooltip";
+import { initializeScrollbars } from "./src/scrollbars";
+import { setPreviewTheme, setPreviewExpanded } from "./bridge";
+import { initializePreviewInteractions } from "./interactions";
+import { PreviewHolidayProvider } from "./holidayPreview";
 import "./preview.css";
 
 function PreviewApp() {
