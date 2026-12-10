@@ -200,16 +200,9 @@ export function Download({ releaseState }: { releaseState: ReleaseState }) {
       <div className="container">
         <div className="page-heading centered">
           <h1>下一次冒险，从下载开始。</h1>
-          <p>
-            选一个适合你的版本。
-            <br />
-            免费、开源，为 Minecraft Java 版而打造。
-          </p>
           <span className="version-label">
             <span className="status-dot" />
-            {release
-              ? `${release.tag_name} · 最新稳定版`
-              : `v${VERSION} · 当前项目版本`}
+            {release?.tag_name ?? `v${VERSION}`}
           </span>
         </div>
         <ReleaseFeedback releaseState={releaseState} />
