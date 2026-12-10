@@ -16,7 +16,7 @@ const revealSelector = [
   ".cta-inner > div",
   ".page-heading",
   ".release-feedback",
-  ".download-card",
+  ".download-layout",
   ".download-notes",
   ".download-source",
   ".docs-sidebar",

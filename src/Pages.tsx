@@ -206,7 +206,7 @@ export function Download({ releaseState }: { releaseState: ReleaseState }) {
           </span>
         </div>
         <ReleaseFeedback releaseState={releaseState} />
-        <div className="download-card">
+        <div className="download-layout">
           <div
             className="download-tabs"
             role="tablist"
@@ -229,37 +229,39 @@ export function Download({ releaseState }: { releaseState: ReleaseState }) {
               </button>
             ))}
           </div>
-          {downloadPlatforms.map(({ id, name, description }) => (
-            <div
-              key={id}
-              className="download-panel"
-              id={`download-panel-${id}`}
-              role="tabpanel"
-              aria-labelledby={`download-tab-${id}`}
-              hidden={platform !== id}
-              tabIndex={0}
-            >
-              <div className="download-panel-heading">
-                <h2>
-                  SFMCL-T <span>· {name}</span>
-                </h2>
-                <p>{description}</p>
-              </div>
-              {id === "windows" ? (
-                <WindowsDownloadPackages release={release} />
-              ) : (
-                <div
-                  className="download-actions"
-                  role="group"
-                  aria-label="处理器架构"
-                >
-                  {downloadArchitectures[id].map((architecture) => (
-                    <DownloadAction key={architecture.name} {...architecture} />
-                  ))}
+          <div className="download-card">
+            {downloadPlatforms.map(({ id, name, description }) => (
+              <div
+                key={id}
+                className="download-panel"
+                id={`download-panel-${id}`}
+                role="tabpanel"
+                aria-labelledby={`download-tab-${id}`}
+                hidden={platform !== id}
+                tabIndex={0}
+              >
+                <div className="download-panel-heading">
+                  <h2>
+                    SFMCL-T <span>· {name}</span>
+                  </h2>
+                  <p>{description}</p>
                 </div>
-              )}
-            </div>
-          ))}
+                {id === "windows" ? (
+                  <WindowsDownloadPackages release={release} />
+                ) : (
+                  <div
+                    className="download-actions"
+                    role="group"
+                    aria-label="处理器架构"
+                  >
+                    {downloadArchitectures[id].map((architecture) => (
+                      <DownloadAction key={architecture.name} {...architecture} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
         <div className="download-notes">
           <div>

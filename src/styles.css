@@ -1970,9 +1970,15 @@ button.text-link {
   clip-path: var(--pxc-circle);
   animation: pulse 1s ease-in-out infinite;
 }
-.download-card {
+.download-layout {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
   max-width: 930px;
-  margin: 0 auto;
+  margin-inline: auto;
+}
+.download-card {
+  width: 100%;
   padding: 3px;
   background: var(--surface);
   border: 1px solid transparent;
@@ -1983,44 +1989,48 @@ button.text-link {
 .download-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 420px);
+  padding: 4px;
   background: var(--surface-soft);
-  border-bottom: 1px solid var(--line);
+  --pxs: 3px;
+  clip-path: var(--pxc);
 }
 .download-tabs button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: 56px;
-  padding: 0 8px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 6px;
   border: 0;
   background: transparent;
+  --pxs: 2px;
+  clip-path: var(--pxc);
   font-size: 15px;
   font-weight: 650;
   transition: background-color 180ms ease, color 180ms ease;
-}
-.download-tabs button + button {
-  border-inline-start: 1px solid var(--line);
 }
 .download-tabs button:hover {
   background: color-mix(in srgb, var(--green) 9%, var(--surface-soft));
 }
 .download-tabs button[aria-selected="true"] {
-  background: var(--surface);
-  color: var(--green);
-  box-shadow: inset 0 -3px 0 var(--green);
+  background: var(--green);
+  color: var(--surface);
 }
 .download-tabs button:focus-visible,
 .download-panel:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: -6px;
 }
+.download-tabs button[aria-selected="true"]:focus-visible {
+  outline-color: currentColor;
+}
 .download-panel {
   padding: clamp(18px, 3.5vw, 34px);
 }
 .download-panel-heading {
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: clamp(20px, 3vw, 28px);
 }
 .download-panel-heading h2 {
   font-size: clamp(24px, 3.3vw, 32px);
@@ -2045,7 +2055,6 @@ button.text-link {
 .download-package {
   display: flex;
   flex-direction: column;
-  padding-top: 24px;
 }
 .download-package:first-child {
   padding-inline-end: var(--package-gutter);
@@ -2084,7 +2093,6 @@ button.text-link {
 }
 .download-panel > .download-actions {
   max-width: 424px;
-  padding-top: 24px;
 }
 .button.download-action:disabled {
   justify-content: flex-start;
@@ -2113,7 +2121,7 @@ button.text-link {
   font-weight: 500;
 }
 @media (prefers-reduced-motion: reduce) {
-  .download-card[data-reveal] {
+  .download-layout[data-reveal] {
     opacity: 1;
     animation: none;
   }
@@ -3639,7 +3647,7 @@ button.text-link {
   }
   .download-tabs button {
     gap: 5px;
-    min-height: 50px;
+    padding-inline: 2px;
     font-size: 14px;
   }
   .download-packages {
@@ -3649,10 +3657,9 @@ button.text-link {
     padding-inline-end: 0;
   }
   .download-package + .download-package {
-    margin-top: 24px;
+    margin-top: 28px;
     padding-inline-start: 0;
     border-inline-start: 0;
-    border-top: 1px solid var(--line);
   }
   .download-notes {
     padding: 22px;
