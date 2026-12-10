@@ -243,10 +243,7 @@ export default function App() {
           path="/"
           element={<Home theme={theme} footer={<Footer compact />} />}
         />
-        <Route
-          path="/download"
-          element={<Download releaseState={releaseState} />}
-        />
+        <Route path="/download" element={<Download />} />
         <Route path="/docs/:documentId?" element={<DocsPage />} />
         <Route
           path="/changelog"

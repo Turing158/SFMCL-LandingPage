@@ -1,4 +1,10 @@
-import { useState, type KeyboardEvent } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link } from "react-router-dom";
@@ -16,9 +22,11 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
-import { RELEASES, REPO, VERSION } from "./data";
+import { RELEASES, REPO } from "./data";
 import { Landscape } from "./Scene";
-import type { Release, ReleaseAsset, ReleaseState } from "./useReleases";
+import type { ReleaseState } from "./useReleases";
+
+const downloadVersion = "v1.1.1";
 
 const downloadPlatforms = [
   {
@@ -31,13 +39,15 @@ const downloadPlatforms = [
     id: "linux",
     name: "Linux",
     icon: Terminal,
-    description: "当前稳定版暂无 Linux .deb 安装包。",
+    description: "提供 x64 和 ARM64 架构的 .deb 安装包。",
+    fileName: "SFMCL-T installer.deb",
   },
   {
     id: "macos",
     name: "macOS",
     icon: Laptop,
-    description: "当前稳定版暂无 macOS .dmg 安装包。",
+    description: "提供 Apple 芯片与 Intel 芯片的 .dmg 安装包。",
+    fileName: "SFMCL-T installer.dmg",
   },
 ] as const;
 
@@ -45,14 +55,14 @@ const downloadArchitectures = {
   windows: [
     { name: "x64", detail: "64 位" },
     { name: "x86", detail: "32 位" },
-  ],
+  ] as const,
   linux: [
-    { name: "x64", detail: "x86_64" },
-    { name: "ARM64", detail: "AArch64" },
+    { name: "x64", detail: "x86_64", size: 7_674_576 },
+    { name: "ARM64", detail: "AArch64", size: 7_624_666 },
   ],
   macos: [
-    { name: "ARM64", detail: "Apple 芯片" },
-    { name: "x64", detail: "Intel 芯片" },
+    { name: "ARM64", detail: "Apple 芯片", size: 6_503_018 },
+    { name: "x64", detail: "Intel 芯片", size: 6_741_644 },
   ],
 };
 
@@ -61,13 +71,15 @@ const windowsPackages = [
     name: "单文件版",
     icon: FileBox,
     description: "下载 EXE 后直接运行，需先安装 WebView2 Runtime。",
-    suffix: "",
+    fileName: "SFMCL-T.exe",
+    sizes: { x64: 5_585_408, x86: 5_120_000 },
   },
   {
     name: "安装包版",
     icon: Package,
     description: "按安装向导完成设置，可联网补装 WebView2。",
-    suffix: "[_-]installer",
+    fileName: "SFMCL-T installer.exe",
+    sizes: { x64: 5_725_229, x86: 5_535_673 },
   },
 ];
 
@@ -103,35 +115,41 @@ function ReleaseFeedback({ releaseState }: { releaseState: ReleaseState }) {
 function DownloadAction({
   name,
   detail,
-  asset,
+  platform,
+  fileName,
+  size,
 }: {
   name: string;
   detail: string;
-  asset?: ReleaseAsset;
+  platform: (typeof downloadPlatforms)[number]["id"];
+  fileName: string;
+  size: number;
 }) {
+  const folder = `downloads/${downloadVersion}/${platform}/${name.toLowerCase()}`;
+  const href = `${import.meta.env.BASE_URL}${folder}/${encodeURIComponent(fileName)}`;
+
   return (
-    <button
+    <a
       className="button button-outline download-action"
-      type="button"
-      title={asset?.name}
-      disabled
+      href={href}
+      download={fileName}
+      title={fileName}
     >
       <ArrowDownToLine size={17} aria-hidden="true" />
       <span>
         <strong>下载 {name}</strong>
         <small>
-          {detail}
-          {asset && ` · ${(asset.size / 1024 / 1024).toFixed(1)} MB`}
+          {detail} · {(size / 1024 / 1024).toFixed(1)} MB
         </small>
       </span>
-    </button>
+    </a>
   );
 }
 
-function WindowsDownloadPackages({ release }: { release?: Release }) {
+function WindowsDownloadPackages() {
   return (
     <div className="download-packages">
-      {windowsPackages.map(({ name, icon: Icon, description, suffix }) => (
+      {windowsPackages.map(({ name, icon: Icon, description, fileName, sizes }) => (
         <section className="download-package" key={name}>
           <div className="download-package-heading">
             <span className="package-icon">
@@ -141,21 +159,15 @@ function WindowsDownloadPackages({ release }: { release?: Release }) {
           </div>
           <p>{description}</p>
           <div className="download-actions" role="group" aria-label={name}>
-            {downloadArchitectures.windows.map((architecture) => {
-              const file = new RegExp(
-                `[_-]${architecture.name}${suffix}\\.exe$`,
-                "i",
-              );
-              const asset = release?.assets.find(({ name }) => file.test(name));
-
-              return (
-                <DownloadAction
-                  key={architecture.name}
-                  {...architecture}
-                  asset={asset}
-                />
-              );
-            })}
+            {downloadArchitectures.windows.map((architecture) => (
+              <DownloadAction
+                key={architecture.name}
+                {...architecture}
+                platform="windows"
+                fileName={fileName}
+                size={sizes[architecture.name]}
+              />
+            ))}
           </div>
         </section>
       ))}
@@ -163,10 +175,23 @@ function WindowsDownloadPackages({ release }: { release?: Release }) {
   );
 }
 
-export function Download({ releaseState }: { releaseState: ReleaseState }) {
+export function Download() {
   const [platformIndex, setPlatformIndex] = useState(0);
+  const [cardSize, setCardSize] = useState<{ width: number; height: number }>();
+  const cardContent = useRef<HTMLDivElement>(null);
   const platform = downloadPlatforms[platformIndex].id;
-  const release = releaseState.releases.find((item) => !item.prerelease);
+
+  useLayoutEffect(() => {
+    const content = cardContent.current;
+    if (!content) return;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setCardSize({ width, height });
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   function handlePlatformKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -202,15 +227,15 @@ export function Download({ releaseState }: { releaseState: ReleaseState }) {
           <h1>下一次冒险，从下载开始。</h1>
           <span className="version-label">
             <span className="status-dot" />
-            {release?.tag_name ?? `v${VERSION}`}
+            {downloadVersion}
           </span>
         </div>
-        <ReleaseFeedback releaseState={releaseState} />
         <div className="download-layout">
           <div
             className="download-tabs"
             role="tablist"
             aria-label="下载平台"
+            style={{ "--download-tab-index": platformIndex } as CSSProperties}
             onKeyDown={handlePlatformKeyDown}
           >
             {downloadPlatforms.map(({ id, name, icon: Icon }, index) => (
@@ -229,38 +254,52 @@ export function Download({ releaseState }: { releaseState: ReleaseState }) {
               </button>
             ))}
           </div>
-          <div className="download-card">
-            {downloadPlatforms.map(({ id, name, description }) => (
-              <div
-                key={id}
-                className="download-panel"
-                id={`download-panel-${id}`}
-                role="tabpanel"
-                aria-labelledby={`download-tab-${id}`}
-                hidden={platform !== id}
-                tabIndex={0}
-              >
-                <div className="download-panel-heading">
-                  <h2>
-                    SFMCL-T <span>· {name}</span>
-                  </h2>
-                  <p>{description}</p>
-                </div>
-                {id === "windows" ? (
-                  <WindowsDownloadPackages release={release} />
-                ) : (
+          <div className="download-card" style={cardSize}>
+            <div className="download-card-content" ref={cardContent}>
+              {downloadPlatforms.map((platformInfo) => {
+                const { id, name, description } = platformInfo;
+                const active = platform === id;
+                return (
                   <div
-                    className="download-actions"
-                    role="group"
-                    aria-label="处理器架构"
+                    key={id}
+                    className="download-panel"
+                    data-active={active}
+                    data-compact={id !== "windows"}
+                    id={`download-panel-${id}`}
+                    role="tabpanel"
+                    aria-labelledby={`download-tab-${id}`}
+                    aria-hidden={!active}
+                    inert={!active}
+                    tabIndex={active ? 0 : -1}
                   >
-                    {downloadArchitectures[id].map((architecture) => (
-                      <DownloadAction key={architecture.name} {...architecture} />
-                    ))}
+                    <div className="download-panel-heading">
+                      <h2>
+                        SFMCL-T <span>· {name}</span>
+                      </h2>
+                      <p>{description}</p>
+                    </div>
+                    {id === "windows" ? (
+                      <WindowsDownloadPackages />
+                    ) : (
+                      <div
+                        className="download-actions"
+                        role="group"
+                        aria-label="处理器架构"
+                      >
+                        {downloadArchitectures[id].map((architecture) => (
+                          <DownloadAction
+                            key={architecture.name}
+                            {...architecture}
+                            platform={id}
+                            fileName={platformInfo.fileName}
+                          />
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
         </div>
         <div className="download-notes">

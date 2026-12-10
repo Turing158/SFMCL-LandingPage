@@ -1971,30 +1971,63 @@ button.text-link {
   animation: pulse 1s ease-in-out infinite;
 }
 .download-layout {
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 18px;
   max-width: 930px;
   margin-inline: auto;
 }
 .download-card {
-  width: 100%;
-  padding: 3px;
+  --download-card-inset: 4px;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  box-sizing: content-box;
+  padding: calc(var(--download-card-inset) - 1px);
+  overflow: clip;
   background: var(--surface);
   border: 1px solid transparent;
   border-image: var(--px-frame) 6 / calc(2 * var(--pxs)) stretch;
   --pxs: 4px;
   clip-path: var(--pxc);
+  transition: width 320ms var(--motion-ease), height 320ms var(--motion-ease);
+}
+/* Measure the active panel while the outgoing panel fades out of flow. */
+.download-card-content {
+  flex: none;
+  width: max-content;
+  margin-inline: auto;
 }
 .download-tabs {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  --download-tab-gap: 4px;
+  gap: var(--download-tab-gap);
   width: min(100%, 420px);
   padding: 4px;
   background: var(--surface-soft);
   --pxs: 3px;
   clip-path: var(--pxc);
+}
+.download-tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  background: var(--green);
+  --pxs: 2px;
+  clip-path: var(--pxc);
+  pointer-events: none;
+  transform: translateX(
+    calc(var(--download-tab-index) * (100% + var(--download-tab-gap)))
+  );
+  transition: transform 260ms var(--motion-ease);
 }
 .download-tabs button {
   display: flex;
@@ -2011,11 +2044,10 @@ button.text-link {
   font-weight: 650;
   transition: background-color 180ms ease, color 180ms ease;
 }
-.download-tabs button:hover {
-  background: color-mix(in srgb, var(--green) 9%, var(--surface-soft));
+.download-tabs button:not([aria-selected="true"]):hover {
+  background: color-mix(in srgb, var(--green) 9%, transparent);
 }
 .download-tabs button[aria-selected="true"] {
-  background: var(--green);
   color: var(--surface);
 }
 .download-tabs button:focus-visible,
@@ -2027,7 +2059,33 @@ button.text-link {
   outline-color: currentColor;
 }
 .download-panel {
+  --download-panel-width: 100cqi;
+  position: relative;
+  width: calc(var(--download-panel-width) - 2 * var(--download-card-inset));
   padding: clamp(18px, 3.5vw, 34px);
+  transition:
+    opacity 240ms ease-out 60ms,
+    translate 260ms var(--motion-ease) 60ms;
+}
+.download-panel[data-compact="true"] {
+  --download-panel-width: min(600px, 100cqi - 16px);
+}
+.download-panel[data-active="true"] {
+  z-index: 1;
+}
+.download-panel[data-active="false"] {
+  position: absolute;
+  inset-block-start: calc(var(--download-card-inset) - 1px);
+  inset-inline: calc(var(--download-card-inset) - 1px);
+  margin-inline: auto;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 150ms ease-out,
+    translate 180ms var(--motion-ease),
+    visibility 0s linear 180ms;
 }
 .download-panel-heading {
   margin-bottom: clamp(20px, 3vw, 28px);
@@ -2041,11 +2099,11 @@ button.text-link {
 .download-panel-heading p,
 .download-package p {
   color: var(--muted);
-  font-size: 16px;
   line-height: 1.65;
 }
 .download-panel-heading p {
   margin-top: 6px;
+  font-size: 16px;
 }
 .download-packages {
   display: grid;
@@ -2069,7 +2127,9 @@ button.text-link {
   gap: 12px;
 }
 .download-package-heading h3 {
-  font-size: 22px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: normal;
 }
 .package-icon {
   display: flex;
@@ -2084,6 +2144,7 @@ button.text-link {
 }
 .download-package p {
   margin: 10px 0 20px;
+  font-size: 14px;
 }
 .download-actions {
   display: grid;
@@ -2094,19 +2155,17 @@ button.text-link {
 .download-panel > .download-actions {
   max-width: 424px;
 }
-.button.download-action:disabled {
+.download-action {
   justify-content: flex-start;
   gap: 8px;
   min-height: 58px;
   padding: 8px clamp(10px, 1.3vw, 17px);
-  border-image: var(--px-frame) 6 / calc(2 * var(--pxs)) stretch;
   background: var(--surface-soft);
-  color: var(--ink);
-  cursor: not-allowed;
   text-align: start;
   white-space: normal;
-  transform: none;
-  transition: none;
+}
+.download-action:focus-visible {
+  outline-offset: -5px;
 }
 .download-action svg {
   color: var(--green);
@@ -2119,15 +2178,6 @@ button.text-link {
 .download-action small {
   font-size: 12px;
   font-weight: 500;
-}
-@media (prefers-reduced-motion: reduce) {
-  .download-layout[data-reveal] {
-    opacity: 1;
-    animation: none;
-  }
-  .download-tabs button {
-    transition: none;
-  }
 }
 .download-notes {
   max-width: 930px;
@@ -3832,6 +3882,88 @@ button.text-link {
 .launcher-preview-slot.has-holiday-controls {
   aspect-ratio: auto;
 }
+.launcher-preview-panel {
+  position: relative;
+}
+.launcher-preview-sign {
+  position: absolute;
+  z-index: 1;
+  right: 12px;
+  bottom: 100%;
+  transform-origin: bottom right;
+}
+.launcher-preview-sign::after {
+  position: absolute;
+  inset: 100% 12px auto;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--green) 5px,
+    transparent 5px calc(100% - 5px),
+    var(--green) calc(100% - 5px)
+  );
+  pointer-events: none;
+  content: "";
+}
+.launcher-preview-switch {
+  display: flex;
+  gap: 2px;
+  padding-inline: 3px;
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 2px var(--line);
+  --pxs: 2px;
+  clip-path: var(--pxc);
+}
+.launcher-preview-switch > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 60px;
+  min-height: var(--launcher-preview-switch-height, 44px);
+  padding: 0 8px;
+  border: 3px solid transparent;
+  border-inline: 0;
+  background: transparent;
+  background-clip: padding-box;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background-color 180ms ease;
+}
+.launcher-preview-switch > button:hover {
+  background-color: var(--surface);
+}
+.launcher-preview-switch > button[aria-pressed="true"] {
+  background-color: var(--green);
+  color: var(--surface);
+}
+.launcher-preview-switch > button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+@media (min-width: 701px) and (hover: hover) and (pointer: fine) {
+  .launcher-preview-sign {
+    opacity: 0;
+    pointer-events: none;
+    transform: perspective(300px) translateY(32px) rotateX(-78deg);
+    transition: transform 300ms var(--motion-ease), opacity 180ms ease;
+  }
+  /* Receive the incoming pointer before it enters the cross-origin player. */
+  .launcher-preview-panel:not(:hover) .launcher-viewport:has(> .launcher-video-frame)::after {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    content: "";
+  }
+  .launcher-preview-panel:hover .launcher-preview-sign,
+  .launcher-preview-sign:has(:focus-visible) {
+    opacity: 1;
+    pointer-events: auto;
+    transform: perspective(300px) translateY(0) rotateX(0deg);
+  }
+}
 .launcher-preview-holiday-controls {
   display: flex;
   align-items: center;
@@ -3840,6 +3972,9 @@ button.text-link {
   padding-top: 8px;
   color: var(--muted);
   font-size: 12px;
+}
+.launcher-preview-holiday-controls[data-hidden="true"] {
+  visibility: hidden;
 }
 .launcher-preview-holiday-controls > span {
   min-width: 0;
@@ -3872,9 +4007,6 @@ button.text-link {
   outline: 2px solid var(--green);
   outline-offset: 3px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .launcher-preview-holiday-toggle { transition: none; }
-}
 .launcher-viewport {
   position: relative;
   width: 100%;
@@ -3883,14 +4015,21 @@ button.text-link {
   border-radius: 10px;
   background: #173e2d;
 }
-.launcher-viewport iframe {
+.launcher-viewport > iframe {
   position: absolute;
   inset: 0 auto auto 0;
+  border: 0;
+}
+.launcher-software-frame {
   width: 1120px;
   height: 640px;
-  border: 0;
   max-width: none;
   transform-origin: top left;
+}
+.launcher-video-frame {
+  width: 100%;
+  height: 100%;
+  background: #111;
 }
 .launcher-preview-expand {
   display: inline-flex;

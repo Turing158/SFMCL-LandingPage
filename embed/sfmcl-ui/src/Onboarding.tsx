@@ -350,6 +350,7 @@ function TourDialog({
   useLayoutEffect(() => {
     if (closing) return;
     heading.current?.focus({ preventScroll: true });
+    const entryDuration = 260;
     let frame = 0;
     let scrolled: Element | undefined;
     let transition: {
@@ -359,7 +360,6 @@ function TourDialog({
     } | null = null;
     let destination = "";
     let previous = JSON.stringify(currentLayout.current);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const publish = (value: MotionLayout) => {
       const key = JSON.stringify(value);
       if (key === previous) return;
@@ -436,18 +436,18 @@ function TourDialog({
           from: {
             card: {
               ...next.card,
-              top: next.card.top + (reducedMotion.matches ? 6 : 18),
+              top: next.card.top + 18,
             },
             rects: [],
           },
           started: now,
-          duration: reducedMotion.matches ? 120 : 260,
+          duration: entryDuration,
         };
       } else if (key !== destination && !transition && key !== previous) {
         transition = {
           from: currentLayout.current,
           started: now,
-          duration: reducedMotion.matches ? 160 : 380,
+          duration: 380,
         };
       }
       destination = key;
@@ -467,7 +467,7 @@ function TourDialog({
         entryStarted.current ??= now;
         const progress = Math.min(
           1,
-          (now - entryStarted.current) / (reducedMotion.matches ? 120 : 260),
+          (now - entryStarted.current) / entryDuration,
         );
         currentOpacity.current = 1 - (1 - progress) ** 3;
         setOpacity(currentOpacity.current);
@@ -484,21 +484,15 @@ function TourDialog({
     if (!closing) return;
     const from = currentLayout.current;
     const fromOpacity = currentOpacity.current;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
     const to = from && {
-      card: { ...from.card, top: from.card.top + (reducedMotion ? 6 : 18) },
+      card: { ...from.card, top: from.card.top + 18 },
       rects: [],
     };
     let frame = 0;
     let started: number | null = null;
     const animate = (now: number) => {
       started ??= now;
-      const progress = Math.min(
-        1,
-        (now - started) / (reducedMotion ? 120 : 220),
-      );
+      const progress = Math.min(1, (now - started) / 220);
       if (from && to) {
         const value = interpolateLayout(from, to, progress);
         currentLayout.current = value;

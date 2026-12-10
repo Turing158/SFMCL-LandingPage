@@ -105,26 +105,21 @@ export default function HomeDeck({ slides }: { slides: HomeSlide[] }) {
   const navigate = useNavigate();
   const initial = Math.max(0, slides.findIndex((slide) => `#${slide.id}` === hash));
   const [active, setActive] = useState(initial);
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<Phase>("enter");
   const root = useRef<HTMLElement>(null);
   const chapters = useRef<HTMLElement>(null);
   const panels = useRef<(HTMLDivElement | null)[]>([]);
   const current = useRef(initial);
-  const busy = useRef(false);
+  const busy = useRef(true);
   const generation = useRef(0);
   const animations = useRef<Animation[]>([]);
   const request = useRef<(index: number) => void>(() => {});
   const wheel = useRef({ amount: 0, time: 0 });
-  const focusAfter = useRef(false);
 
   const animate = useCallback(async (index: number, direction: Direction, entering: boolean) => {
     const panel = panels.current[index];
     if (!panel) return;
     const token = generation.current;
-    // Finish old, finite CSS reveals so they cannot replay after the path animation.
-    panel.getAnimations({ subtree: true }).forEach((animation) => {
-      if (animation instanceof CSSAnimation && animation.effect?.getTiming().iterations !== Infinity) animation.finish();
-    });
     const targets = motionPieces(panel);
     panel.dataset.motion = "running";
     // Read every resting position before creating effects; alternating reads and
@@ -160,24 +155,44 @@ export default function HomeDeck({ slides }: { slides: HomeSlide[] }) {
     await Promise.allSettled(travel.map((animation) => animation.finished));
   }, []);
 
-  const change = useCallback(async (index: number) => {
+  const clearMotion = useCallback((panel: HTMLElement | null) => {
+    animations.current.forEach((animation) => animation.cancel());
+    animations.current = [];
+    if (panel) delete panel.dataset.motion;
+  }, []);
+
+  const enter = useCallback(async (index: number, direction: Direction, restoreFocus = false) => {
+    const panel = panels.current[index];
+    const token = generation.current;
+    busy.current = true;
+    setPhase("enter");
+    await animate(index, direction, true);
+    if (token !== generation.current) return;
+    clearMotion(panel);
+    if (panel) panel.inert = false;
+    busy.current = false;
+    setPhase("idle");
+    if (restoreFocus) panel?.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
+  }, [animate, clearMotion]);
+
+  const change = useCallback(async (index: number, fromLocation = false) => {
     if (busy.current || index === current.current || index < 0 || index >= slides.length ||
-      document.querySelector('.launcher-preview-panel.is-expanded, .mobile-navigation[data-open="true"]')) return;
+      document.querySelector(".launcher-preview-panel.is-expanded") ||
+      (!fromLocation && document.querySelector('.mobile-navigation[data-open="true"]'))) return;
     const token = generation.current;
     const from = current.current;
     const direction: Direction = index > from ? 1 : -1;
     busy.current = true;
     wheel.current.amount = 0;
     const previous = panels.current[from];
-    focusAfter.current = !!previous?.contains(document.activeElement);
-    if (focusAfter.current) root.current?.focus({ preventScroll: true });
+    const restoreFocus = !!previous?.contains(document.activeElement);
+    if (restoreFocus) root.current?.focus({ preventScroll: true });
     setPhase("exit");
     await animate(from, direction, false);
     if (token !== generation.current) return;
     // Hide the departed panel before clearing its final animation frame.
     if (previous) { previous.dataset.visible = "false"; previous.inert = true; }
-    animations.current.forEach((animation) => animation.cancel());
-    if (previous) delete previous.dataset.motion;
+    clearMotion(previous);
     current.current = index;
     const next = panels.current[index];
     if (next) {
@@ -187,39 +202,34 @@ export default function HomeDeck({ slides }: { slides: HomeSlide[] }) {
       if (scroller) scroller.scrollTop = 0;
     }
     setActive(index);
-    navigate({ pathname: "/", hash: index === 0 ? "" : `#${slides[index].id}` }, { replace: true });
-    setPhase("enter");
-    await animate(index, direction, true);
-    if (token !== generation.current) return;
-    animations.current.forEach((animation) => animation.cancel());
-    animations.current = [];
-    if (next) delete next.dataset.motion;
-    if (next) next.inert = false;
-    busy.current = false;
-    setPhase("idle");
-    if (focusAfter.current) next?.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
-  }, [animate, navigate, slides.length]);
+    if (!fromLocation) {
+      navigate({ pathname: "/", hash: index === 0 ? "" : `#${slides[index].id}` }, { replace: true });
+    }
+    await enter(index, direction, restoreFocus);
+  }, [animate, clearMotion, enter, navigate, slides.length]);
   request.current = (index) => { void change(index); };
 
   useLayoutEffect(() => {
     document.documentElement.classList.add("home-deck-open");
-    panels.current.forEach((panel, index) => {
+    panels.current.forEach((panel) => {
       if (!panel) return;
-      panel.inert = index !== current.current;
+      panel.inert = true;
       panel.querySelectorAll<HTMLElement>("h1, h2").forEach((heading) => { heading.tabIndex = -1; });
     });
+    void enter(current.current, 1);
     return () => {
       generation.current++;
       busy.current = false;
-      animations.current.forEach((animation) => animation.cancel());
+      clearMotion(panels.current[current.current]);
       document.documentElement.classList.remove("home-deck-open");
     };
-  }, []);
+  }, [clearMotion, enter]);
 
   useEffect(() => {
+    if (phase !== "idle") return;
     const index = hash ? slides.findIndex((slide) => `#${slide.id}` === hash) : 0;
-    if (index >= 0) request.current(index);
-  }, [hash]);
+    if (index >= 0) void change(index, true);
+  }, [change, hash, phase]);
 
   useEffect(() => {
     const nav = chapters.current;

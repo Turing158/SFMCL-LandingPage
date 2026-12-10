@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -28,7 +28,7 @@ import HomeDeck from "./HomeDeck";
 function Hero({ theme }: { theme: Theme }) {
   const heroGrid = useRef<HTMLDivElement>(null);
   const heroCopy = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const grid = heroGrid.current;
     const copy = heroCopy.current;
     const stage = grid?.closest<HTMLElement>(".deck-stage");

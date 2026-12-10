@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RotateCcw } from "lucide-react";
+import { Monitor, Play, RotateCcw } from "lucide-react";
 import type { Theme } from "./App";
 
+const videoSource = "https://player.bilibili.com/player.html?isOutside=true&aid=117715440244869&bvid=BV1Sv1CzTE1m&cid=44100028646&p=1&autoplay=0";
+
 export default function LauncherPreview({ theme }: { theme: Theme }) {
+  const [showingVideo, setShowingVideo] = useState(false);
+  const [slideVisible, setSlideVisible] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [closing, setClosing] = useState(false);
   const [scale, setScale] = useState(1);
@@ -43,18 +47,23 @@ export default function LauncherPreview({ theme }: { theme: Theme }) {
     frame.current?.contentWindow?.postMessage(
       {
         type: "sfmcl-preview-motion",
-        paused: slide?.dataset.visible === "false" || slide?.dataset.motion === "running",
+        paused: frame.current.hidden || slide?.dataset.visible === "false" || slide?.dataset.motion === "running",
       },
       location.origin,
     );
   }, []);
   useEffect(syncTheme, [theme]);
+  useEffect(syncMotion, [showingVideo, syncMotion]);
   useEffect(() => {
-    const slide = panel.current?.closest(".deck-slide");
+    const slide = panel.current?.closest<HTMLElement>(".deck-slide");
     if (!slide) return;
-    const observer = new MutationObserver(syncMotion);
+    const updateSlide = () => {
+      setSlideVisible(slide.dataset.visible !== "false");
+      syncMotion();
+    };
+    const observer = new MutationObserver(updateSlide);
     observer.observe(slide, { attributes: true, attributeFilter: ["data-visible", "data-motion"] });
-    syncMotion();
+    updateSlide();
     return () => observer.disconnect();
   }, [syncMotion]);
   useEffect(() => {
@@ -119,7 +128,7 @@ export default function LauncherPreview({ theme }: { theme: Theme }) {
       }
       if (data?.type === "sfmcl-preview-close" && expanded) closePreview();
       if (data?.type === "sfmcl-preview-expand") {
-        if (data.expanded === true) openPreview();
+        if (data.expanded === true && !showingVideo) openPreview();
         else if (expanded) closePreview();
       }
       if (
@@ -149,7 +158,7 @@ export default function LauncherPreview({ theme }: { theme: Theme }) {
       window.removeEventListener("message", onMessage);
       window.removeEventListener("keydown", escape);
     };
-  }, [expanded, closePreview, openPreview, syncMotion]);
+  }, [expanded, showingVideo, closePreview, openPreview, syncMotion]);
   return (
     <>
       <div className={`launcher-preview-slot ${holiday ? "has-holiday-controls" : ""}`}>
@@ -165,21 +174,47 @@ export default function LauncherPreview({ theme }: { theme: Theme }) {
               tabIndex={-1}
             />
           )}
+          {!expanded && (
+            <div className="launcher-preview-sign">
+              <div className="launcher-preview-switch" role="group" aria-label="展示内容">
+                <button type="button" aria-pressed={!showingVideo} onClick={() => setShowingVideo(false)}>
+                  <Monitor size={15} aria-hidden="true" />
+                  软件
+                </button>
+                <button type="button" aria-pressed={showingVideo} onClick={() => setShowingVideo(true)}>
+                  <Play size={15} aria-hidden="true" />
+                  视频
+                </button>
+              </div>
+            </div>
+          )}
           <div className="launcher-preview">
             <div className="launcher-viewport" ref={viewport}>
               <iframe
                 ref={frame}
+                className="launcher-software-frame"
                 src={initialSource.current}
                 title="SFMCL-T 原版前端界面"
+                hidden={showingVideo}
                 width="1120"
                 height="640"
                 style={{ transform: `scale(${scale})` }}
                 onLoad={() => { syncTheme(); syncMotion(); }}
                 sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
               />
+              {showingVideo && slideVisible && (
+                <iframe
+                  className="launcher-video-frame"
+                  src={videoSource}
+                  title="SFMCL-T 演示视频（哔哩哔哩）"
+                  scrolling="no"
+                  sandbox="allow-scripts allow-same-origin"
+                  allowFullScreen
+                />
+              )}
             </div>
             {holiday && (
-              <div className="launcher-preview-holiday-controls">
+              <div className="launcher-preview-holiday-controls" data-hidden={showingVideo}>
                 <span role="status">{holiday.name} · {holiday.daily ? "日常界面" : "节日界面"}</span>
                 <button
                   type="button"
