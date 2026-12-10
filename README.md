@@ -15,7 +15,7 @@ npm run preview
 ## 页面
 
 - 首页：滚轮驱动的九屏演示，依次展示软件预览、技术与平台、功能拼贴、整合包、加载器、资源中心、三步上手、FAQ、下载与页脚。
-- 下载：Windows x64 / x86、安装版 / 单文件版选择。
+- 下载：Windows、Linux、macOS 平台卡片。Windows 单文件版与安装包版各展示 x64、x86 两个按钮，所有下载按钮暂不可用。
 - 使用文档：根据原项目 README 与实际界面整理的中文上手指南，按 9 个主题拆分为 `docs/` 下的独立 Markdown 文件。包括整合包导入、制作与更新，本地模组批量操作与更新，存档数据包，启动前后命令与崩溃分析。「联机教程」（`/#/docs/multiplayer`）覆盖陶瓦联机、SFMCL 联机、自定义联机、局域网端口自动填写和离线联机。页面通过 `src/docs.ts` 读取文档，修改对应 `.md` 文件即可更新正文与目录标题。点击目录通过淡出、滑动入场动画切换，目录保持原位并更新选中高亮。目录在滚动时停靠于顶部导航下方，短屏可在目录内滚动。独立地址如 `/#/docs/accounts` 支持刷新、前进和后退，旧的 `/#/docs#accounts` 地址也可打开对应文档。
 - 更新日志：读取项目 GitHub Releases。
 
@@ -59,7 +59,7 @@ npm run sync:launcher -- --source D:/EducationalData/rust/SFMCL-T/SFMCL-T
 
 同步脚本只读取原项目，更新本展示站的组件与公开素材，并自动清理展示区没有引用的启动代码、旧界面截图和闲置资源。也可单独执行 `npm run prune:launcher`。清理通过 TypeScript 导入、动态导入、CSS 与官网共享资源的引用确定依赖，也保留 `.mjs` / `.mts` 模块及其类型声明；动态图片路径保留所有匹配资源，许可证与素材来源说明保留，无法确定的动态模块引用不作清理。`embed/sfmcl-ui/source-manifest.json` 记录软件版本号及保留前端文件的 SHA-256，可核查复制一致性。首页的界面预览版本号和 iframe 内的版本号均读取此文件。
 
-下载与更新日志使用 `https://api.github.com/repos/Turing158/SFMCL-Transformed/releases` 提供的真实数据。网络失败、无发布记录或缺少所选架构的文件时，保留 GitHub Releases 入口。本次展示同步到启动器 1.1.0 的源代码修订 `417eb5f`。
+下载页的版本与文件大小、更新日志使用 `https://api.github.com/repos/Turing158/SFMCL-Transformed/releases` 提供的真实数据。本次展示同步到启动器 1.1.0 的源代码修订 `417eb5f`。
 
 ## 素材与设计
 

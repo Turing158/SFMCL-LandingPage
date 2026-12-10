@@ -257,8 +257,7 @@
 .icon-button,
 .launcher-preview-expand,
 .palette-swatch,
-.resource-selector > button,
-.architecture-control button {
+.resource-selector > button {
   transition:
     transform 220ms var(--motion-ease),
     background 220ms,
@@ -364,15 +363,13 @@
 }
 .feature-card,
 .resource-card,
-.download-option,
 .release-entry-content {
   transition:
     transform 280ms var(--motion-ease),
     box-shadow 280ms;
 }
 .feature-card:hover,
-.resource-card:hover,
-.download-option:hover {
+.resource-card:hover {
   transform: translateY(-5px);
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--green) 15%, transparent);
 }
@@ -383,12 +380,10 @@
   transform: translateX(3px);
 }
 .card-label > svg,
-.package-icon > svg,
 .step-top > :is(svg, .minecraft-icon) {
   transition: transform 300ms var(--motion-ease);
 }
-.feature-card:hover .card-label > svg,
-.download-option:hover .package-icon > svg {
+.feature-card:hover .card-label > svg {
   transform: rotate(-8deg) scale(1.1);
 }
 .avatar-stage img {
@@ -446,8 +441,7 @@
   }
 }
 .palette-swatch:active,
-.resource-selector > button:active,
-.architecture-control button:active {
+.resource-selector > button:active {
   transform: translateY(1px);
 }
 .loader-marquee, .loader-rope-track {
@@ -495,7 +489,6 @@
 }
 
 /* Remount only changing content, leaving controls and their focus intact. */
-.download-file,
 .resource-description > h3,
 .resource-description > p {
   animation: content-swap 420ms var(--motion-ease) both;

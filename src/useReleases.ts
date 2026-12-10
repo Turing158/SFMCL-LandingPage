@@ -55,7 +55,7 @@ export function useReleases(): ReleaseState {
         if (alive) setReleases(valid);
       })
       .catch(() => {
-        if (alive) setError("暂时无法获取发布信息，你仍可前往 GitHub 下载。");
+        if (alive) setError("暂时无法获取 GitHub 发布信息。");
       })
       .finally(() => {
         window.clearTimeout(timer);

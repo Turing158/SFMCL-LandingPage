@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Link } from "react-router-dom";
@@ -9,6 +9,7 @@ import {
   FileBox,
   Github,
   Info,
+  Laptop,
   Monitor,
   Package,
   RefreshCw,
@@ -17,7 +18,58 @@ import {
 } from "lucide-react";
 import { RELEASES, REPO, VERSION } from "./data";
 import { Landscape } from "./Scene";
-import type { ReleaseState } from "./useReleases";
+import type { Release, ReleaseAsset, ReleaseState } from "./useReleases";
+
+const downloadPlatforms = [
+  {
+    id: "windows",
+    name: "Windows",
+    icon: Monitor,
+    description: "适用于 Windows 10 / 11，提供 x64 和 x86 两种架构。",
+  },
+  {
+    id: "linux",
+    name: "Linux",
+    icon: Terminal,
+    description: "当前稳定版暂无 Linux .deb 安装包。",
+  },
+  {
+    id: "macos",
+    name: "macOS",
+    icon: Laptop,
+    description: "当前稳定版暂无 macOS .dmg 安装包。",
+  },
+] as const;
+
+const downloadArchitectures = {
+  windows: [
+    { name: "x64", detail: "64 位" },
+    { name: "x86", detail: "32 位" },
+  ],
+  linux: [
+    { name: "x64", detail: "x86_64" },
+    { name: "ARM64", detail: "AArch64" },
+  ],
+  macos: [
+    { name: "ARM64", detail: "Apple 芯片" },
+    { name: "x64", detail: "Intel 芯片" },
+  ],
+};
+
+const windowsPackages = [
+  {
+    name: "单文件版",
+    icon: FileBox,
+    description: "下载 EXE 后直接运行，需先安装 WebView2 Runtime。",
+    suffix: "",
+  },
+  {
+    name: "安装包版",
+    icon: Package,
+    description: "按安装向导完成设置，可联网补装 WebView2。",
+    suffix: "[_-]installer",
+  },
+];
 
 function ReleaseFeedback({ releaseState }: { releaseState: ReleaseState }) {
   if (releaseState.loading)
@@ -48,27 +100,101 @@ function ReleaseFeedback({ releaseState }: { releaseState: ReleaseState }) {
   return null;
 }
 
+function DownloadAction({
+  name,
+  detail,
+  asset,
+}: {
+  name: string;
+  detail: string;
+  asset?: ReleaseAsset;
+}) {
+  return (
+    <button
+      className="button button-outline download-action"
+      type="button"
+      title={asset?.name}
+      disabled
+    >
+      <ArrowDownToLine size={17} aria-hidden="true" />
+      <span>
+        <strong>下载 {name}</strong>
+        <small>
+          {detail}
+          {asset && ` · ${(asset.size / 1024 / 1024).toFixed(1)} MB`}
+        </small>
+      </span>
+    </button>
+  );
+}
+
+function WindowsDownloadPackages({ release }: { release?: Release }) {
+  return (
+    <div className="download-packages">
+      {windowsPackages.map(({ name, icon: Icon, description, suffix }) => (
+        <section className="download-package" key={name}>
+          <div className="download-package-heading">
+            <span className="package-icon">
+              <Icon size={22} aria-hidden="true" />
+            </span>
+            <h3>{name}</h3>
+          </div>
+          <p>{description}</p>
+          <div className="download-actions" role="group" aria-label={name}>
+            {downloadArchitectures.windows.map((architecture) => {
+              const file = new RegExp(
+                `[_-]${architecture.name}${suffix}\\.exe$`,
+                "i",
+              );
+              const asset = release?.assets.find(({ name }) => file.test(name));
+
+              return (
+                <DownloadAction
+                  key={architecture.name}
+                  {...architecture}
+                  asset={asset}
+                />
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
 export function Download({ releaseState }: { releaseState: ReleaseState }) {
-  const [architecture, setArchitecture] = useState<"x64" | "x86">("x64");
+  const [platformIndex, setPlatformIndex] = useState(0);
+  const platform = downloadPlatforms[platformIndex].id;
   const release = releaseState.releases.find((item) => !item.prerelease);
-  const packages = [
-    {
-      id: "installer",
-      icon: Package,
-      name: "安装版",
-      label: "第一次使用，推荐选这个",
-      text: "跟随安装向导完成设置。缺少 WebView2 时，安装器可联网下载环境。",
-      file: new RegExp(`[_-]${architecture}[_-]installer\\.exe$`, "i"),
-    },
-    {
-      id: "single",
-      icon: FileBox,
-      name: "单文件版",
-      label: "直接打开，轻松出发",
-      text: "下载 EXE 后直接运行。请先确认系统已安装 WebView2 Runtime。",
-      file: new RegExp(`[_-]${architecture}\\.exe$`, "i"),
-    },
-  ];
+
+  function handlePlatformKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const count = downloadPlatforms.length;
+    let nextIndex: number;
+    switch (event.key) {
+      case "ArrowLeft":
+        nextIndex = (platformIndex + count - 1) % count;
+        break;
+      case "ArrowRight":
+        nextIndex = (platformIndex + 1) % count;
+        break;
+      case "Home":
+        nextIndex = 0;
+        break;
+      case "End":
+        nextIndex = count - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    setPlatformIndex(nextIndex);
+    const tabs = event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabs[nextIndex]?.focus();
+  }
+
   return (
     <main id="main-content" tabIndex={-1} className="inner-page download-page">
       <div className="container">
@@ -86,100 +212,89 @@ export function Download({ releaseState }: { releaseState: ReleaseState }) {
               : `v${VERSION} · 当前项目版本`}
           </span>
         </div>
-        <div className="architecture-control">
-          <span>
-            <Monitor size={17} />
-            Windows 10 / 11
-          </span>
-          <div aria-label="选择处理器架构">
-            <button
-              aria-pressed={architecture === "x64"}
-              className={architecture === "x64" ? "selected" : ""}
-              onClick={() => setArchitecture("x64")}
-            >
-              x64 · 64 位
-            </button>
-            <button
-              aria-pressed={architecture === "x86"}
-              className={architecture === "x86" ? "selected" : ""}
-              onClick={() => setArchitecture("x86")}
-            >
-              x86 · 32 位
-            </button>
-          </div>
-        </div>
         <ReleaseFeedback releaseState={releaseState} />
-        <div className="download-options">
-          {packages.map((item) => {
-            const asset = release?.assets.find((file) =>
-              item.file.test(file.name),
-            );
-            return (
-              <article className="download-option" key={item.id}>
-                <span className="package-icon">
-                  <item.icon size={30} />
-                </span>
-                {item.id === "installer" && (
-                  <span className="recommended">推荐</span>
-                )}
-                <span className="mini-label">
-                  WINDOWS / {architecture.toUpperCase()}
-                </span>
-                <h2>{item.name}</h2>
-                <strong>{item.label}</strong>
-                <p>{item.text}</p>
+        <div className="download-card">
+          <div
+            className="download-tabs"
+            role="tablist"
+            aria-label="下载平台"
+            onKeyDown={handlePlatformKeyDown}
+          >
+            {downloadPlatforms.map(({ id, name, icon: Icon }, index) => (
+              <button
+                key={id}
+                type="button"
+                id={`download-tab-${id}`}
+                role="tab"
+                aria-selected={platform === id}
+                aria-controls={`download-panel-${id}`}
+                tabIndex={platform === id ? 0 : -1}
+                onClick={() => setPlatformIndex(index)}
+              >
+                <Icon size={17} aria-hidden="true" />
+                {name}
+              </button>
+            ))}
+          </div>
+          {downloadPlatforms.map(({ id, name, description }) => (
+            <div
+              key={id}
+              className="download-panel"
+              id={`download-panel-${id}`}
+              role="tabpanel"
+              aria-labelledby={`download-tab-${id}`}
+              hidden={platform !== id}
+              tabIndex={0}
+            >
+              <div className="download-panel-heading">
+                <h2>
+                  SFMCL-T <span>· {name}</span>
+                </h2>
+                <p>{description}</p>
+              </div>
+              {id === "windows" ? (
+                <WindowsDownloadPackages release={release} />
+              ) : (
                 <div
-                  className="download-file"
-                  key={architecture}
-                  aria-live="polite"
+                  className="download-actions"
+                  role="group"
+                  aria-label="处理器架构"
                 >
-                  {asset ? (
-                    <>
-                      <span className="mono">{asset.name}</span>
-                      <small>{(asset.size / 1024 / 1024).toFixed(1)} MB</small>
-                    </>
-                  ) : (
-                    <span>
-                      {releaseState.loading
-                        ? "正在查找发布文件…"
-                        : "前往 GitHub 查看可用发布文件"}
-                    </span>
-                  )}
+                  {downloadArchitectures[id].map((architecture) => (
+                    <DownloadAction key={architecture.name} {...architecture} />
+                  ))}
                 </div>
-                <a
-                  className={`button ${item.id === "installer" ? "button-primary" : "button-outline"}`}
-                  href={asset?.browser_download_url || RELEASES}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {asset ? <ArrowDownToLine size={17} /> : <Github size={17} />}
-                  {asset ? `下载 ${item.name}` : "前往 GitHub 下载"}
-                  {!asset && <ExternalLink size={15} aria-hidden="true" />}
-                </a>
-              </article>
-            );
-          })}
+              )}
+            </div>
+          ))}
         </div>
         <div className="download-notes">
           <div>
             <ShieldCheck size={20} />
-            <strong>运行前，检查两件小事。</strong>
+            <strong>运行前的准备</strong>
           </div>
           <p>
-            Minecraft 所需的 Java 需另行安装。单文件版还需要系统已安装{" "}
-            <a
-              href="https://developer.microsoft.com/microsoft-edge/webview2/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              WebView2 Runtime <ExternalLink size={12} />
-            </a>
-            。
+            Minecraft 所需的 Java 需另行安装。
+            {platform === "windows" && (
+              <>
+                单文件版还需要系统已安装{" "}
+                <a
+                  href="https://developer.microsoft.com/microsoft-edge/webview2/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  WebView2 Runtime <ExternalLink size={12} />
+                </a>
+                。
+              </>
+            )}
           </p>
-          <p>
-            x64 适用于 Windows 10 / 11 64 位系统；x86 适用于 Windows 10 32
-            位系统，也可在 64 位 Windows 上运行。
-          </p>
+          {platform === "windows" && (
+            <p>
+              x64 适用于 Windows 10 / 11 64 位系统。x86 适用于 Windows 10 32
+              位系统，也可在 64 位 Windows 上运行。
+            </p>
+          )}
           <Link to="/docs" className="text-link">
             下载后怎么开始？看看上手指南 <ArrowRight size={15} />
           </Link>
