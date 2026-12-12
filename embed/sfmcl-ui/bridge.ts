@@ -95,6 +95,8 @@ const data: Bootstrap = {
     gameArgs: "",
     theme,
     accent: "forest",
+    interfaceMotion: "on",
+    autoUpdate: false,
     backgroundType: "none",
     background: "",
     backgroundOverlayOpacity: 65,

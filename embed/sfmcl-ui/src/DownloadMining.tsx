@@ -29,11 +29,10 @@ export function DownloadMining({ downloads }: { downloads: Download[] }) {
     motion.current?.setVisible(active);
   }, [active]);
   return (
-    <div className="download-mining" data-state={state}>
-      <div className="download-mine-copy">
-        <strong role="status">{label}</strong>
-        <small>{detail}</small>
-      </div>
+    <div className="download-mining" data-state={state} data-essential-motion>
+      <span className="sr-only" role="status">
+        {label}，{detail}
+      </span>
       <div className="download-mine-viewport" aria-hidden="true">
         <div
           ref={scene}

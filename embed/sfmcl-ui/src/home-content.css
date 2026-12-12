@@ -1,51 +1,75 @@
-.home-content-actions {
-  flex-wrap: wrap;
+.page-heading.home-edit-toolbar {
+  display: block;
+  height: 0;
+  margin: 0;
+  opacity: 0;
+  overflow: clip;
+  transition:
+    height calc(260ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    opacity calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
-/* Match the player action label motion while keeping the home button size. */
+.home-edit-toolbar[data-home-editing="true"] {
+  height: 44px;
+  opacity: 1;
+}
+.home-content-actions {
+  justify-content: flex-end;
+  height: 32px;
+  gap: 6px;
+}
+.home-content-actions .button,
+.home-content-actions .icon-button {
+  min-height: 32px;
+  height: 32px;
+}
+.home-content-actions .icon-button {
+  width: 32px;
+}
+/* Keep icons and labels visible within a compact, single-row editing toolbar. */
 .home-content-actions .home-content-action {
-  min-width: var(--button-height);
-  height: var(--button-height);
-  padding-inline: 6px;
-  gap: 0;
+  min-width: 32px;
+  flex-shrink: 0;
+  padding-inline: 16px;
+  gap: 8px;
+  white-space: nowrap;
   transition:
     var(--surface-depth-transition),
-    transform 180ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    color 180ms ease,
-    background-color 180ms ease,
-    opacity 180ms ease,
-    padding-inline 240ms cubic-bezier(0.22, 0.8, 0.25, 1);
+    transform calc(180ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    color calc(180ms * var(--interface-motion-scale, 1)) ease,
+    background-color calc(180ms * var(--interface-motion-scale, 1)) ease,
+    opacity calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
-.home-content-action > svg {
+.home-content-action > svg,
+.home-content-action > .notice-refresh-glyph {
   flex-shrink: 0;
-}
-.home-content-action-label {
-  display: inline-grid;
-  grid-template-columns: 0fr;
-  min-width: 0;
-  margin-inline-start: 0;
-  opacity: 0;
-  transition:
-    grid-template-columns 240ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    margin-inline-start 240ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    opacity 160ms ease;
-}
-.home-content-action-label > span {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-}
-.home-content-actions
-  .home-content-action:is(:hover, :focus-visible):not(:disabled) {
-  padding-inline: 16px;
-}
-.home-content-action:is(:hover, :focus-visible):not(:disabled)
-  .home-content-action-label {
-  grid-template-columns: 1fr;
-  margin-inline-start: 8px;
-  opacity: 1;
 }
 .home-content {
   container-type: inline-size;
+}
+.page[data-home-pressing="true"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.home-content > .notices:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .home-edit-toolbar[data-home-editing="true"] {
+    height: 56px;
+  }
+  .home-content-actions,
+  .home-content-actions .button,
+  .home-content-actions .icon-button {
+    min-height: 44px;
+    height: 44px;
+  }
+  .home-content-actions .home-content-action,
+  .home-content-actions .icon-button {
+    min-width: 44px;
+  }
 }
 .home-widget-list {
   display: grid;
@@ -95,7 +119,8 @@
 }
 .home-summary-card > .surface-frame::before,
 .home-summary-card > .surface-frame::after {
-  transition: background-color 180ms ease;
+  transition: background-color calc(180ms * var(--interface-motion-scale, 1))
+    ease;
 }
 .home-summary-card:has(.home-summary-action):is(:hover, :focus-within) {
   --surface-edge: var(--accent);
@@ -246,10 +271,17 @@
   opacity: 0.5;
   cursor: default;
 }
-.home-widget-list[data-home-editing="true"] .home-widget-motion {
-  animation: home-widget-wiggle var(--home-wiggle-duration, 400ms) ease-in-out
-    infinite !important;
-  animation-delay: var(--home-wiggle-delay, 0ms) !important;
+:root:not([data-interface-motion="off"], [data-interface-motion="reduced"])
+  .home-widget-list[data-home-editing="true"]
+  .home-widget-motion {
+  animation: home-widget-wiggle
+    calc(
+      var(--home-wiggle-duration, 400ms) * var(--interface-motion-loop-scale, 1)
+    )
+    ease-in-out infinite !important;
+  animation-delay: calc(
+    var(--home-wiggle-delay, 0ms) * var(--interface-motion-loop-scale, 1)
+  ) !important;
   transform-origin: center;
   will-change: transform;
 }
@@ -312,13 +344,15 @@
   text-align: left;
   transition:
     var(--surface-depth-transition),
-    transform 200ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    color 200ms ease,
-    opacity 220ms ease;
+    transform calc(200ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    color calc(200ms * var(--interface-motion-scale, 1)) ease,
+    opacity calc(220ms * var(--interface-motion-scale, 1)) ease;
 }
 .home-template > .surface-frame::before,
 .home-template > .surface-frame::after {
-  transition: background-color 200ms ease;
+  transition: background-color calc(200ms * var(--interface-motion-scale, 1))
+    ease;
 }
 
 .home-template strong {

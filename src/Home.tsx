@@ -107,7 +107,7 @@ function Hero({ theme }: { theme: Theme }) {
             <span className="version-label">
               <span className="status-dot" />v{VERSION} · 界面预览
             </span>
-            <span>Windows 10 / 11</span>
+            <span>Windows · Linux · macOS</span>
             <span>免费开源</span>
           </div>
         </div>
@@ -304,8 +304,8 @@ function Platform() {
   const technologies = [
     { icon: Box, name: "Rust", label: "扎实的核心" },
     { icon: Layers3, name: "Tauri 2", label: "轻巧的桌面体验" },
+    { icon: Monitor, name: "跨平台", label: "Windows · Linux · macOS" },
     { icon: Github, name: "MIT", label: "开源，也自由" },
-    { icon: Monitor, name: "Windows", label: "10 / 11 · x64 / x86" },
   ];
   return (
     <section className="section platform-section" id="platform">
@@ -508,7 +508,7 @@ function QuickStart() {
 
 function Faq() {
   const questions: [string, ReactNode][] = [
-    ["支持哪些系统？", "Windows 10 / 11，提供 x64 与 x86 版本。"],
+    ["支持哪些系统？", "支持 Windows、Linux 和 macOS。Windows 提供 x64 与 x86，Linux 提供 x64 与 ARM64，macOS 提供 Intel 与 Apple 芯片版本。"],
     ["需要安装 Java 吗？", "需要。在设置中扫描或添加 Java，选择适合游戏版本的环境。"],
     ["支持哪些登录方式？", "Microsoft、离线、LittleSkin 与第三方登录。第三方账号不能代替正版认证。"],
     ["已有游戏可以导入吗？", <>可以。添加已有游戏目录或拖入整合包。已安装的版本也可以制作、导出或更新整合包。详见<Link to="/docs/modpacks" className="faq-doc-link">整合包指南</Link>。</>],

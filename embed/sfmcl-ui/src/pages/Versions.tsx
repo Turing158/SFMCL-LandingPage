@@ -2,7 +2,6 @@ import { useSessionState } from "../windowSession";
 import { SearchField, Select } from "../controls";
 import { useEffect, useId } from "react";
 import {
-  Box,
   Download,
   Check,
   FolderOpen,
@@ -25,10 +24,10 @@ import {
   gameDirectoryName,
   gameDirectoryPath,
   minecraftDirectoryPath,
-  registerGameDirectory,
 } from "../gameDirectories";
+import { selectGameDirectory } from "../selectGameDirectory";
 import { useApp } from "../store";
-import { api, confirmAction, pick } from "../api";
+import { api, confirmAction } from "../api";
 import { Badge, Button, Empty, ResourceImage, PixelFrame } from "../components";
 import type { Version } from "../types";
 import { versionIcon } from "../versionIcon";
@@ -105,10 +104,11 @@ export function Versions() {
   const exportVersion = current.detail?.kind === "modpack-export" ? currentVersion : null;
   const updateVersion = current.detail?.kind === "modpack-update" ? currentVersion : null;
   async function addDir() {
-    const selected = await pick(true);
-    if (selected) {
-      const { gameDirs, path } = registerGameDirectory(s.gameDirs, selected);
-      await app.save({ ...s, gameDirs, activeDir: path, activeVersion: "" });
+    const selection = await selectGameDirectory(s.gameDirs, "添加游戏目录");
+    if (selection) {
+      const { gameDirs, path } = selection;
+      await app.autoSaveSettings(s, { ...s, gameDirs, activeDir: path, activeVersion: "" });
+      await app.refresh();
       setShowAll(false);
     }
   }
@@ -178,23 +178,7 @@ export function Versions() {
     );
   return (
     <div className="version-management">
-      <PageHeader
-        icon={<Box />}
-        eyebrow="YOUR WORLDS"
-        title="版本管理"
-        action={
-          <div className="modpack-source-actions">
-            <Button onClick={() => setImportPack(true)}>
-              <Download size={17} />
-              导入整合包
-            </Button>
-            <Button primary onClick={() => app.openResources("minecraft")}>
-              <Plus size={17} />
-              安装新版本
-            </Button>
-          </div>
-        }
-      />
+      <PageHeader title="版本管理" />
       <div className="toolbar panel has-surface versions-directory-toolbar">
         <PixelFrame />
         <FolderOpen size={20} aria-hidden="true" />
@@ -206,7 +190,7 @@ export function Versions() {
             showAll
               ? "全部"
               : s.activeDir
-                ? gameDirectoryPath(s.activeDir)
+                ? gameDirectoryPath(s.activeDir, s.gameDirs)
                 : "尚未添加目录"
           }
           animateValue
@@ -230,7 +214,7 @@ export function Versions() {
           <option value={allDirectories}>全部</option>
           {s.gameDirs.map((d) => (
             <option key={d.path} value={d.path}>
-              {gameDirectoryName(d)} · {gameDirectoryPath(d.path)}
+              {gameDirectoryName(d)} · {gameDirectoryPath(d.path, s.gameDirs)}
             </option>
           ))}
         </Select>
@@ -252,7 +236,7 @@ export function Versions() {
             disabled={showAll || !s.activeDir}
             onClick={() =>
               void app.run(() =>
-                api("path.open", { path: minecraftDirectoryPath(s.activeDir) }),
+                api("path.open", { path: minecraftDirectoryPath(s.activeDir, s.gameDirs) }),
               )
             }
           >
@@ -297,6 +281,15 @@ export function Versions() {
           >
             <PixelFrame />
             <RefreshCw size={17} />
+          </button>
+          <button
+            className="icon-button has-surface"
+            aria-label="导入整合包"
+            data-tooltip="导入整合包"
+            onClick={() => setImportPack(true)}
+          >
+            <PixelFrame />
+            <Download size={17} />
           </button>
         </div>
       </div>
@@ -390,7 +383,7 @@ export function Versions() {
           loading={showAll && all.loading}
         >
           {showAll && all.loading ? (
-            <div className="versions-loading">
+            <div className="versions-loading" data-essential-motion>
               <div className="versions-loading-status" role="status">
                 <LoaderCircle
                   className="versions-loading-spinner"
@@ -533,7 +526,7 @@ export function Versions() {
                     {showAll && (
                       <p
                         className="version-directory"
-                        data-tooltip={gameDirectoryPath(v.directory ?? "")}
+                        data-tooltip={gameDirectoryPath(v.directory ?? "", s.gameDirs)}
                       >
                         {gameDirectoryName(
                           s.gameDirs.find(

@@ -1,3 +1,4 @@
+import type { InterfaceMotion } from "./interfaceMotion";
 import type {
   Player3DBackgroundType,
   PlayerPreviewMode,
@@ -64,12 +65,14 @@ export type HomeNoticeLayout = "single" | "parallel" | "masonry";
 export interface Settings extends GameSettings {
   schemaVersion: number;
   onboardingVersion?: number;
-  gameDirs: { name: string; path: string }[];
+  gameDirs: { name: string; path: string; directRoot?: boolean }[];
   activeDir: string;
   activeVersion: string;
   activePlayer: string;
   theme: string;
   accent: string;
+  interfaceMotion: InterfaceMotion;
+  autoUpdate: boolean;
   backgroundType: string;
   background: string;
   backgroundOverlayOpacity: number;
@@ -183,6 +186,8 @@ export interface CrashReport {
   acknowledged: boolean;
 }
 export interface Job {
+  nonCancellable?: boolean;
+  clearable?: boolean;
   id: string;
   modUpdatePath?: string;
   datapackWorld?: string;
@@ -238,6 +243,7 @@ export interface DownloadSpec {
   path: string;
   size?: number;
   sha1?: string;
+  sha256?: string;
   sha512?: string;
 }
 export interface DownloadFile {
@@ -341,6 +347,7 @@ export interface LocalDataResult {
   recoveryPath?: string | null;
 }
 export interface Bootstrap {
+  desktopCapabilities?: { platform?: string; powershellAvailable?: boolean; hardwareAccelerationSetting: boolean; hideToTray: boolean };
   localDataResult?: LocalDataResult | null;
   defaultDownloadCacheDir?: string;
   backgroundPath?: string;

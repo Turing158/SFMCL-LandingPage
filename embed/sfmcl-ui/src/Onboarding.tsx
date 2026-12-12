@@ -12,6 +12,12 @@ import { ArrowRight, Check } from "lucide-react";
 import { appIcon } from "./branding";
 import { Button, PixelFrame } from "./components";
 import { useApp } from "./store";
+import {
+  interfaceMotionDuration,
+  interfaceMotionEnabled,
+  interfaceMotionTravel,
+} from "./interfaceMotion";
+import { useInterfaceMotion } from "./useInterfaceMotion";
 import { thirdPartyOAuthEnabled } from "./playerLoginAvailability";
 import type { NavigationEntry } from "./navigation";
 import "./onboarding.css";
@@ -56,7 +62,7 @@ const steps = [
     title: "把游戏目录添加到这里",
     description:
       "目录栏右侧的「＋」用于添加游戏所在目录。添加后，可以切换目录、查看和管理里面的游戏版本。",
-    hint: "还没有游戏？之后可以点击右上角「安装新版本」。本步无需选择文件夹。",
+    hint: "还没有游戏？之后可以前往「资源中心」下载 Minecraft。本步无需选择文件夹。",
     targets: ['.page[data-page="versions"] [data-tour="add-directory"]'],
   },
   {
@@ -65,7 +71,7 @@ const steps = [
     location: "设置 / 全局设置 / Java 运行环境",
     title: "为游戏准备 Java",
     description:
-      "Minecraft 需要 Java 运行环境。在这里扫描已安装的 Java，或手动添加 java.exe / javaw.exe，也可以让启动器自动选择兼容版本。",
+      "Minecraft 需要 Java 运行环境。在这里扫描已安装的 Java，或从安装目录的 bin 文件夹手动添加。启动器也可以自动选择兼容版本。",
     hint: "现在不用扫描或修改设置，记住这个位置就好。",
     targets: ['.page[data-page="settings"] [data-setting-group="java"]'],
   },
@@ -350,7 +356,6 @@ function TourDialog({
   useLayoutEffect(() => {
     if (closing) return;
     heading.current?.focus({ preventScroll: true });
-    const entryDuration = 260;
     let frame = 0;
     let scrolled: Element | undefined;
     let transition: {
@@ -431,23 +436,26 @@ function TourDialog({
         },
       };
       const key = JSON.stringify(next);
-      if (!currentLayout.current) {
+      const motion = interfaceMotionEnabled();
+      if (!motion) {
+        transition = null;
+      } else if (!currentLayout.current) {
         transition = {
           from: {
             card: {
               ...next.card,
-              top: next.card.top + 18,
+              top: next.card.top + 18 * interfaceMotionTravel(),
             },
             rects: [],
           },
           started: now,
-          duration: entryDuration,
+          duration: interfaceMotionDuration(260),
         };
       } else if (key !== destination && !transition && key !== previous) {
         transition = {
           from: currentLayout.current,
           started: now,
-          duration: 380,
+          duration: interfaceMotionDuration(380),
         };
       }
       destination = key;
@@ -465,10 +473,12 @@ function TourDialog({
       // The clock survives step changes so early input never restarts the fade.
       if (currentOpacity.current < 1) {
         entryStarted.current ??= now;
-        const progress = Math.min(
-          1,
-          (now - entryStarted.current) / entryDuration,
-        );
+        const progress = motion
+          ? Math.min(
+              1,
+              (now - entryStarted.current) / interfaceMotionDuration(260),
+            )
+          : 1;
         currentOpacity.current = 1 - (1 - progress) ** 3;
         setOpacity(currentOpacity.current);
         if (progress >= 1) setEntering(false);
@@ -480,19 +490,27 @@ function TourDialog({
     return () => cancelAnimationFrame(frame);
   }, [index, step, closing]);
 
+  const motion = useInterfaceMotion();
   useLayoutEffect(() => {
     if (!closing) return;
+    if (motion === "off") {
+      exitCallback.current();
+      return;
+    }
     const from = currentLayout.current;
     const fromOpacity = currentOpacity.current;
     const to = from && {
-      card: { ...from.card, top: from.card.top + 18 },
+      card: { ...from.card, top: from.card.top + 18 * interfaceMotionTravel() },
       rects: [],
     };
     let frame = 0;
     let started: number | null = null;
     const animate = (now: number) => {
       started ??= now;
-      const progress = Math.min(1, (now - started) / 220);
+      const progress = Math.min(
+        1,
+        (now - started) / interfaceMotionDuration(220),
+      );
       if (from && to) {
         const value = interpolateLayout(from, to, progress);
         currentLayout.current = value;
@@ -506,7 +524,7 @@ function TourDialog({
     };
     frame = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(frame);
-  }, [closing]);
+  }, [closing, motion]);
 
   const measured = measuredIndex === index;
   useEffect(() => {

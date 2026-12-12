@@ -1,3 +1,4 @@
+import { animateInterface, interfaceMotionTravel } from "./interfaceMotion";
 import { useLayoutEffect, useRef } from "react";
 
 export function useTabContentTransition(
@@ -20,11 +21,12 @@ export function useTabContentTransition(
       return;
 
     const direction = index > last.index ? 1 : -1;
-    const animation = content.current.animate(
+    const animation = animateInterface(
+      content.current,
       [
         {
           opacity: initialOpacity,
-          transform: `translateX(${direction * distance}px)`,
+          transform: `translateX(${direction * distance * interfaceMotionTravel()}px)`,
         },
         { opacity: 1, transform: "translateX(0)" },
       ],

@@ -1,3 +1,4 @@
+import { animateInterface } from "../interfaceMotion";
 import { useSessionState } from "../windowSession";
 import {
   useEffect,
@@ -23,12 +24,12 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import { PageHeader } from "../PageHeader";
+import { PageTitle } from "../PageHeader";
 import { DownloadMining } from "../DownloadMining";
 import { AnimatedSwap } from "../AnimatedSwap";
 import { useTabContentTransition } from "../useTabContentTransition";
 import { useApp } from "../store";
-import { useTasks, useDownloadActions } from "../tasks";
+import { useTasks, useTaskActions } from "../tasks";
 import { api, bytes, confirmAction, pick, statusLabel } from "../api";
 import {
   Badge,
@@ -123,12 +124,7 @@ export function Downloads() {
   );
   return (
     <div className="downloads-page">
-      <PageHeader
-        icon={<ArrowDownToLine />}
-        eyebrow="EVERY BYTE COUNTS"
-        title="下载中心"
-        action={<DownloadMining downloads={tasks.downloads} />}
-      />
+      <PageTitle title="下载中心" />
       <div className="stat-grid">
         <div className="panel stat has-surface">
           <PixelFrame />
@@ -182,7 +178,7 @@ export function Downloads() {
           </div>
         </>
       )}
-      <div className="section-heading">
+      <div className="section-heading downloads-filter-heading">
         <TabList
           id="downloads"
           label="下载任务筛选"
@@ -204,7 +200,7 @@ export function Downloads() {
             { value: "failed", label: "需要处理", count: failed.length },
           ]}
         />
-        <span>{downloads.length} 个任务</span>
+        <DownloadMining downloads={tasks.downloads} />
       </div>
       <TabPanel ref={tabContent} id="downloads" value={filter}>
         <DownloadList key={filter} downloads={downloads} onFiles={setFileId} />
@@ -334,7 +330,8 @@ function DownloadRow({
     const gap =
       parseFloat(getComputedStyle(element.parentElement!).rowGap) || 0;
     const easing = "cubic-bezier(0.22, 0.8, 0.25, 1)";
-    const fade = element.firstElementChild!.animate(
+    const fade = animateInterface(
+      element.firstElementChild!,
       [
         { opacity: 1, transform: "translateX(0) scale(1)" },
         { opacity: 0, transform: "translateX(16px) scale(0.98)" },
@@ -343,7 +340,8 @@ function DownloadRow({
     );
     // Collapse the row and its gap together so siblings move continuously,
     // including when multiple removals overlap or the page is scrolled.
-    const collapse = element.animate(
+    const collapse = animateInterface(
+      element,
       [
         {
           height: `${element.getBoundingClientRect().height}px`,
@@ -386,6 +384,13 @@ function JobCard({
   onAnalyze: () => void;
 }) {
   const app = useApp();
+  const { isClearing, clearTask } = useTaskActions();
+  const clearing = isClearing("jobs", job.id);
+  const canCancel =
+    !job.clearable &&
+    !job.nonCancellable &&
+    job.status !== "completed" &&
+    job.status !== "cancelled";
   const presentation = getJobPresentation(job);
   const [open, setOpen] = useState(job.status !== "completed");
   const id = useId();
@@ -442,7 +447,7 @@ function JobCard({
             <PixelFrame />
             <FileText size={17} />
           </button>
-          {job.status !== "completed" && job.status !== "cancelled" && (
+          {canCancel && (
             <button
               className="icon-button has-surface"
               aria-label={`${job.commandRuns?.postExit.status === "running" ? "停止命令" : "取消"} ${job.title}`}
@@ -457,6 +462,20 @@ function JobCard({
             >
               <PixelFrame />
               <X size={17} />
+            </button>
+          )}
+          {job.clearable && (
+            <button
+              type="button"
+              className="icon-button has-surface"
+              aria-label={`清理 ${job.title}`}
+              data-tooltip="清理任务记录"
+              disabled={clearing}
+              aria-busy={clearing}
+              onClick={() => void clearTask("jobs", job.id)}
+            >
+              <PixelFrame />
+              <Trash2 size={17} />
             </button>
           )}
         </div>
@@ -482,7 +501,7 @@ function JobCard({
               退出后命令：{job.commandRuns.postExit.error}
             </p>
           )}
-          {job.status === "failed" && job.downloadId && (
+          {job.status === "failed" && job.downloadId && !job.clearable && (
             <p className="helper">
               文件下载失败。重试下方下载任务后，操作将自动继续。
             </p>
@@ -500,7 +519,7 @@ function DownloadCard({
   onFiles: () => void;
 }) {
   const app = useApp();
-  const { clearingDownloads, clearDownload } = useDownloadActions();
+  const { isClearing, clearTask } = useTaskActions();
   const progress =
     d.status === "completed"
       ? 1
@@ -511,7 +530,7 @@ function DownloadCard({
           : 0;
   const control = (action: string) =>
     void app.run(() => api("downloads.control", { id: d.id, action }));
-  const clearing = clearingDownloads.has(d.id);
+  const clearing = isClearing("downloads", d.id);
   return (
     <article className="panel download-card has-surface">
       <PixelFrame />
@@ -580,7 +599,7 @@ function DownloadCard({
               aria-label={`清理 ${d.title}`}
               disabled={clearing}
               aria-busy={clearing}
-              onClick={() => void clearDownload(d.id)}
+              onClick={() => void clearTask("downloads", d.id)}
             >
               <PixelFrame />
               <Trash2 size={17} />
@@ -590,6 +609,7 @@ function DownloadCard({
       </div>
       <div
         className={`progress ${d.status}`}
+        data-essential-motion
         role="progressbar"
         aria-label={`${d.title} 进度`}
         aria-valuemin={0}
@@ -814,6 +834,7 @@ function FileDialog({ id, onClose }: { id: string; onClose: () => void }) {
                         {!["completed", "queued"].includes(f.status) && (
                           <div
                             className={`download-file-progress ${f.status}${progress === null ? " unknown" : ""}`}
+                            data-essential-motion
                             role="progressbar"
                             aria-label={`${name} 下载进度${progress === null ? "，大小未知" : ""}`}
                             aria-valuemin={0}

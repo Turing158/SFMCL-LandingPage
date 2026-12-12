@@ -205,7 +205,7 @@ export const resourceGroups: ResourceGroup[] = [
 export const faqs = [
   [
     "支持哪些操作系统？",
-    "目前提供 Windows x64 和 x86 版本。x64 适用于 Windows 10 / 11 64 位系统；x86 适用于 Windows 10 32 位系统，也可在 64 位 Windows 上运行。",
+    "支持 Windows、Linux 和 macOS。Windows 提供 x64 与 x86，Linux 提供 x64 与 ARM64，macOS 提供 Intel 与 Apple 芯片版本。",
   ],
   [
     "需要自己安装 Java 吗？",

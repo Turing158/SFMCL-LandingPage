@@ -1,7 +1,7 @@
 import { useSessionState } from "../windowSession";
 import { Input, Select, Switch } from "../controls";
-import { useEffect } from "react";
-import { Check, FolderOpen, Settings2 } from "lucide-react";
+import { useEffect, useLayoutEffect } from "react";
+import { Check, FolderOpen } from "lucide-react";
 import { BackgroundSettings } from "../BackgroundSettings";
 import { PageHeader } from "../PageHeader";
 import { useApp } from "../store";
@@ -18,6 +18,7 @@ import {
   withJavaPaths,
 } from "../gameSettings";
 import { useAutoSavedSettings } from "../useAutoSavedSettings";
+import { previewInterfaceMotion } from "../interfaceMotion";
 import { useUpdateCheck } from "../UpdateCheckButton";
 import { About } from "./About";
 import { LocalDataSettings } from "../LocalDataSettings";
@@ -29,6 +30,13 @@ import type {
 import { player3dActions, player3dActionLabel } from "../player3dActions";
 import type { Player3DAction } from "../player3dActions";
 import "../settings.css";
+
+const interfaceMotionOptions = [
+  ["system", "跟随系统"],
+  ["reduced", "减弱"],
+  ["on", "开启"],
+  ["off", "关闭"],
+] as const;
 
 export function SettingsPage() {
   const app = useApp();
@@ -48,6 +56,10 @@ export function SettingsPage() {
     (error) => app.reportError(`设置自动保存失败：${String(error)}`),
   );
   const draft = autoSave.draft ?? app.data.settings;
+  useLayoutEffect(() => {
+    previewInterfaceMotion(draft.interfaceMotion);
+  }, [draft.interfaceMotion]);
+  useLayoutEffect(() => () => previewInterfaceMotion(), []);
   const downloadSource = draft.minecraftDownloadSource || "auto";
   const { setDraft } = autoSave;
   const change = <K extends keyof Settings>(key: K, value: Settings[K]) =>
@@ -75,7 +87,7 @@ export function SettingsPage() {
   );
   return (
     <div className="settings-page" data-tab={tab} data-saving={autoSave.saving}>
-      <PageHeader icon={<Settings2 />} eyebrow="MAKE IT YOURS" title="设置" />
+      <PageHeader title="设置" />
       <TabList
         id="settings"
         className="settings-tabs"
@@ -113,9 +125,9 @@ export function SettingsPage() {
               <h2>外观</h2>
               <div className="theme-options">
                 {[
+                  ["system", "跟随系统"],
                   ["light", "明亮"],
                   ["dark", "深色"],
-                  ["system", "跟随系统"],
                 ].map(([value, label]) => (
                   <button
                     key={value}
@@ -148,11 +160,33 @@ export function SettingsPage() {
                   <option value="sift">筛界配色</option>
                 </Select>
               </label>
-              {toggle(
-                "hardwareAcceleration",
-                "硬件加速",
-                "使用 GPU 渲染界面，修改后重新启动应用生效。",
-              )}
+              <fieldset className="field interface-motion-setting">
+                <legend>界面动画</legend>
+                <div className="interface-motion-options has-surface">
+                  <PixelFrame />
+                  <span className="interface-motion-indicator has-surface" aria-hidden="true">
+                    <PixelFrame />
+                  </span>
+                  {interfaceMotionOptions.map(([value, label]) => (
+                    <label key={value}>
+                      <input
+                        type="radio"
+                        name="interface-motion"
+                        value={value}
+                        checked={draft.interfaceMotion === value}
+                        onChange={() => change("interfaceMotion", value)}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              {app.data.desktopCapabilities?.hardwareAccelerationSetting !== false &&
+                toggle(
+                  "hardwareAcceleration",
+                  "硬件加速",
+                  "使用 GPU 渲染界面，修改后重新启动应用生效。",
+                )}
             </section>
             <BackgroundSettings
               draft={draft}
@@ -180,7 +214,7 @@ export function SettingsPage() {
                 </Select>
               </label>
             </section>
-            <section className="panel settings-section has-surface">
+            <section className="panel settings-section player-preview-settings has-surface">
               <PixelFrame />
               <h2>角色管理 · 皮肤预览</h2>
               <div className="form-grid">
@@ -314,7 +348,9 @@ export function SettingsPage() {
                   <Button
                     onClick={() =>
                       void app.run(async () => {
-                        const path = await pick(true);
+                        const path = await pick(true, undefined, {
+                          title: "选择下载缓存文件夹",
+                        });
                         if (path) change("downloadCacheDir", path);
                       })
                     }
@@ -440,7 +476,18 @@ export function SettingsPage() {
             </section>
           </div>
         )}
-        {tab === "about" && <About updateCheck={updateCheck} />}
+        {tab === "about" && (
+          <About
+            updateCheck={updateCheck}
+            autoUpdate={draft.autoUpdate ?? false}
+            onAutoUpdateToggle={() =>
+              setDraft((current) => ({
+                ...current,
+                autoUpdate: !current.autoUpdate,
+              }))
+            }
+          />
+        )}
       </TabPanel>
     </div>
   );

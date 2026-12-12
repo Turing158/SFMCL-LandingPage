@@ -131,12 +131,9 @@
 .resource-subpage-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   min-width: 0;
-}
-.resource-subpage-header h1:focus {
-  outline: none;
 }
 .resource-subpage-body,
 .local-mod-update {
@@ -192,7 +189,7 @@
   --surface-edge: var(--line);
   --surface-fill: var(--panel);
   --surface-depth: 0px;
-  min-height: 46px;
+  min-height: var(--button-height);
   display: flex;
   align-items: center;
   padding: 0 12px 0 38px;
@@ -257,10 +254,12 @@
   transform: translateY(-6px);
   visibility: hidden;
   transition:
-    grid-template-rows 240ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    opacity 180ms ease,
-    transform 240ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    visibility 0s 240ms;
+    grid-template-rows calc(240ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    opacity calc(180ms * var(--interface-motion-scale, 1)) ease,
+    transform calc(240ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    visibility 0s calc(240ms * var(--interface-motion-scale, 1));
 }
 .install-component-presence.is-visible {
   grid-template-rows: 1fr;
@@ -285,7 +284,8 @@
 .install-component > .surface-frame::after,
 .install-component-option > .surface-frame::before,
 .install-component-option > .surface-frame::after {
-  transition: background-color 180ms ease;
+  transition: background-color calc(180ms * var(--interface-motion-scale, 1))
+    ease;
 }
 .install-component:hover {
   --surface-edge: var(--surface-strong-line);
@@ -322,7 +322,7 @@
   object-fit: contain;
   image-rendering: pixelated;
   flex-shrink: 0;
-  transition: transform 180ms ease;
+  transition: transform calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .install-component-toggle:not(:disabled):hover > img {
   transform: rotate(5deg) scale(1.08);
@@ -358,7 +358,7 @@
 }
 .install-component-chevron {
   flex-shrink: 0;
-  transition: transform 220ms ease;
+  transition: transform calc(220ms * var(--interface-motion-scale, 1)) ease;
 }
 .install-component-toggle[aria-expanded="true"] .install-component-chevron {
   transform: rotate(180deg);
@@ -377,9 +377,10 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows 220ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    opacity 180ms,
-    visibility 0s 220ms;
+    grid-template-rows calc(220ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    opacity calc(180ms * var(--interface-motion-scale, 1)),
+    visibility 0s calc(220ms * var(--interface-motion-scale, 1));
 }
 .install-component-expand.is-open {
   grid-template-rows: 1fr;
@@ -471,8 +472,8 @@
   color: var(--accent);
   opacity: 0;
   transition:
-    opacity 180ms,
-    transform 180ms;
+    opacity calc(180ms * var(--interface-motion-scale, 1)),
+    transform calc(180ms * var(--interface-motion-scale, 1));
 }
 .install-component-option[aria-checked="true"] {
   --surface-fill: var(--panel);
@@ -542,7 +543,7 @@
 }
 .catalog-header {
   display: grid;
-  grid-template-columns: auto minmax(180px, 1fr) 158px;
+  grid-template-columns: minmax(0, 1fr) 158px;
   align-items: center;
   gap: 22px;
   margin-bottom: 20px;
@@ -561,19 +562,23 @@
   background: none;
   clip-path: none;
   filter: var(--pixel-search-shadow);
-  transition: filter 180ms ease;
+  transition: filter calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .catalog-search:not(:has(input:disabled)):is(:hover, :focus-within) {
   --surface-edge: var(--accent);
 }
+.catalog-search:not(:has(input:disabled)):focus-within {
+  --surface-fill: var(--soft);
+}
 .catalog-search > .surface-frame::before,
 .catalog-search > .surface-frame::after {
-  transition: background-color 180ms ease;
+  transition: background-color calc(180ms * var(--interface-motion-scale, 1))
+    ease;
 }
 .catalog-search .pixel-search {
   flex: 1;
   min-width: 0;
-  min-height: 46px;
+  min-height: var(--button-height);
   border: 0 !important;
   border-image: none !important;
   background: none !important;
@@ -586,7 +591,8 @@
   filter: none;
   transform: none;
 }
-.catalog-search .pixel-search-input {
+.catalog-search .pixel-search input.pixel-search-input {
+  height: var(--button-height);
   font-size: 12px;
 }
 .catalog-shortcut {
@@ -600,7 +606,7 @@
   display: grid;
   place-items: center;
   flex: 0 0 var(--button-height);
-  height: var(--button-height);
+  height: calc(var(--button-height) - 8px);
   margin-left: 10px;
   color: var(--muted);
   border-left: 1px solid var(--line);
@@ -633,8 +639,8 @@
   background: none;
   box-shadow: none;
   transition:
-    transform 180ms ease,
-    color 180ms ease;
+    transform calc(180ms * var(--interface-motion-scale, 1)) ease,
+    color calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .catalog-view:is(:hover, :focus-visible):not(:disabled) {
   color: var(--accent);
@@ -644,7 +650,7 @@
   place-items: center;
 }
 .catalog-view-symbol > svg {
-  transition: transform 180ms ease;
+  transition: transform calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .catalog-view:is(:hover, :focus-visible) .catalog-view-symbol > svg {
   transform: rotate(8deg) scale(1.1);
@@ -653,7 +659,8 @@
   transform: scale(0.9);
 }
 .catalog-view-symbol.is-changing {
-  animation: catalog-view-change 220ms ease-out;
+  animation: catalog-view-change calc(220ms * var(--interface-motion-scale, 1))
+    ease-out;
 }
 @keyframes catalog-view-change {
   from {
@@ -703,13 +710,15 @@
   margin-right: auto;
 }
 .catalog-count-incoming {
-  animation: catalog-count-in 220ms cubic-bezier(0.22, 0.8, 0.25, 1) both;
+  animation: catalog-count-in calc(220ms * var(--interface-motion-scale, 1))
+    cubic-bezier(0.22, 0.8, 0.25, 1) both;
 }
 .catalog-count-outgoing {
   position: absolute;
   inset: 0 auto auto 0;
   pointer-events: none;
-  animation: catalog-count-out 160ms ease-out both;
+  animation: catalog-count-out calc(160ms * var(--interface-motion-scale, 1))
+    ease-out both;
 }
 @keyframes catalog-count-in {
   from {
@@ -755,7 +764,8 @@
   font-size: 10px;
 }
 .catalog-filter-chevron {
-  transition: transform 240ms cubic-bezier(0.22, 0.8, 0.25, 1);
+  transition: transform calc(240ms * var(--interface-motion-scale, 1))
+    cubic-bezier(0.22, 0.8, 0.25, 1);
 }
 .catalog-filter-toggle[aria-expanded="true"] .catalog-filter-chevron {
   transform: rotate(180deg);
@@ -776,10 +786,12 @@
   visibility: hidden;
   pointer-events: none;
   transition:
-    grid-template-rows 240ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    margin-bottom 240ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    opacity 180ms ease,
-    visibility 0s linear 240ms;
+    grid-template-rows calc(240ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    margin-bottom calc(240ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    opacity calc(180ms * var(--interface-motion-scale, 1)) ease,
+    visibility 0s linear calc(240ms * var(--interface-motion-scale, 1));
 }
 .catalog-filters.is-open {
   grid-template-rows: 1fr;
@@ -909,9 +921,14 @@
   --surface-fill: var(--panel);
   --surface-depth: 1px;
 }
+.resource-center .catalog-project {
+  --surface-stroke: 2px;
+  --surface-inset-shape: var(--surface-shape-2);
+}
 .catalog-project > .surface-frame::before,
 .catalog-project > .surface-frame::after {
-  transition: background-color 180ms ease;
+  transition: background-color calc(180ms * var(--interface-motion-scale, 1))
+    ease;
 }
 .catalog-project:hover,
 .catalog-project:has(:focus-visible) {
@@ -977,8 +994,8 @@
   max-width: 100%;
   overflow-wrap: anywhere;
   transition:
-    transform 180ms ease,
-    color 180ms ease;
+    transform calc(180ms * var(--interface-motion-scale, 1)) ease,
+    color calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .catalog-tags .badge:hover {
   color: var(--accent);
@@ -1063,13 +1080,16 @@
   border-top: 1px solid var(--line);
   margin: 0 2px;
 }
-/* Official versions use two short lines with their type tags in the footer. */
+/* Official version cards keep only their name and release date. */
 .minecraft-install .catalog-projects {
   gap: 8px;
 }
 .minecraft-install .catalog-projects.grid {
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 12px;
+}
+.minecraft-install .list .catalog-project {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 .minecraft-install .catalog-project-info {
   display: flex;
@@ -1107,17 +1127,12 @@
   padding: 8px 14px 8px 0;
   justify-content: flex-end;
 }
-.minecraft-install .catalog-tags {
+.minecraft-install .minecraft-release-date {
   margin: 0;
-  gap: 4px;
-}
-.minecraft-install .catalog-tags .badge {
-  min-height: 18px;
-  padding: 1px 6px;
-}
-.minecraft-install .grid .catalog-project-footer {
-  justify-content: space-between;
-  padding: 7px 12px 9px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
 }
 @keyframes catalog-skeleton-pulse {
   from {
@@ -1154,6 +1169,7 @@
   flex: 1 1 180px;
   min-width: 0;
 }
+.catalog-filter-fields .pixel-input,
 .project-file-filters .pixel-input {
   min-height: var(--button-height);
   padding-block: 7px;
@@ -1175,7 +1191,7 @@
   padding: 16px 18px;
   text-align: left;
   width: 100%;
-  transition: filter 180ms ease;
+  transition: filter calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .project-file:is(:hover, :focus-visible):not(:disabled) {
   filter: drop-shadow(
@@ -1184,7 +1200,7 @@
 }
 .project-file:active:not(:disabled) {
   filter: none;
-  transition-duration: 90ms;
+  transition-duration: calc(90ms * var(--interface-motion-scale, 1));
 }
 .project-file:focus-visible {
   outline-offset: -5px;
@@ -1212,7 +1228,7 @@
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  transition: color 180ms ease;
+  transition: color calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .project-file:is(:hover, :focus-visible):not(:disabled)
   .project-file-title
@@ -1400,12 +1416,13 @@
   color: var(--ink);
   font-size: 11px;
   transition:
-    color 180ms ease,
-    filter 180ms ease;
+    color calc(180ms * var(--interface-motion-scale, 1)) ease,
+    filter calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .resource-dependency-tag > .surface-frame::before,
 .resource-dependency-tag > .surface-frame::after {
-  transition: background-color 180ms ease;
+  transition: background-color calc(180ms * var(--interface-motion-scale, 1))
+    ease;
 }
 .resource-dependency-tag:is(:hover, :focus-visible):not(:disabled) {
   --surface-edge: var(--accent);
@@ -1440,8 +1457,9 @@
   overflow: hidden;
   opacity: 0;
   transition:
-    width 220ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    opacity 180ms ease;
+    width calc(220ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    opacity calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .resource-dependency-loading > svg {
   flex-shrink: 0;
@@ -1622,10 +1640,10 @@
   --pixel-field-border: transparent;
   filter: none;
   transition:
-    --resource-select-fill 220ms ease,
-    --pixel-field-border 220ms ease,
-    color 180ms ease,
-    opacity 220ms ease;
+    --resource-select-fill calc(220ms * var(--interface-motion-scale, 1)) ease,
+    --pixel-field-border calc(220ms * var(--interface-motion-scale, 1)) ease,
+    color calc(180ms * var(--interface-motion-scale, 1)) ease,
+    opacity calc(220ms * var(--interface-motion-scale, 1)) ease;
 }
 :is(.catalog-sort, .local-resources-header .local-version-select)
   .pixel-select-trigger:is(:hover, :focus-visible, [aria-expanded="true"]):not(
@@ -1639,9 +1657,9 @@
   > .pixel-icon {
   opacity: 0;
   transition:
-    opacity 220ms ease,
-    transform 220ms ease,
-    color 180ms ease;
+    opacity calc(220ms * var(--interface-motion-scale, 1)) ease,
+    transform calc(220ms * var(--interface-motion-scale, 1)) ease,
+    color calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 :is(.catalog-sort, .local-resources-header .local-version-select)
   .pixel-select-trigger:is(:hover, :focus-visible, [aria-expanded="true"])
@@ -1709,7 +1727,8 @@
 .local-resources .local-resource-title > .resource-icon {
   width: 44px;
   height: 44px;
-  transition: opacity 280ms cubic-bezier(0.22, 0.8, 0.25, 1);
+  transition: opacity calc(280ms * var(--interface-motion-scale, 1))
+    cubic-bezier(0.22, 0.8, 0.25, 1);
 }
 .local-resources .catalog-project-title {
   gap: 2px 8px;
@@ -1771,12 +1790,17 @@
   transform: translateX(-6px) scale(0.92);
   visibility: hidden;
   transition:
-    grid-template-columns 280ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    grid-template-rows 280ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    margin-left 280ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    opacity 280ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    transform 280ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    visibility 0s linear 280ms;
+    grid-template-columns calc(280ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    grid-template-rows calc(280ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    margin-left calc(280ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    opacity calc(280ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    transform calc(280ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    visibility 0s linear calc(280ms * var(--interface-motion-scale, 1));
 }
 .local-resource-status-slot[data-disabled="true"] {
   grid-template-columns: 1fr;
@@ -1842,16 +1866,17 @@
 }
 .local-mod-row .local-resource-actions > .button {
   transition:
-    color 220ms ease,
-    opacity 220ms ease,
-    transform 220ms cubic-bezier(0.22, 0.8, 0.25, 1),
+    color calc(220ms * var(--interface-motion-scale, 1)) ease,
+    opacity calc(220ms * var(--interface-motion-scale, 1)) ease,
+    transform calc(220ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
     visibility 0s;
 }
 .local-mod-row[data-selected] .local-resource-actions > .button {
   opacity: 0;
   transform: translateY(-5px);
   visibility: hidden;
-  transition-delay: 0s, 0s, 0s, 220ms;
+  transition-delay: 0s, 0s, 0s, calc(220ms * var(--interface-motion-scale, 1));
 }
 .local-mod-row {
   user-select: none;
@@ -1881,10 +1906,11 @@
   padding: 3px 5px;
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(var(--local-mod-toolbar-offset, 12px));
   transition:
-    opacity 220ms ease,
-    transform 220ms cubic-bezier(0.22, 0.8, 0.25, 1);
+    opacity calc(220ms * var(--interface-motion-scale, 1)) ease,
+    transform calc(220ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1);
 }
 .local-mod-batch-toolbar.panel[data-open="true"] {
   opacity: 1;
@@ -1893,7 +1919,7 @@
 @starting-style {
   .local-mod-batch-toolbar.panel[data-open="true"] {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(var(--local-mod-toolbar-offset, 12px));
   }
 }
 .local-mod-batch-toolbar > [role="status"] {
@@ -1958,9 +1984,9 @@
   font-weight: 600;
   white-space: nowrap;
   transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    opacity 180ms ease;
+    background-color calc(180ms * var(--interface-motion-scale, 1)) ease,
+    color calc(180ms * var(--interface-motion-scale, 1)) ease,
+    opacity calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 .local-mod-channel + .local-mod-channel {
   border-left: 1px solid var(--surface-line);
@@ -2251,7 +2277,7 @@
 @container resource-center (max-width: 760px) {
   .catalog-header {
     gap: 14px;
-    grid-template-columns: auto minmax(150px, 1fr) 145px;
+    grid-template-columns: minmax(0, 1fr) 145px;
   }
   .catalog-shortcut {
     display: none;
@@ -2273,7 +2299,6 @@
     display: flex;
     flex-wrap: wrap;
   }
-  .catalog-header > .page-title,
   .catalog-header > .catalog-search {
     flex: 1 1 100%;
   }
@@ -2285,14 +2310,6 @@
 @container resource-center (max-width: 580px) {
   .catalog-header {
     grid-template-columns: minmax(0, 1fr) 145px;
-  }
-  .catalog-search {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
-  .catalog-source {
-    grid-row: 1;
-    grid-column: 2;
   }
   .catalog-result-count {
     margin-left: 0;
@@ -2323,10 +2340,6 @@
   }
   .minecraft-install .catalog-projects.grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .minecraft-install .list .catalog-project-footer {
-    justify-content: space-between;
-    padding: 0 14px 10px;
   }
   .catalog-filter-fields {
     display: grid;
@@ -2380,8 +2393,10 @@
   align-items: center;
   gap: 8px;
   transition:
-    opacity 220ms cubic-bezier(0.22, 0.8, 0.25, 1),
-    transform 220ms cubic-bezier(0.22, 0.8, 0.25, 1);
+    opacity calc(220ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1),
+    transform calc(220ms * var(--interface-motion-scale, 1))
+      cubic-bezier(0.22, 0.8, 0.25, 1);
 }
 .local-mod-install-status {
   opacity: calc(1 - var(--show-install-cancel));
