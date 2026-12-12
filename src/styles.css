@@ -2514,8 +2514,8 @@ button.text-link {
 }
 .release-entry {
   display: grid;
-  grid-template-columns: 155px 1fr;
-  gap: 30px;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 24px;
 }
 .release-date {
   font-size: 11px;
@@ -3036,7 +3036,6 @@ button.text-link {
     font-size: 23px;
   }
   .release-entry {
-    grid-template-columns: 125px 1fr;
     gap: 20px;
   }
 }
