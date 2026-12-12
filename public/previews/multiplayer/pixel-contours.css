@@ -1,0 +1,35 @@
+/* Reuse the showcase's pixel contour and nine-slice frame assets. */
+:root {
+  --border-frame: url("../../assets/site-ui/lineLight.svg");
+  --accent-frame: url("../../assets/site-ui/accentLight.svg");
+}
+:root[data-theme="dark"] {
+  --border-frame: url("../../assets/site-ui/lineDark.svg");
+  --accent-frame: url("../../assets/site-ui/accentDark.svg");
+}
+*,
+*::before,
+*::after {
+  --pxc: polygon(
+    calc(2 * var(--pxs)) 0,
+    calc(100% - 2 * var(--pxs)) 0,
+    calc(100% - 2 * var(--pxs)) var(--pxs),
+    calc(100% - var(--pxs)) var(--pxs),
+    calc(100% - var(--pxs)) calc(2 * var(--pxs)),
+    100% calc(2 * var(--pxs)),
+    100% calc(100% - 2 * var(--pxs)),
+    calc(100% - var(--pxs)) calc(100% - 2 * var(--pxs)),
+    calc(100% - var(--pxs)) calc(100% - var(--pxs)),
+    calc(100% - 2 * var(--pxs)) calc(100% - var(--pxs)),
+    calc(100% - 2 * var(--pxs)) 100%,
+    calc(2 * var(--pxs)) 100%,
+    calc(2 * var(--pxs)) calc(100% - var(--pxs)),
+    var(--pxs) calc(100% - var(--pxs)),
+    var(--pxs) calc(100% - 2 * var(--pxs)),
+    0 calc(100% - 2 * var(--pxs)),
+    0 calc(2 * var(--pxs)),
+    var(--pxs) calc(2 * var(--pxs)),
+    var(--pxs) var(--pxs),
+    calc(2 * var(--pxs)) var(--pxs)
+  );
+}

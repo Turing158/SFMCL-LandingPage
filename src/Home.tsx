@@ -24,6 +24,7 @@ import LauncherPreview from "./LauncherPreview";
 import ImportedModpack from "./ImportedModpack";
 import { appearancePalettes } from "./appearancePalettes";
 import HomeDeck from "./HomeDeck";
+import MultiplayerInvite from "./MultiplayerInvite";
 
 function Hero({ theme }: { theme: Theme }) {
   const heroGrid = useRef<HTMLDivElement>(null);
@@ -610,6 +611,7 @@ export default function Home({
       { id: "modpacks", title: "装下新世界", content: <ImportedModpack /> },
       { id: "loaders", title: "不止原版", content: <Loaders /> },
       { id: "resources", title: "发现新鲜感", content: <Resources /> },
+      { id: "multiplayer", title: "一起开个世界", content: <MultiplayerInvite /> },
       { id: "quickstart", title: "三步出发", content: <QuickStart /> },
       { id: "faq", title: "出发前的疑问", content: <Faq /> },
       { id: "download", title: "下一次冒险", content: <><Cta />{footer}</> },

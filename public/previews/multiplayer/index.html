@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f7f1" />
+    <meta name="robots" content="noindex" />
+    <title>SFMCL-T · 首页联机方案预览</title>
+    <link rel="icon" href="../../assets/logo.png" />
+    <link rel="stylesheet" href="./preview.css" />
+    <script src="./preview.js" defer></script>
+  </head>
+  <body>
+    <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-arrow" viewBox="0 0 24 24">
+        <path d="M5 12h14m-6-6 6 6-6 6" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path
+          d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+        />
+        <circle cx="9" cy="7" r="4" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="13" height="13" rx="2" />
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12 4 4L19 6" />
+      </symbol>
+      <symbol id="i-network" viewBox="0 0 24 24">
+        <rect x="9" y="3" width="6" height="6" rx="1" />
+        <rect x="2" y="15" width="6" height="6" rx="1" />
+        <rect x="16" y="15" width="6" height="6" rx="1" />
+        <path d="M12 9v3m-7 3v-3h14v3" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path
+          d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M1 14h6m2-6h6m2 8h6"
+        />
+      </symbol>
+      <symbol id="i-door" viewBox="0 0 24 24">
+        <path d="M9 18v3h12V3H9v3m-6 6h12m-4-4 4 4-4 4" />
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path
+          d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+        />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4" />
+      </symbol>
+      <symbol id="i-link" viewBox="0 0 24 24">
+        <path
+          d="M10 13a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7M14 11a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"
+        />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M6 18 18 6" />
+      </symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m16.2 7.8-2.8 5.6-5.6 2.8 2.8-5.6Z" />
+      </symbol>
+    </svg>
+
+    <a class="skip-link" href="#preview-content">跳转到页面预览</a>
+    <header class="review-bar">
+      <div class="review-identity">
+        <span class="review-mark"
+          ><svg class="icon"><use href="#i-users" /></svg
+        ></span>
+        <div>
+          <strong>首页 · 联机新章节</strong>
+          <p>3 个方向，放进首页看看</p>
+        </div>
+      </div>
+      <div class="scheme-tabs" role="tablist" aria-label="选择设计方案">
+        <button
+          id="tab-a"
+          role="tab"
+          aria-selected="true"
+          aria-controls="preview-content"
+          tabindex="0"
+          data-scheme="a"
+        >
+          <span>A</span> 好友邀请卡 <small>推荐</small>
+        </button>
+        <button
+          id="tab-b"
+          role="tab"
+          aria-selected="false"
+          aria-controls="preview-content"
+          tabindex="-1"
+          data-scheme="b"
+        >
+          <span>B</span> 联机方式选择
+        </button>
+        <button
+          id="tab-c"
+          role="tab"
+          aria-selected="false"
+          aria-controls="preview-content"
+          tabindex="-1"
+          data-scheme="c"
+        >
+          <span>C</span> 世界连接图
+        </button>
+      </div>
+      <button
+        class="theme-button"
+        id="theme-toggle"
+        aria-label="切换到深色模式"
+      >
+        <svg class="icon"><use href="#i-moon" /></svg><span>深色</span>
+      </button>
+    </header>
+
+    <div class="review-caption">
+      <p id="scheme-description">
+        用一张好友邀请卡，让「一起玩」成为资源探索之后的自然下一步。
+      </p>
+      <span>独立 HTML 预览</span>
+    </div>
+
+    <div class="site-preview" data-chapter="multiplayer">
+      <header class="site-header">
+        <a class="brand" href="../../#/" aria-label="打开 SFMCL-T 首页"
+          ><img
+            src="../../assets/logo.png"
+            alt=""
+            width="30"
+            height="30"
+          /><span>SFMCL<span class="brand-t">-T</span></span></a
+        >
+        <nav class="site-links" aria-label="网站导航">
+          <a href="../../#/" class="active">首页</a
+          ><a href="../../#/docs">使用文档</a
+          ><a href="../../#/changelog">更新日志</a
+          ><a href="../../#/download">下载</a>
+        </nav>
+        <a class="button primary header-download" href="../../#/download"
+          ><svg class="icon"><use href="#i-download" /></svg>免费下载</a
+        >
+      </header>
+
+      <nav class="context-nav" aria-label="预览章节">
+        <button data-chapter="resources">
+          <span class="chapter-square"></span>发现新鲜感</button
+        ><span class="context-line" aria-hidden="true"></span>
+        <button data-chapter="multiplayer" aria-current="step">
+          <span class="chapter-square"></span>一起开个世界<small
+            >新增</small
+          ></button
+        ><span class="context-line" aria-hidden="true"></span>
+        <button data-chapter="quickstart">
+          <span class="chapter-square"></span>三步出发
+        </button>
+      </nav>
+
+      <main
+        id="preview-content"
+        role="tabpanel"
+        aria-labelledby="tab-a"
+        tabindex="0"
+      >
+        <section
+          class="chapter"
+          id="chapter-multiplayer"
+          aria-label="联机章节预览"
+        >
+          <div class="scheme scheme-a" id="scheme-a">
+            <div class="invitation-copy">
+              <div class="chapter-label">
+                <svg class="icon"><use href="#i-users" /></svg
+                >联机，不止一种方式
+              </div>
+              <h1>
+                好世界，<br /><span class="accent-word"
+                  >一起分享。<svg viewBox="0 0 330 14" aria-hidden="true">
+                    <path d="M0 11h30V7h60V3h150v4h60v4h30" /></svg
+                ></span>
+              </h1>
+              <p class="lead">
+                从一个人的存档，<br class="desktop-break" />到我们一起的世界。
+              </p>
+              <p class="body-copy">
+                开放世界，分享邀请码。<br />把下一次冒险，留给你和好友。
+              </p>
+              <div class="hero-actions">
+                <a class="button primary tutorial-button" href="../../#/docs/multiplayer"
+                  >看看怎么联机<svg class="icon">
+                    <use href="#i-arrow" /></svg></a
+                >
+              </div>
+              <div class="capability-list">
+                <span>陶瓦联机</span><span>SFMCL 联机</span
+                ><span>自定义联机</span>
+              </div>
+            </div>
+            <div class="invitation-visual">
+              <div class="world-photo pixel-frame">
+                <img
+                  src="../../assets/minecraft-wiki/plains.webp"
+                  alt="Minecraft 平原与森林，一起探索的方块世界"
+                  width="960"
+                  height="540"
+                />
+                <div class="photo-shade"></div>
+                <div class="photo-caption">
+                  <span class="small-square"></span>这个世界，给你留了位置。
+                </div>
+                <span class="photo-corner">LET'S PLAY<br />TOGETHER.</span>
+              </div>
+              <div class="floating-badge pixel-frame">
+                <span class="avatar avatar-head"
+                  ><img
+                    src="../../assets/minecraft-wiki/steve-head.png"
+                    alt=""
+                    width="34"
+                    height="34" /></span
+                ><span>下次见面，<strong>在同一个世界。</strong></span>
+              </div>
+              <article class="invite-card pixel-frame">
+                <div class="invite-top">
+                  <div class="room-symbol">
+                    <svg class="icon"><use href="#i-users" /></svg>
+                  </div>
+                  <div>
+                    <p class="micro">一份来自好友的邀请</p>
+                    <h2>周末，一起回家。</h2>
+                  </div>
+                  <span class="demo-tag">房间示意</span>
+                </div>
+                <p class="room-version">
+                  <span class="small-square"></span>Minecraft 1.21.4 · 原版生存
+                </p>
+                <div class="invitation-code">
+                  <div><span>示例邀请码</span><strong>ABCD-EFGH</strong></div>
+                  <button
+                    class="copy-button"
+                    data-copy="ABCD-EFGH"
+                    aria-label="复制示例邀请码 ABCD-EFGH"
+                  >
+                    <svg class="icon"><use href="#i-copy" /></svg
+                    ><span>复制邀请</span>
+                  </button>
+                </div>
+                <div class="invite-bottom">
+                  <span><i class="small-square"></i>SFMCL 联机</span
+                  ><span
+                    >你的小队，等你集合<svg class="icon">
+                      <use href="#i-arrow" /></svg
+                  ></span>
+                </div>
+              </article>
+              <span class="visual-cross cross-one" aria-hidden="true">+</span
+              ><span class="visual-cross cross-two" aria-hidden="true">+</span
+              ><span class="visual-dots" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <div class="scheme scheme-b" id="scheme-b" hidden>
+            <div class="section-heading">
+              <div>
+                <h1>一起玩，<span>总有合适的方式。</span></h1>
+                <p>陶瓦、SFMCL 或自定义。选好入口，和好友汇合。</p>
+              </div>
+              <a class="text-button" href="../../#/docs/multiplayer"
+                >查看联机教程<svg class="icon"><use href="#i-arrow" /></svg
+              ></a>
+            </div>
+            <div class="mode-cards" role="group" aria-label="选择联机方式">
+              <button
+                class="mode-card pixel-frame"
+                data-mode="terracotta"
+                aria-pressed="false"
+              >
+                <span class="mode-top"
+                  ><span class="mode-number">01</span
+                  ><svg class="icon"><use href="#i-users" /></svg></span
+                ><span
+                  class="mode-illustration terracotta-art"
+                  aria-hidden="true"
+                  ><span class="clay-block block-one"></span
+                  ><span class="clay-block block-two"></span
+                  ><span class="clay-block block-three"></span
+                  ><span class="dotted-route"></span></span
+                ><strong>陶瓦联机</strong
+                ><span class="mode-desc"
+                  >开放你的世界，<br />用陶瓦码邀请好友。</span
+                ><span class="mode-footer"
+                  >分享完整陶瓦码<svg class="icon"><use href="#i-arrow" /></svg
+                ></span>
+              </button>
+              <button
+                class="mode-card pixel-frame selected"
+                data-mode="sfmcl"
+                aria-pressed="true"
+              >
+                <span class="mode-top"
+                  ><span class="mode-number">02</span
+                  ><span class="mode-badge">直观易分享</span
+                  ><svg class="icon"><use href="#i-network" /></svg></span
+                ><span class="mode-illustration code-art" aria-hidden="true"
+                  ><span>A</span><span>B</span><span>C</span><span>D</span
+                  ><i>·</i><span>E</span><span>F</span><span>G</span
+                  ><span>H</span></span
+                ><strong>SFMCL 联机</strong
+                ><span class="mode-desc"
+                  >一个房间，八位邀请码。<br />把好友带进你的世界。</span
+                ><span class="mode-footer"
+                  >8 位字母，轻松分享<svg class="icon">
+                    <use href="#i-check" /></svg
+                ></span>
+              </button>
+              <button
+                class="mode-card pixel-frame"
+                data-mode="custom"
+                aria-pressed="false"
+              >
+                <span class="mode-top"
+                  ><span class="mode-number">03</span
+                  ><svg class="icon"><use href="#i-sliders" /></svg></span
+                ><span class="mode-illustration network-art" aria-hidden="true"
+                  ><span class="network-node"
+                    ><svg class="icon"><use href="#i-sliders" /></svg></span
+                  ><span class="network-node small"
+                    ><svg class="icon"><use href="#i-users" /></svg></span
+                  ><span class="network-node small"
+                    ><svg class="icon"><use href="#i-link" /></svg></span></span
+                ><strong>自定义联机</strong
+                ><span class="mode-desc"
+                  >共享节点，或临时隧道。<br />为你的小队选择连接方式。</span
+                ><span class="mode-footer"
+                  >按需配置联机入口<svg class="icon">
+                    <use href="#i-arrow" /></svg
+                ></span>
+              </button>
+            </div>
+            <div class="mode-detail pixel-frame" aria-live="polite">
+              <div class="mode-detail-copy">
+                <svg class="icon"><use href="#i-link" /></svg>
+                <div>
+                  <strong id="mode-detail-title"
+                    >分享八位邀请码，就从这里开始。</strong
+                  >
+                  <p id="mode-detail-text">
+                    房主开放世界并创建房间，好友在同一标签页输入邀请码加入。
+                  </p>
+                </div>
+              </div>
+              <div class="mode-code">
+                <code id="mode-example">ABCD-EFGH</code
+                ><button
+                  class="icon-button"
+                  id="mode-copy"
+                  data-copy="ABCD-EFGH"
+                  aria-label="复制当前方式的示例邀请码"
+                >
+                  <svg class="icon"><use href="#i-copy" /></svg>
+                </button>
+              </div>
+            </div>
+            <p class="shared-note">
+              联机前，记得和好友统一游戏版本、加载器与模组。
+            </p>
+          </div>
+
+          <div class="scheme scheme-c" id="scheme-c" hidden>
+            <div class="centered-heading">
+              <h1>相隔再远，<span>也在同一个世界。</span></h1>
+              <p>你开放世界，我带上行囊。下一次冒险，一起出发。</p>
+            </div>
+            <div class="connection-board pixel-frame" data-step="1">
+              <div class="board-grid" aria-hidden="true"></div>
+              <div class="board-scenery" aria-hidden="true">
+                <img
+                  src="../../assets/minecraft-wiki/forest.webp"
+                  alt=""
+                  width="960"
+                  height="540"
+                />
+              </div>
+              <div class="connection-route" aria-hidden="true">
+                <span></span><span></span>
+              </div>
+              <article class="connection-node host-node pixel-frame">
+                <span class="node-kicker">房主 · 你的世界</span
+                ><img
+                  class="node-block"
+                  src="../../assets/minecraft-wiki/grass-block.png"
+                  alt="Minecraft 草方块"
+                  width="74"
+                  height="74"
+                />
+                <h2>林间小屋</h2>
+                <p>进入存档，对局域网开放</p>
+                <span class="node-state"
+                  ><svg class="icon"><use href="#i-check" /></svg
+                  ><span id="host-state">世界已开放</span></span
+                >
+              </article>
+              <article class="connection-node bridge-node pixel-frame">
+                <span class="node-kicker">一份邀请，连接彼此</span
+                ><svg class="bridge-icon icon"><use href="#i-link" /></svg>
+                <h2>ABCD-EFGH</h2>
+                <p>SFMCL 联机 · 示例邀请码</p>
+                <button class="copy-button" data-copy="ABCD-EFGH">
+                  <svg class="icon"><use href="#i-copy" /></svg
+                  ><span>复制邀请</span>
+                </button>
+              </article>
+              <article class="connection-node guest-node pixel-frame">
+                <span class="node-kicker">好友 · 准备出发</span
+                ><img
+                  class="node-block head-block"
+                  src="../../assets/minecraft-wiki/steve-head.png"
+                  alt="Minecraft Steve 角色头像"
+                  width="74"
+                  height="74"
+                />
+                <h2>带上熟悉的自己</h2>
+                <p>选择角色与对应的游戏版本</p>
+                <span class="node-state"
+                  ><svg class="icon"><use href="#i-door" /></svg
+                  ><span id="guest-state">等待好友加入</span></span
+                >
+              </article>
+              <p class="board-caption" id="board-caption" aria-live="polite">
+                先由房主开放世界，再把这份邀请传给好友。
+              </p>
+            </div>
+            <div class="connection-bottom">
+              <div class="flow-steps" role="group" aria-label="演示联机过程">
+                <button data-step="1" aria-pressed="true">
+                  <span>01</span>开放世界</button
+                ><span class="flow-divider" aria-hidden="true"></span
+                ><button data-step="2" aria-pressed="false">
+                  <span>02</span>分享邀请</button
+                ><span class="flow-divider" aria-hidden="true"></span
+                ><button data-step="3" aria-pressed="false">
+                  <span>03</span>一起加入
+                </button>
+              </div>
+              <a class="button primary" href="../../#/docs/multiplayer"
+                >了解联机步骤<svg class="icon"><use href="#i-arrow" /></svg
+              ></a>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="chapter resources-chapter"
+          id="chapter-resources"
+          aria-labelledby="resources-title"
+          hidden
+        >
+          <div class="section-heading">
+            <div>
+              <h1 id="resources-title">给世界，加点新鲜感。</h1>
+              <p>连接 Modrinth 与 CurseForge</p>
+            </div>
+            <svg class="icon"><use href="#i-compass" /></svg>
+          </div>
+          <div class="resource-tabs" role="group" aria-label="资源分类">
+            <button data-resource="mods" aria-pressed="true">模组</button
+            ><button data-resource="resourcepacks" aria-pressed="false">
+              材质包</button
+            ><button data-resource="shaders" aria-pressed="false">光影</button
+            ><button data-resource="datapacks" aria-pressed="false">
+              数据包
+            </button>
+          </div>
+          <div class="resource-intro">
+            <h2 id="resource-heading">在启动器里，搜「钠」就能找到 Sodium。</h2>
+            <p>给熟悉的世界，带来更多可能。</p>
+          </div>
+          <div class="resource-grid" id="resource-grid"></div>
+          <div class="resource-bottom">
+            <a class="text-button" href="../../#/docs/resources"
+              >探索资源中心<svg class="icon"><use href="#i-arrow" /></svg></a
+            ><button class="text-button" data-goto="multiplayer">
+              接下来，和好友一起玩<svg class="icon">
+                <use href="#i-arrow" />
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <section
+          class="chapter quickstart-chapter"
+          id="chapter-quickstart"
+          aria-labelledby="quickstart-title"
+          hidden
+        >
+          <div class="section-heading">
+            <div>
+              <h1 id="quickstart-title">三步，然后出发。</h1>
+              <p>首次打开有新手引导，带你找到每个入口。</p>
+            </div>
+          </div>
+          <div class="steps-grid">
+            <article class="quick-step">
+              <div class="step-top">
+                <span>01</span
+                ><img
+                  src="../../assets/minecraft-wiki/steve-head.png"
+                  alt=""
+                  width="36"
+                  height="36"
+                />
+              </div>
+              <h2>选择你的Steve</h2>
+              <p>添加角色，选择登录方式。</p>
+              <span class="step-note"
+                ><i class="small-square"></i>角色管理</span
+              >
+            </article>
+            <article class="quick-step">
+              <div class="step-top">
+                <span>02</span
+                ><img
+                  src="../../assets/minecraft-wiki/grass-block.png"
+                  alt=""
+                  width="36"
+                  height="36"
+                />
+              </div>
+              <h2>准备我的世界</h2>
+              <p>安装版本与加载器，或导入整合包。</p>
+              <span class="step-note"
+                ><i class="small-square"></i>版本管理</span
+              >
+            </article>
+            <article class="quick-step">
+              <div class="step-top">
+                <span>03</span
+                ><img
+                  src="../../assets/minecraft-wiki/diamond-sword.png"
+                  alt=""
+                  width="36"
+                  height="36"
+                />
+              </div>
+              <h2>开始这次冒险</h2>
+              <p>配置 Java，确认角色和版本，开始游戏。</p>
+              <span class="step-note"
+                ><i class="small-square"></i>开始游戏</span
+              >
+            </article>
+          </div>
+          <a
+            class="button primary quickstart-button"
+            href="../../#/docs/getting-started"
+            >阅读快速上手<svg class="icon"><use href="#i-arrow" /></svg
+          ></a>
+        </section>
+      </main>
+
+      <nav class="chapter-rail" aria-label="首页章节位置">
+        <span></span><span></span><span></span><span></span><span></span
+        ><button data-goto="resources" aria-label="预览发现新鲜感"></button
+        ><button
+          data-goto="multiplayer"
+          aria-label="预览一起开个世界"
+          aria-current="step"
+        ></button
+        ><button data-goto="quickstart" aria-label="预览三步出发"></button
+        ><span></span><span></span>
+      </nav>
+      <footer class="preview-footer">
+        <span class="footer-hint"
+          ><span class="small-square"></span
+          ><span id="chapter-caption" aria-live="polite"
+            >新章节 · 一起开个世界</span
+          ></span
+        >
+        <div class="page-controls">
+          <button
+            class="icon-button"
+            id="previous-chapter"
+            aria-label="预览上一章节"
+          >
+            <svg class="icon back-arrow"><use href="#i-arrow" /></svg></button
+          ><span><strong id="chapter-number">07</strong><i>/ 10</i></span
+          ><button
+            class="icon-button"
+            id="next-chapter"
+            aria-label="预览下一章节"
+          >
+            <svg class="icon"><use href="#i-arrow" /></svg>
+          </button>
+        </div>
+        <span class="footer-word">YOUR WORLD. OUR ADVENTURE.</span>
+      </footer>
+    </div>
+
+    <dialog
+      id="join-dialog"
+      aria-labelledby="join-title"
+      aria-describedby="join-description"
+    >
+      <form id="join-form" novalidate>
+        <div class="dialog-header">
+          <span class="dialog-symbol"
+            ><svg class="icon"><use href="#i-door" /></svg></span
+          ><button
+            type="button"
+            class="icon-button"
+            id="close-dialog"
+            aria-label="关闭加入房间演示"
+          >
+            <svg class="icon"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <span class="demo-tag">交互演示</span>
+        <h2 id="join-title">好友的世界，等你加入。</h2>
+        <p id="join-description">
+          体验 SFMCL 联机的邀请码输入。可以使用下方示例，看看加入后的状态。
+        </p>
+        <label for="invite-input">8 位邀请码</label
+        ><input
+          id="invite-input"
+          name="invite"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="ABCD-EFGH"
+          aria-describedby="invite-hint invite-error"
+          maxlength="24"
+        /><span id="invite-hint"
+          >支持粘贴带分隔符的邀请码，英文字母不区分大小写。</span
+        >
+        <p id="invite-error" role="alert"></p>
+        <div class="join-success" id="join-success" role="status" hidden>
+          <svg class="icon"><use href="#i-check" /></svg>
+          <div>
+            <strong>示例房间已就绪</strong>
+            <p>林间小屋 · Minecraft 1.21.4</p>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button class="text-button" type="button" id="fill-example">
+            填入示例</button
+          ><button class="button primary" type="submit" id="join-submit">
+            查看示例房间<svg class="icon"><use href="#i-arrow" /></svg>
+          </button>
+        </div>
+        <p class="dialog-note">
+          此处仅演示交互；真实联机请在桌面启动器中操作。
+        </p>
+      </form>
+    </dialog>
+    <div
+      id="toast"
+      class="toast pixel-frame"
+      role="status"
+      aria-live="polite"
+    ></div>
+    <noscript
+      ><p class="noscript-note">
+        启用 JavaScript 可切换三个设计方案与章节；当前展示方案 A。
+      </p></noscript
+    >
+  </body>
+</html>

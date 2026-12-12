@@ -29,6 +29,8 @@ const pieces = [
   ".resource-source", ".resource-tag", ".art-index", ".footer-bottom > span",
   ".feature-footnote > span", ".resource-footer > span",
   ".cta-backdrop", ".cta-pixel-word", ".cta-art .landscape",
+  ".multiplayer-copy", ".multiplayer-photo", ".multiplayer-badge", ".multiplayer-invite-card",
+  ".multiplayer-cross", ".multiplayer-dots",
 ].join(",");
 
 function motionPieces(slide: HTMLElement) {

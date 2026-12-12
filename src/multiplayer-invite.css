@@ -1,0 +1,821 @@
+.multiplayer-grid {
+  display: grid;
+  grid-template-columns: 0.86fr 1.14fr;
+  align-items: center;
+  gap: 48px;
+}
+.multiplayer-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 23px;
+  color: var(--green);
+  font-size: 13px;
+}
+.multiplayer-copy h2 {
+  font-size: clamp(40px, 4.1vw, 59px);
+  line-height: 1.25;
+  letter-spacing: -0.05em;
+}
+.multiplayer-accent {
+  display: inline-block;
+  position: relative;
+  color: var(--green);
+  white-space: nowrap;
+}
+.multiplayer-accent > svg {
+  position: absolute;
+  left: -2px;
+  bottom: -11px;
+  width: 100%;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: 0.55;
+}
+.multiplayer-lead {
+  font-size: 20px;
+  line-height: 1.65;
+  margin-top: 28px;
+}
+.multiplayer-description {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.multiplayer-actions {
+  display: flex;
+  margin-top: 28px;
+}
+.multiplayer-modes {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 26px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+}
+.multiplayer-modes > span + span::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 12px;
+  background: var(--green);
+  vertical-align: middle;
+}
+
+/* Preserve the proposal's hover effects, including when the system requests reduced motion. */
+.multiplayer-section .multiplayer-tutorial {
+  color: var(--bg);
+  min-height: 46px;
+  box-shadow: inset 0 -3px #0002;
+  transform: translateY(0);
+  transition:
+    background 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease,
+    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.multiplayer-section .multiplayer-tutorial > svg {
+  transform: translateX(0);
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.multiplayer-section .multiplayer-tutorial:is(:hover, :focus-visible) {
+  background: var(--green-dark);
+  transform: translateY(-3px);
+  box-shadow: inset 0 -4px #0003;
+}
+.multiplayer-section
+  .multiplayer-tutorial:is(:hover, :focus-visible)
+  > svg:last-child {
+  transform: translateX(4px);
+}
+.multiplayer-section .multiplayer-tutorial:active {
+  transform: translateY(0);
+  box-shadow: inset 0 -1px #0002;
+  transition-duration: 90ms;
+}
+
+.multiplayer-visual {
+  position: relative;
+  height: 445px;
+  padding-top: 13px;
+}
+.multiplayer-frame {
+  --pxs: 4px;
+  position: relative;
+  clip-path: var(--pxc);
+}
+.multiplayer-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid transparent;
+  border-image: var(--px-frame) 6 / calc(2 * var(--pxs)) stretch;
+  z-index: 3;
+}
+.multiplayer-photo {
+  width: calc(100% - 30px);
+  height: 310px;
+  margin-left: 30px;
+  --pxs: 5px;
+  background: #304c30;
+  transform: rotate(1.5deg);
+}
+.multiplayer-photo::after {
+  border-image-source: url("../public/assets/site-ui/lineLight.svg");
+}
+.multiplayer-photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 48%;
+  filter: saturate(0.78);
+}
+.multiplayer-photo-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #0d301413, transparent 25%, #0e291e99);
+}
+.multiplayer-photo-caption {
+  position: absolute;
+  top: 23px;
+  left: 25px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: #173c2be6;
+  color: #fff;
+  font-size: 12px;
+  --pxs: 2px;
+  clip-path: var(--pxc);
+}
+.multiplayer-photo-caption .tiny-square {
+  color: #d9ecaa;
+}
+.multiplayer-photo-word {
+  position: absolute;
+  right: 22px;
+  bottom: 30px;
+  color: #e5f1d3;
+  font:
+    24px/1.05 Pixelify,
+    monospace;
+  text-align: right;
+  letter-spacing: 1px;
+}
+.multiplayer-badge {
+  position: absolute;
+  top: 95px;
+  right: -12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 17px;
+  background: #e9dcc4;
+  font-size: 11px;
+  line-height: 1.7;
+  transform: rotate(4deg);
+  --pxs: 3px;
+  clip-path: var(--pxc);
+}
+:root[data-theme="dark"] .multiplayer-badge {
+  background: #403a2e;
+}
+.multiplayer-badge > img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.multiplayer-badge strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+}
+.multiplayer-invite-card {
+  position: absolute;
+  top: 220px;
+  left: 0;
+  width: 87%;
+  padding: 22px 24px 0;
+  background: var(--surface);
+  box-shadow: 0 15px 35px #12291b0b;
+  transform: rotate(-2deg);
+}
+.multiplayer-invite-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.multiplayer-room-symbol {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 44px;
+  flex-shrink: 0;
+  background: var(--surface-soft);
+  color: var(--green);
+  --pxs: 3px;
+  clip-path: var(--pxc);
+}
+.multiplayer-invite-kicker {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+.multiplayer-invite-heading h3 {
+  font-size: 18px;
+  line-height: 1.6;
+  letter-spacing: -0.035em;
+}
+.multiplayer-demo-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  margin-left: auto;
+  align-self: flex-start;
+  padding: 2px 6px;
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.multiplayer-room-version {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.multiplayer-room-version .tiny-square {
+  width: 4px;
+  height: 4px;
+  background: var(--green);
+}
+.multiplayer-invite-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 0 15px;
+}
+.multiplayer-code-caption {
+  display: block;
+  min-height: 15px;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.multiplayer-invite-code strong {
+  font: 23px/1.3 var(--mono);
+  letter-spacing: 2px;
+  white-space: nowrap;
+  user-select: text;
+}
+.multiplayer-copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 96px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--surface-soft);
+  color: var(--green);
+  font-size: 11px;
+  transform: translateY(0);
+  transition:
+    background 220ms ease,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 220ms ease;
+  --pxs: 2px;
+  clip-path: var(--pxc);
+}
+.multiplayer-copy-button > span {
+  transition: transform 220ms ease;
+}
+.multiplayer-copy-button:is(:hover, :focus-visible) {
+  background: var(--line);
+  transform: translateY(-3px);
+  box-shadow: inset 0 -3px color-mix(in srgb, var(--green) 18%, transparent);
+}
+.multiplayer-copy-button:is(:hover, :focus-visible) > svg {
+  animation: multiplayer-copy-tilt 320ms ease-in-out;
+}
+.multiplayer-copy-button:is(:hover, :focus-visible) > span {
+  transform: translateX(2px);
+}
+.multiplayer-copy-button:active {
+  transform: translateY(0);
+  box-shadow: inset 0 -1px color-mix(in srgb, var(--green) 22%, transparent);
+  transition-duration: 90ms;
+}
+.multiplayer-copy-button:focus-visible {
+  outline-offset: -3px;
+}
+.multiplayer-invite-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  color: var(--muted);
+  font-size: 10px;
+  border-top: 1px solid var(--line);
+}
+.multiplayer-invite-footer > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.multiplayer-invite-footer .tiny-square {
+  width: 4px;
+  height: 4px;
+  background: var(--green);
+}
+.multiplayer-cross {
+  position: absolute;
+  font: 24px/1 monospace;
+  color: var(--green);
+  opacity: 0.6;
+}
+.multiplayer-cross-one {
+  top: -8px;
+  right: 42px;
+}
+.multiplayer-cross-two {
+  bottom: 12px;
+  right: 26px;
+  font-size: 30px;
+}
+.multiplayer-dots {
+  position: absolute;
+  left: -23px;
+  top: 153px;
+  width: 43px;
+  height: 43px;
+  background-image: radial-gradient(var(--green) 1.4px, transparent 1.4px);
+  background-size: 10px 10px;
+  opacity: 0.3;
+}
+@keyframes multiplayer-copy-tilt {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: translateY(-1px) rotate(-14deg);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+}
+
+@media (max-width: 1100px) {
+  .multiplayer-grid {
+    gap: 28px;
+    grid-template-columns: 0.88fr 1.12fr;
+  }
+  .multiplayer-copy h2 {
+    font-size: 45px;
+  }
+  .multiplayer-visual {
+    height: 407px;
+  }
+  .multiplayer-photo {
+    height: 275px;
+    margin-left: 17px;
+    width: calc(100% - 17px);
+  }
+  .multiplayer-badge {
+    right: -8px;
+    top: 70px;
+    padding: 10px 12px;
+  }
+  .multiplayer-invite-card {
+    top: 190px;
+    width: 93%;
+    padding: 19px 19px 0;
+  }
+  .multiplayer-invite-heading {
+    gap: 9px;
+  }
+  .multiplayer-invite-heading h3 {
+    font-size: 16px;
+  }
+  .multiplayer-room-symbol {
+    width: 34px;
+    height: 38px;
+  }
+  .multiplayer-demo-tag {
+    display: none;
+  }
+  .multiplayer-invite-code strong {
+    font-size: 21px;
+  }
+  .multiplayer-invite-footer > span:last-child {
+    font-size: 9px;
+  }
+}
+@media (min-width: 701px) and (max-width: 850px) {
+  .multiplayer-grid {
+    gap: 24px;
+    grid-template-columns: 0.82fr 1.18fr;
+  }
+  .multiplayer-copy h2 {
+    font-size: 37px;
+  }
+  .multiplayer-label {
+    font-size: 11px;
+    margin-bottom: 18px;
+  }
+  .multiplayer-lead {
+    font-size: 17px;
+  }
+  .multiplayer-description {
+    font-size: 14px;
+  }
+  .multiplayer-actions {
+    margin-top: 22px;
+  }
+  .multiplayer-section .multiplayer-tutorial {
+    font-size: 13px;
+    padding-inline: 17px;
+  }
+  .multiplayer-modes {
+    font-size: 10px;
+    margin-top: 15px;
+  }
+  .multiplayer-modes > span + span::before {
+    margin-inline: 7px;
+  }
+  .multiplayer-photo {
+    height: 267px;
+  }
+  .multiplayer-photo-caption {
+    font-size: 10px;
+    left: 18px;
+    top: 18px;
+  }
+  .multiplayer-photo-word {
+    font-size: 20px;
+    right: 16px;
+    bottom: 22px;
+  }
+  .multiplayer-invite-card {
+    top: 184px;
+    width: 100%;
+    padding-inline: 16px;
+  }
+  .multiplayer-invite-code {
+    flex-wrap: wrap;
+  }
+  .multiplayer-badge {
+    font-size: 10px;
+  }
+  .multiplayer-badge strong {
+    font-size: 11px;
+  }
+}
+
+/* Mobile keeps the invitation and primary action within the chapter's stage. */
+@media (max-width: 700px) {
+  .multiplayer-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    max-width: 480px;
+  }
+  .multiplayer-label {
+    font-size: 12px;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .multiplayer-label > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .multiplayer-copy h2 {
+    font-size: clamp(27px, 7.8vw, 34px);
+    line-height: 1.35;
+  }
+  .multiplayer-title-break,
+  .multiplayer-desktop-break {
+    display: none;
+  }
+  .multiplayer-accent > svg {
+    bottom: -7px;
+    height: 9px;
+  }
+  .multiplayer-lead {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-top: 17px;
+  }
+  .multiplayer-description {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+  .multiplayer-actions {
+    margin-top: 16px;
+  }
+  .multiplayer-section .multiplayer-tutorial {
+    min-height: 44px;
+    padding-inline: 17px;
+    font-size: 13px;
+  }
+  .multiplayer-modes {
+    font-size: 11px;
+    margin-top: 14px;
+  }
+  .multiplayer-modes > span + span::before {
+    margin-inline: 10px;
+  }
+  .multiplayer-visual {
+    height: 300px;
+    padding-top: 5px;
+    margin: 0 8px 0 3px;
+  }
+  .multiplayer-photo {
+    height: 206px;
+    width: calc(100% - 19px);
+    margin-left: 19px;
+    transform: rotate(1deg);
+    --pxs: 4px;
+  }
+  .multiplayer-photo-caption {
+    font-size: 10px;
+    left: 14px;
+    top: 14px;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .multiplayer-photo-word {
+    font-size: 20px;
+    right: 15px;
+    bottom: 21px;
+  }
+  .multiplayer-badge {
+    top: 57px;
+    right: -6px;
+    gap: 8px;
+    padding: 8px 11px;
+    font-size: 10px;
+  }
+  .multiplayer-badge > img {
+    width: 28px;
+    height: 28px;
+  }
+  .multiplayer-badge strong {
+    font-size: 11px;
+  }
+  .multiplayer-invite-card {
+    top: 112px;
+    left: -2px;
+    width: 94%;
+    padding: 15px 16px 0;
+    transform: rotate(-1.4deg);
+  }
+  .multiplayer-room-symbol {
+    width: 35px;
+    height: 36px;
+  }
+  .multiplayer-invite-kicker {
+    font-size: 9px;
+  }
+  .multiplayer-invite-heading h3 {
+    font-size: 16px;
+  }
+  .multiplayer-room-version {
+    font-size: 10px;
+    margin-top: 9px;
+  }
+  .multiplayer-invite-code {
+    padding: 10px 0 12px;
+  }
+  .multiplayer-invite-code strong {
+    font-size: 20px;
+    letter-spacing: 1px;
+  }
+  .multiplayer-copy-button {
+    min-width: 86px;
+    font-size: 10px;
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .multiplayer-invite-footer {
+    padding: 9px 0;
+    font-size: 9px;
+    gap: 6px;
+  }
+  .multiplayer-invite-footer > span {
+    gap: 5px;
+  }
+  .multiplayer-invite-footer > span:last-child {
+    font-size: 9px;
+  }
+  .multiplayer-cross-one {
+    top: -10px;
+    right: 25px;
+  }
+  .multiplayer-cross-two {
+    right: -2px;
+    bottom: 3px;
+  }
+  .multiplayer-dots {
+    left: -12px;
+    top: 100px;
+    width: 30px;
+    height: 40px;
+  }
+}
+@media (max-width: 700px) and (max-height: 740px) {
+  .home-deck .multiplayer-section {
+    padding-block: 10px;
+  }
+  .multiplayer-grid {
+    gap: 14px;
+  }
+  .multiplayer-label {
+    margin-bottom: 8px;
+  }
+  .multiplayer-copy h2 {
+    font-size: clamp(27px, 7.6vw, 32px);
+  }
+  .multiplayer-lead {
+    margin-top: 12px;
+  }
+  .multiplayer-description {
+    display: none;
+  }
+  .multiplayer-actions {
+    margin-top: 12px;
+  }
+  .multiplayer-modes {
+    margin-top: 10px;
+  }
+  .multiplayer-visual {
+    height: 273px;
+  }
+  .multiplayer-photo {
+    height: 183px;
+  }
+  .multiplayer-invite-card {
+    top: 92px;
+    padding-top: 13px;
+  }
+}
+@media (max-width: 700px) and (max-height: 600px) {
+  .home-deck .multiplayer-section {
+    padding-block: 8px;
+  }
+  .multiplayer-grid {
+    gap: 12px;
+  }
+  .multiplayer-label,
+  .multiplayer-modes {
+    display: none;
+  }
+  .multiplayer-copy h2 {
+    font-size: 28px;
+  }
+  .multiplayer-lead {
+    margin-top: 10px;
+  }
+  .multiplayer-actions {
+    margin-top: 10px;
+  }
+  .multiplayer-visual {
+    height: 231px;
+  }
+  .multiplayer-photo {
+    height: 154px;
+  }
+  .multiplayer-badge {
+    top: 49px;
+    padding: 6px 9px;
+  }
+  .multiplayer-photo-word {
+    display: none;
+  }
+  .multiplayer-invite-card {
+    top: 77px;
+    padding: 12px 14px 0;
+  }
+  .multiplayer-invite-footer {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .multiplayer-invite-code strong {
+    font-size: 18px;
+  }
+  .multiplayer-copy-button {
+    min-width: 80px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .multiplayer-invite-footer > span:last-child {
+    font-size: 8px;
+  }
+  .multiplayer-invite-footer > span:last-child > svg {
+    display: none;
+  }
+  .multiplayer-badge {
+    right: -5px;
+  }
+}
+@media (max-height: 560px) and (min-width: 701px) {
+  .multiplayer-label {
+    margin-bottom: 12px;
+  }
+  .multiplayer-copy h2 {
+    font-size: 38px;
+  }
+  .multiplayer-lead {
+    font-size: 16px;
+    margin-top: 18px;
+  }
+  .multiplayer-description {
+    display: none;
+  }
+  .multiplayer-actions {
+    margin-top: 18px;
+  }
+  .multiplayer-modes {
+    margin-top: 14px;
+  }
+  .multiplayer-visual {
+    height: 310px;
+  }
+  .multiplayer-photo {
+    height: 205px;
+  }
+  .multiplayer-invite-card {
+    top: 120px;
+    padding: 14px 18px 0;
+  }
+  .multiplayer-badge {
+    top: 50px;
+  }
+  .multiplayer-room-version {
+    margin-top: 9px;
+  }
+  .multiplayer-invite-code {
+    padding-block: 9px;
+  }
+  .multiplayer-invite-footer {
+    padding-block: 9px;
+  }
+}
+@media (max-height: 430px) and (min-width: 701px) {
+  .home-deck .multiplayer-section {
+    padding-block: 8px;
+  }
+  .multiplayer-label,
+  .multiplayer-modes,
+  .multiplayer-invite-footer {
+    display: none;
+  }
+  .multiplayer-copy h2 {
+    font-size: 32px;
+  }
+  .multiplayer-lead {
+    margin-top: 12px;
+  }
+  .multiplayer-actions {
+    margin-top: 14px;
+  }
+  .multiplayer-visual {
+    height: 246px;
+  }
+  .multiplayer-photo {
+    height: 167px;
+  }
+  .multiplayer-badge {
+    top: 45px;
+    padding: 8px 12px;
+  }
+  .multiplayer-invite-card {
+    top: 88px;
+    padding: 12px 16px 0;
+  }
+  .multiplayer-room-symbol {
+    height: 34px;
+  }
+  .multiplayer-room-version {
+    margin-top: 6px;
+  }
+  .multiplayer-invite-code {
+    padding-block: 8px;
+  }
+}
