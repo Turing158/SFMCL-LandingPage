@@ -16,7 +16,6 @@ export default function MultiplayerInvite() {
   useEffect(() => () => clearTimeout(resetCopy.current), []);
 
   const copyInvite = async () => {
-    clearTimeout(resetCopy.current);
     try {
       if (!navigator.clipboard?.writeText)
         throw new Error("Clipboard unavailable");
@@ -25,8 +24,16 @@ export default function MultiplayerInvite() {
     } catch {
       setCopyState("manual");
     }
+    clearTimeout(resetCopy.current);
     resetCopy.current = setTimeout(() => setCopyState("idle"), 3000);
   };
+
+  const copyCaption =
+    copyState === "copied"
+      ? "邀请码 · 已复制"
+      : copyState === "manual"
+        ? "请手动复制下方邀请码"
+        : "邀请码";
 
   return (
     <section
@@ -134,12 +141,30 @@ export default function MultiplayerInvite() {
                   className="multiplayer-code-caption"
                   role="status"
                   aria-live="polite"
+                  aria-atomic="true"
                 >
-                  {copyState === "copied"
-                    ? "示例邀请码 · 已复制"
-                    : copyState === "manual"
-                      ? "请手动复制下方邀请码"
-                      : "示例邀请码"}
+                  <span className="sr-only">{copyCaption}</span>
+                  <span
+                    className="multiplayer-caption-layer"
+                    data-active={copyState === "idle"}
+                    aria-hidden="true"
+                  >
+                    邀请码
+                  </span>
+                  <span
+                    className="multiplayer-caption-layer"
+                    data-active={copyState === "copied"}
+                    aria-hidden="true"
+                  >
+                    邀请码 · 已复制
+                  </span>
+                  <span
+                    className="multiplayer-caption-layer"
+                    data-active={copyState === "manual"}
+                    aria-hidden="true"
+                  >
+                    请手动复制下方邀请码
+                  </span>
                 </span>
                 <strong>{exampleInvite}</strong>
               </div>
@@ -147,14 +172,24 @@ export default function MultiplayerInvite() {
                 type="button"
                 className="multiplayer-copy-button"
                 onClick={() => void copyInvite()}
-                aria-label={`复制示例邀请码 ${exampleInvite}`}
+                aria-label={`复制邀请码 ${exampleInvite}`}
               >
-                {copyState === "copied" ? (
+                <span
+                  className="multiplayer-copy-content"
+                  data-active={copyState !== "copied"}
+                  aria-hidden="true"
+                >
+                  <Copy size={15} />
+                  <span>复制邀请</span>
+                </span>
+                <span
+                  className="multiplayer-copy-content"
+                  data-active={copyState === "copied"}
+                  aria-hidden="true"
+                >
                   <Check size={15} aria-hidden="true" />
-                ) : (
-                  <Copy size={15} aria-hidden="true" />
-                )}
-                <span>{copyState === "copied" ? "已复制" : "复制邀请"}</span>
+                  <span>已复制</span>
+                </span>
               </button>
             </div>
             <div className="multiplayer-invite-footer">
