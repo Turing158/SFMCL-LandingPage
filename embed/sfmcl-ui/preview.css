@@ -78,3 +78,15 @@
 [data-preview-inert="true"] {
   cursor: default;
 }
+
+/* At the fixed 1120px preview width the last toast overlaps the close and
+   zoom buttons. Keep it just above the viewer toolbar. */
+:root:has(.screenshot-viewer) .notification-deck {
+  bottom: 96px;
+}
+
+/* The launcher promotes notifications above its popups. Leave the active
+   listbox unobstructed while selecting a value in this smaller viewport. */
+:root:has(.pixel-select-popup) .notification-deck {
+  visibility: hidden;
+}

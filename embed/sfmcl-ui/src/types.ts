@@ -62,6 +62,24 @@ export interface GameSettingGroups {
 }
 export type GameSettingGroup = keyof GameSettingGroups;
 export type HomeNoticeLayout = "single" | "parallel" | "masonry";
+export interface NetworkProxySettings {
+  mode: "system" | "direct" | "manual";
+  protocol: "http" | "https" | "socks5";
+  host: string;
+  port: number;
+  username: string;
+  password: string;
+}
+
+export interface PaletteColors {
+  accent: string;
+  sidebar: string;
+  panel: string;
+  bg: string;
+}
+
+export type CustomPalette = Record<"light" | "dark", PaletteColors>;
+
 export interface Settings extends GameSettings {
   schemaVersion: number;
   onboardingVersion?: number;
@@ -71,7 +89,9 @@ export interface Settings extends GameSettings {
   activePlayer: string;
   theme: string;
   accent: string;
+  customPalette?: CustomPalette | null;
   interfaceMotion: InterfaceMotion;
+  titlebarTabs: boolean;
   autoUpdate: boolean;
   backgroundType: string;
   background: string;
@@ -87,9 +107,11 @@ export interface Settings extends GameSettings {
   player3dAction: Player3DAction;
   downloadTaskDisplay: string;
   minecraftDownloadSource: "auto" | "official" | "bmclapi";
+  autoDownloadJava: boolean;
   downloadConcurrency: number;
   downloadConnectionLimit: number;
   downloadCacheDir: string;
+  networkProxy: NetworkProxySettings;
   microsoftClientId: string;
   closeOnLaunch: boolean;
 }
@@ -178,6 +200,7 @@ export interface Step {
 }
 export interface CrashReport {
   category: string;
+  requiredJavaMajor?: number;
   title: string;
   description: string;
   suggestions: string[];
@@ -191,6 +214,7 @@ export interface Job {
   id: string;
   modUpdatePath?: string;
   datapackWorld?: string;
+  loaderModifyPath?: string;
   createdAt?: number;
   title: string;
   status: Status;
@@ -347,7 +371,12 @@ export interface LocalDataResult {
   recoveryPath?: string | null;
 }
 export interface Bootstrap {
-  desktopCapabilities?: { platform?: string; powershellAvailable?: boolean; hardwareAccelerationSetting: boolean; hideToTray: boolean };
+  desktopCapabilities?: {
+    platform?: string;
+    powershellAvailable?: boolean;
+    hardwareAccelerationSetting: boolean;
+    hideToTray: boolean;
+  };
   localDataResult?: LocalDataResult | null;
   defaultDownloadCacheDir?: string;
   backgroundPath?: string;

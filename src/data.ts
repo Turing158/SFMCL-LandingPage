@@ -173,9 +173,9 @@ export const resourceGroups: ResourceGroup[] = [
     id: "datapacks",
     name: "数据包",
     projectType: "datapack",
-    heading: "用小小的规则，创造新故事。",
+    heading: "选好存档，直接安装数据包。",
     description:
-      "为存档加入自定义内容与玩法。下载数据包后，将它放入目标世界的 datapacks 文件夹。",
+      "选好游戏版本，直接将数据包安装到目标存档。想试试新玩法？先给世界做个备份。",
     cards: [
       {
         title: "Terralith",
@@ -200,27 +200,4 @@ export const resourceGroups: ResourceGroup[] = [
       },
     ],
   },
-];
-
-export const faqs = [
-  [
-    "支持哪些操作系统？",
-    "支持 Windows、Linux 和 macOS。Windows 提供 x64 与 x86，Linux 提供 x64 与 ARM64，macOS 提供 Intel 与 Apple 芯片版本。",
-  ],
-  [
-    "需要自己安装 Java 吗？",
-    "需要。Minecraft 使用的 Java 需另行准备。你可以在设置中扫描或手动添加 Java，再根据游戏版本选择合适的运行环境。",
-  ],
-  [
-    "支持正版账号和第三方登录吗？",
-    "支持 Microsoft 设备授权、离线角色与第三方 Yggdrasil 登录，也支持 LittleSkin OAuth 登录。第三方角色用于单人游戏或采用对应验证服务的服务器，不能代替 Microsoft 正版认证。",
-  ],
-  [
-    "已有的游戏与整合包可以导入吗？",
-    "可以添加已有的游戏目录，也可以拖入整合包压缩文件或完整客户端目录。支持 Modrinth、CurseForge、MCBBS、MultiMC / Prism 等格式；服务端包和不兼容的自定义补丁会提示原因。",
-  ],
-  [
-    "单文件版和安装版有什么区别？",
-    "安装版提供安装流程，并可在缺少 WebView2 时联网下载安装环境。单文件版可以直接运行，但需要系统已经安装 WebView2 Runtime。两种版本都需要另行准备 Java。",
-  ],
 ];

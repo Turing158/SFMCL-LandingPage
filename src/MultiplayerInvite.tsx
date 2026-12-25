@@ -65,7 +65,7 @@ export default function MultiplayerInvite() {
           <p className="multiplayer-description">
             开放世界，分享邀请码。
             <br className="multiplayer-desktop-break" />
-            把下一次冒险，留给你和好友。
+            看看谁已加入，随时查看连接延迟。
           </p>
           <div className="multiplayer-actions">
             <Link

@@ -6,8 +6,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
+import { TitlebarTabStrip } from "./Titlebar";
 import { useApp } from "./store";
 import { useImageResource } from "./useImageResource";
+import { backgroundLimit, iconLimit } from "./imagePreview";
+import { usePageActive } from "./PageActivity";
 import { beginStartupWork } from "./startupReadiness";
 import { AnimatedSwap } from "./AnimatedSwap";
 import { useModalMotion } from "./useModalMotion";
@@ -162,6 +166,7 @@ export function TabList({
   items,
   className = "",
   disabled = false,
+  titlebar,
   separator,
 }: {
   id: string;
@@ -177,9 +182,11 @@ export function TabList({
   }[];
   className?: string;
   disabled?: boolean;
+  titlebar?: { host: HTMLElement; visible: boolean };
   separator?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const inTitlebar = !!titlebar;
   const [indicator, setIndicator] = useState<{
     left: number;
     top: number;
@@ -189,7 +196,7 @@ export function TabList({
 
   useLayoutEffect(() => {
     const list = ref.current;
-    if (!list) return;
+    if (!list || inTitlebar) return;
     const measure = () => {
       const selected = list.querySelector<HTMLElement>(
         '[role="tab"][aria-selected="true"]',
@@ -223,24 +230,34 @@ export function TabList({
       .querySelectorAll('[role="tab"]')
       .forEach((tab) => observer.observe(tab));
     return () => observer.disconnect();
-  }, [value, items]);
+  }, [value, items, inTitlebar]);
 
+  const selectTab = (next: string) => {
+    // The fixed strip remains reachable even at the bottom of a long page.
+    if (titlebar && next !== value) {
+      document
+        .getElementById(`${id}-panel`)
+        ?.closest("main")
+        ?.scrollTo({ top: 0, behavior: "instant" });
+    }
+    onValueChange(next);
+  };
   const focusTab = (index: number) => {
     if (disabled) return;
     const item = items[index];
     if (!item) return;
-    onValueChange(item.value);
+    selectTab(item.value);
     const button =
       ref.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index];
     button?.focus({ preventScroll: true });
     button?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
-  return (
-    <div className={`has-surface tabs ${className}`}>
-      <PixelFrame />
+  const tabs = (
+    <>
+      {!inTitlebar && <PixelFrame />}
       <div
         ref={ref}
-        className="tab-items"
+        className={inTitlebar ? "topbar-tab-items" : "tab-items"}
         role="tablist"
         aria-label={label}
         onKeyDown={(event) => {
@@ -268,7 +285,7 @@ export function TabList({
           focusTab(next);
         }}
       >
-        {indicator && (
+        {!inTitlebar && indicator && (
           <span
             className="tab-indicator has-surface"
             aria-hidden="true"
@@ -297,18 +314,22 @@ export function TabList({
               aria-selected={value === item.value}
               aria-busy={item.loading || undefined}
               tabIndex={value === item.value ? 0 : -1}
-              className={`has-surface ${value === item.value ? "active" : ""}`}
+              className={
+                inTitlebar
+                  ? undefined
+                  : `has-surface ${value === item.value ? "active" : ""}`
+              }
               onClick={(event) => {
-                onValueChange(item.value);
+                selectTab(item.value);
                 event.currentTarget.scrollIntoView({
                   block: "nearest",
                   inline: "nearest",
                 });
               }}
             >
-              <PixelFrame />
+              {!inTitlebar && <PixelFrame />}
               <span className="tab-content">
-                {item.icon}
+                {!inTitlebar && item.icon}
                 {item.label}
                 {(item.loading || item.count !== undefined) && (
                   <Badge
@@ -331,7 +352,15 @@ export function TabList({
           </Fragment>
         ))}
       </div>
-    </div>
+    </>
+  );
+  return titlebar ? (
+    createPortal(
+      <TitlebarTabStrip visible={titlebar.visible}>{tabs}</TitlebarTabStrip>,
+      titlebar.host,
+    )
+  ) : (
+    <div className={`has-surface tabs ${className}`}>{tabs}</div>
   );
 }
 
@@ -423,8 +452,12 @@ export function ErrorBanner({
 
 export function Modal({
   title,
+  subtitle,
   children,
+  footer,
   onClose,
+  onEscape,
+  variant = "dialog",
   wide = false,
   className = "",
   closeDisabled = false,
@@ -432,8 +465,12 @@ export function Modal({
   showError = true,
 }: {
   title: string;
+  subtitle?: ReactNode;
   children: ReactNode | ((requestClose: () => boolean) => ReactNode);
+  footer?: ReactNode | ((requestClose: () => boolean) => ReactNode);
   onClose: () => void;
+  onEscape?: () => boolean;
+  variant?: "dialog" | "drawer";
   wide?: boolean;
   className?: string;
   closeDisabled?: boolean;
@@ -441,18 +478,74 @@ export function Modal({
   showError?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const startedOnBackdrop = useRef(false);
   const titleId = useId();
+  const [scrollEdges, setScrollEdges] = useState({ top: false, bottom: false });
   const { error, clearError } = useApp();
-  const requestClose = useModalMotion(ref, onClose, closeDisabled);
+  const requestClose = useModalMotion(ref, onClose, closeDisabled, variant);
+  const isDrawer = variant === "drawer";
+  const renderedFooter =
+    typeof footer === "function" ? footer(requestClose) : footer;
+
+  useLayoutEffect(() => {
+    const element = bodyRef.current;
+    if (!isDrawer || !element) return;
+    const measure = () => {
+      const next = {
+        top: element.scrollTop > 1,
+        bottom:
+          element.scrollHeight - element.clientHeight - element.scrollTop > 1,
+      };
+      element.parentElement?.style.setProperty(
+        "--drawer-fade-inset",
+        `${Math.max(
+          element.offsetWidth - element.clientWidth,
+          parseFloat(getComputedStyle(element).paddingRight),
+        )}px`,
+      );
+      setScrollEdges((previous) =>
+        previous.top === next.top && previous.bottom === next.bottom
+          ? previous
+          : next,
+      );
+    };
+    measure();
+    element.addEventListener("scroll", measure, { passive: true });
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    Array.from(element.children).forEach((child) => observer.observe(child));
+    return () => {
+      element.removeEventListener("scroll", measure);
+      observer.disconnect();
+    };
+  }, [children, error, isDrawer, showError]);
+
+  const renderedBody = (
+    <div ref={bodyRef} className="modal-body">
+      <ErrorBanner message={showError ? error : ""}>
+        <button
+          className="icon-button has-surface"
+          aria-label="关闭错误提示"
+          onClick={clearError}
+        >
+          <PixelFrame />
+          <X size={16} />
+        </button>
+      </ErrorBanner>
+      {typeof children === "function" ? children(requestClose) : children}
+    </div>
+  );
   return (
     <dialog
       ref={ref}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      className={`has-surface modal ${wide ? "wide" : ""} ${className}`}
+      data-variant={variant}
+      className={`has-surface modal ${isDrawer ? "modal-drawer" : ""} ${wide ? "wide" : ""} ${className}`}
       onCancel={(e) => {
         e.preventDefault();
+        if (onEscape?.()) return;
         requestClose();
       }}
       onPointerDownCapture={(event) => {
@@ -473,7 +566,10 @@ export function Modal({
     >
       <PixelFrame />
       <header>
-        <h2 id={titleId}>{title}</h2>
+        <div className="modal-header-copy">
+          <h2 id={titleId}>{title}</h2>
+          {subtitle && <p className="modal-subtitle">{subtitle}</p>}
+        </div>
         <button
           className="icon-button has-surface"
           aria-label="关闭对话框"
@@ -484,19 +580,20 @@ export function Modal({
           <X size={20} />
         </button>
       </header>
-      <div className="modal-body">
-        <ErrorBanner message={showError ? error : ""}>
-          <button
-            className="icon-button has-surface"
-            aria-label="关闭错误提示"
-            onClick={clearError}
-          >
-            <PixelFrame />
-            <X size={16} />
-          </button>
-        </ErrorBanner>
-        {typeof children === "function" ? children(requestClose) : children}
-      </div>
+      {isDrawer ? (
+        <div
+          className="modal-body-viewport"
+          data-scroll-top={scrollEdges.top || undefined}
+          data-scroll-bottom={scrollEdges.bottom || undefined}
+        >
+          {renderedBody}
+        </div>
+      ) : (
+        renderedBody
+      )}
+      {renderedFooter && (
+        <footer className="modal-footer">{renderedFooter}</footer>
+      )}
     </dialog>
   );
 }
@@ -554,27 +651,39 @@ export function Steps({
   );
 }
 export function useImage(path: string, fallback = "") {
-  return useImageResource(path, fallback).url;
+  const active = usePageActive();
+  return useImageResource(active ? path : "", fallback, false, backgroundLimit)
+    .url;
 }
 export function ResourceImage({
   path,
   alt,
   fallback = "/assets/DefaultGameIcon/Minecraft.png",
+  maxDimension = iconLimit,
 }: {
   path: string;
   alt: string;
   fallback?: string;
+  maxDimension?: number;
 }) {
-  const url = useImage(path, fallback);
+  const active = usePageActive();
+  const { url } = useImageResource(
+    active ? path : "",
+    fallback,
+    false,
+    maxDimension,
+  );
   return (
     <img
-      src={url || fallback}
+      src={active ? url || fallback : undefined}
+      loading="lazy"
+      decoding="async"
       alt={alt}
       className="resource-icon"
       draggable={false}
       onError={(e) => {
-        e.currentTarget.onerror = null;
-        e.currentTarget.src = fallback;
+        if (active && e.currentTarget.getAttribute("src") !== fallback)
+          e.currentTarget.src = fallback;
       }}
     />
   );

@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { HTMLAttributes, PointerEvent } from "react";
 import {
   AlertTriangle,
+  Archive,
+  Package,
   Box,
   Check,
   CirclePause,
@@ -10,9 +12,11 @@ import {
   FolderOpen,
   Globe,
   HardDrive,
+  Images,
   Layers,
   Power,
   RefreshCw,
+  Save,
   Sun,
   Trash2,
   X,
@@ -23,12 +27,13 @@ import {
   Button,
   Empty,
   ErrorBanner,
+  Modal,
   PixelFrame,
   ResourceImage,
   TabList,
   TabPanel,
 } from "../components";
-import { api, confirmAction } from "../api";
+import { api, confirmAction, saveFile } from "../api";
 import {
   directoryBasename,
   filePathKey,
@@ -42,11 +47,16 @@ import {
   resourceName,
 } from "../resourceNames";
 import { MinecraftText } from "../MinecraftText";
-import { usePageActive } from "../PageActivity";
+import { useKeepPageMounted, usePageActive } from "../PageActivity";
+import { useWindowVisible } from "../windowActivity";
+import { VirtualList } from "../VirtualList";
 import { useTaskSelector } from "../tasks";
 import { useTabContentTransition } from "../useTabContentTransition";
 import { LoadingState } from "../LoadingState";
+import { WorldBackups } from "./WorldBackups";
+import { WorldDatapacks } from "./WorldDatapacks";
 import { LocalResourcePage } from "./LocalResourcePage";
+import { ScreenshotViewer } from "./ScreenshotViewer";
 import {
   isLocalResourceDirectory,
   localResourceSize,
@@ -72,6 +82,12 @@ const kinds = [
     label: "存档",
     icon: <Globe size={16} />,
     folder: "saves",
+  },
+  {
+    value: "screenshot",
+    label: "截图",
+    icon: <Images size={16} />,
+    folder: "screenshots",
   },
 ];
 const modPageSize = 20;
@@ -101,14 +117,20 @@ export function LocalResources({
     app.route.detail?.kind === "resources"
       ? app.route.detail.resource
       : undefined;
+  const requestedKind =
+    app.route.detail?.kind === "resources"
+      ? app.route.detail.resourceKind
+      : undefined;
   const listOnlyKind =
     resource?.kind === "shader" || resource?.kind === "resourcepack"
       ? resource.kind
       : undefined;
-  const detail = listOnlyKind ? undefined : resource;
+  const screenshotDetail =
+    resource?.kind === "screenshot" ? resource : undefined;
+  const detail = listOnlyKind || screenshotDetail ? undefined : resource;
   const [kind, setKind] = useSessionState(
     "LocalResources.kind",
-    listOnlyKind ?? "mod",
+    requestedKind ?? listOnlyKind ?? "mod",
   );
   const tabContent = useTabContentTransition(
     kinds.findIndex((item) => item.value === kind),
@@ -126,6 +148,10 @@ export function LocalResources({
     () => new Set(),
   );
   const [batchPending, setBatchPending] = useState(false);
+  const [screenshotViewerPath, setScreenshotViewerPath] = useState<
+    string | null
+  >(null);
+  useKeepPageMounted(batchPending);
   const [lastBatchSelection, setLastBatchSelection] = useState<{
     count: number;
     enabled: number;
@@ -186,7 +212,8 @@ export function LocalResources({
   const toolbarSelection = selectingMods
     ? { count: selectedCount, enabled: enabledCount, disabled: disabledCount }
     : lastBatchSelection;
-  const compact = kind === "resourcepack" || kind === "world";
+  const compact =
+    kind === "resourcepack" || kind === "world" || kind === "screenshot";
   const refresh = () => setRevision((current) => current + 1);
 
   function cancelPress(pointer?: number) {
@@ -411,10 +438,18 @@ export function LocalResources({
       },
     });
   };
+  const [worldDrawer, setWorldDrawer] = useState<{
+    panel: "backups" | "datapacks";
+    item: LocalResource;
+  }>();
+  const worldId = worldDrawer && directoryBasename(worldDrawer.item.path);
+  const worldTarget = worldId && {
+    directory: version.directory ?? app.data.settings.activeDir,
+    versionId: version.id,
+    worldId,
+  };
   const browseDatapacks = (trigger: HTMLButtonElement) => {
-    if (!detail) return;
-    const worldId = directoryBasename(detail.path);
-    if (!worldId) return;
+    if (!worldTarget) return;
     channelReturn.current = {
       scrollTop:
         rootElement.current?.closest<HTMLElement>(".page")?.scrollTop ?? 0,
@@ -425,16 +460,9 @@ export function LocalResources({
       tab: "datapack",
       returnTo: {
         page: "versions",
-        detail: { kind: "resources", version, resource: detail },
+        detail: { kind: "resources", version },
       },
-      datapackTarget: {
-        version,
-        target: {
-          directory: version.directory ?? app.data.settings.activeDir,
-          versionId: version.id,
-          worldId,
-        },
-      },
+      datapackTarget: { version, target: worldTarget },
     });
   };
   useLayoutEffect(() => {
@@ -446,13 +474,23 @@ export function LocalResources({
     channelReturn.current = null;
   }, [pageActive]);
   useLayoutEffect(() => {
-    if (!listOnlyKind) return;
-    setKind(listOnlyKind);
+    if (!screenshotDetail) return;
+    setKind("screenshot");
+    setQuery("");
+    app.navigate({
+      page: "versions",
+      detail: { kind: "resources", version, resourceKind: "screenshot" },
+    });
+  }, [screenshotDetail?.path, version, app.navigate]);
+  useLayoutEffect(() => {
+    if (!listOnlyKind && !requestedKind) return;
+    setKind(requestedKind ?? listOnlyKind!);
+    setQuery("");
     app.navigate({
       page: "versions",
       detail: { kind: "resources", version },
     });
-  }, [listOnlyKind, version, app.navigate]);
+  }, [listOnlyKind, requestedKind, version, app.navigate]);
   useLayoutEffect(() => {
     const page = rootElement.current?.closest<HTMLElement>(".page");
     if (detail && page) page.scrollTop = 0;
@@ -466,6 +504,16 @@ export function LocalResources({
     }
     previousDetail.current = detail;
   }, [detail]);
+
+  const visible = useWindowVisible();
+  const scan = useRef<{ enabled: boolean; resume?: () => void }>({
+    enabled: false,
+  });
+  useLayoutEffect(() => {
+    scan.current.enabled = pageActive && visible;
+    if (scan.current.enabled) scan.current.resume?.();
+  }, [pageActive, visible]);
+
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -500,35 +548,44 @@ export function LocalResources({
       const pending = Object.values(next)
         .flat()
         .filter((item) => item.sizePending);
-      // Limit disk work and stop queueing when the version changes or a refresh starts.
-      void Promise.all(
-        Array.from({ length: Math.min(2, pending.length) }, async () => {
-          while (active) {
-            const item = pending.shift();
-            if (!item) return;
-            const size = await api<number>("resources.localSize", {
-              kind: item.kind,
-              path: item.path,
-              versionId: version.id,
-              directory: version.directory,
-            }).catch(() => null);
-            if (!active) return;
-            setResources((current) => ({
-              ...current,
-              [item.kind]: (current[item.kind] || []).map((resource) =>
-                resource.path === item.path
-                  ? { ...resource, size, sizePending: false }
-                  : resource,
-              ),
-            }));
-          }
-        }),
-      );
+      // Finish in-flight directory reads, but only start new ones while
+      // visible. Keep the remaining queue and the two-reader limit on resume.
+      if (!pending.length) return;
+      let running = 0;
+      const measure = async (item: ListedResource) => {
+        const size = await api<number>("resources.localSize", {
+          kind: item.kind,
+          path: item.path,
+          versionId: version.id,
+          directory: version.directory,
+        }).catch(() => null);
+        if (!active) return;
+        setResources((current) => ({
+          ...current,
+          [item.kind]: (current[item.kind] || []).map((resource) =>
+            resource.path === item.path
+              ? { ...resource, size, sizePending: false }
+              : resource,
+          ),
+        }));
+        running--;
+        resume();
+      };
+      function resume() {
+        while (scan.current.enabled && running < 2 && pending.length) {
+          running++;
+          void measure(pending.shift()!);
+        }
+        if (!pending.length) scan.current.resume = undefined;
+      }
+      scan.current.resume = resume;
+      resume();
     });
     return () => {
       active = false;
+      scan.current.resume = undefined;
     };
-  }, [version.id, root, revision, lastUpdate]);
+  }, [version.id, version.directory, root, revision, lastUpdate]);
   const items = (resources[kind] || []).filter((item) =>
     (kind === "shader"
       ? `${item.name} ${localResourceTitle(item)}`
@@ -546,6 +603,15 @@ export function LocalResources({
           (currentModPage + 1) * modPageSize,
         )
       : items;
+  const screenshotItems = resources.screenshot || [];
+  const screenshotViewerItems = kind === "screenshot" ? items : screenshotItems;
+  const screenshotViewerIndex = screenshotViewerPath
+    ? screenshotViewerItems.findIndex(
+        (item) => item.path === screenshotViewerPath,
+      )
+    : -1;
+  const screenshotViewerItem =
+    screenshotViewerIndex >= 0 ? screenshotItems[screenshotViewerIndex] : null;
   useEffect(() => {
     if (kind === "mod" && !loading && !errors[kind]) setModPage(currentModPage);
   }, [kind, loading, errors, currentModPage]);
@@ -656,18 +722,125 @@ export function LocalResources({
           >
             {errors[kind] ? null : items.length ? (
               <>
-                <div className="resource-list">
-                  {visibleItems.map((item) => (
+                <VirtualList
+                  className={`resource-list ${kind === "screenshot" ? "local-screenshot-list" : ""}`}
+                  items={visibleItems}
+                  getKey={(item) => item.listKey}
+                  estimateSize={kind === "screenshot" ? 250 : compact ? 72 : 98}
+                >
+                  {(item) => (
                     <article
-                      className={`catalog-project has-surface resource-row local ${compact ? "local-compact-row" : ""} ${kind === "mod" ? "local-mod-row" : ""} ${kind === "shader" ? "local-shader-row" : item.disabled ? "disabled-resource" : ""}`}
+                      className={`catalog-project has-surface resource-row local ${compact ? "local-compact-row" : ""} ${kind === "screenshot" ? "local-screenshot-row" : ""} ${kind === "mod" ? "local-mod-row" : ""} ${kind === "shader" ? "local-shader-row" : item.disabled ? "disabled-resource" : ""}`}
                       key={item.listKey}
+                      data-kind={kind}
                       data-selected={
                         selectingMods ? selectedMods.has(item.path) : undefined
                       }
                       {...(kind === "mod" ? modRowEvents(item) : {})}
                     >
                       <PixelFrame />
-                      {kind === "shader" ? (
+                      {kind === "screenshot" ? (
+                        <>
+                          <button
+                            type="button"
+                            className="screenshot-card-open"
+                            aria-label={`${item.name} 预览`}
+                            onClick={() => setScreenshotViewerPath(item.path)}
+                          >
+                            <span className="screenshot-card-name">
+                              {item.name}
+                            </span>
+                            <span className="screenshot-card-image">
+                              <ResourceImage
+                                path={item.icon}
+                                alt={item.name}
+                                maxDimension={1280}
+                              />
+                            </span>
+                          </button>
+                          <div className="screenshot-card-footer">
+                            <div className="screenshot-card-meta">
+                              <time
+                                dateTime={new Date(
+                                  Number(item.details.modifiedAt),
+                                ).toISOString()}
+                              >
+                                {new Date(
+                                  Number(item.details.modifiedAt),
+                                ).toLocaleString()}
+                              </time>
+                              <span className="local-resource-size">
+                                <HardDrive size={13} aria-hidden="true" />
+                                {localResourceSize(item)}
+                              </span>
+                            </div>
+                            <div className="row-actions local-resource-actions">
+                              <Button
+                                disabled={app.busy}
+                                aria-label={`另存为 ${item.name}`}
+                                data-tooltip="另存为"
+                                onClick={() =>
+                                  void app.run(async () => {
+                                    const extension =
+                                      item.name
+                                        .split(".")
+                                        .at(-1)
+                                        ?.toLowerCase() || "png";
+                                    const destination = await saveFile({
+                                      title: "另存为截图",
+                                      defaultPath: item.name,
+                                      filterName: "截图",
+                                      extensions: [extension],
+                                    });
+                                    if (!destination) return;
+                                    await api("resources.saveScreenshot", {
+                                      versionId: version.id,
+                                      directory: version.directory,
+                                      path: item.path,
+                                      destination,
+                                    });
+                                  }, "截图已另存为")
+                                }
+                              >
+                                <Save size={17} />
+                              </Button>
+                              <Button
+                                aria-label={`打开 ${item.name} 所在目录`}
+                                data-tooltip="打开所在目录"
+                                onClick={() =>
+                                  void app.run(() => openLocalResource(item))
+                                }
+                              >
+                                <FolderOpen size={17} />
+                              </Button>
+                              <Button
+                                danger
+                                disabled={app.busy}
+                                aria-label={`删除 ${item.name}`}
+                                data-tooltip="删除截图"
+                                onClick={async () => {
+                                  if (
+                                    !(await confirmAction(
+                                      `永久删除截图「${item.name}」？`,
+                                    ))
+                                  )
+                                    return;
+                                  await app.run(async () => {
+                                    await api("resources.deleteScreenshot", {
+                                      versionId: version.id,
+                                      directory: version.directory,
+                                      path: item.path,
+                                    });
+                                    refresh();
+                                  }, "截图已删除");
+                                }}
+                              >
+                                <Trash2 size={17} />
+                              </Button>
+                            </div>
+                          </div>
+                        </>
+                      ) : kind === "shader" ? (
                         <div className="catalog-project-info local-shader-info">
                           {item.entryType === "directory" ? (
                             <Folder
@@ -752,87 +925,113 @@ export function LocalResources({
                           <LocalResourceInfo item={item} compact={compact} />
                         </button>
                       )}
-                      <div className="row-actions local-resource-actions">
-                        <Button
-                          aria-label={`打开 ${localResourceTitle(item)} 所在目录`}
-                          data-tooltip="打开所在目录"
-                          inert={selectingMods}
-                          onClick={() =>
-                            void app.run(() => openLocalResource(item))
-                          }
-                        >
-                          <FolderOpen size={17} />
-                        </Button>
-                        {kind === "mod" && (
+                      {kind !== "screenshot" && (
+                        <div className="row-actions local-resource-actions">
+                          {kind === "world" && (
+                            <>
+                              <Button
+                                aria-label={`存档备份 ${localResourceTitle(item)}`}
+                                data-tooltip="存档备份"
+                                aria-haspopup="dialog"
+                                onClick={() =>
+                                  setWorldDrawer({ panel: "backups", item })
+                                }
+                              >
+                                <Archive size={17} />
+                              </Button>
+                              <Button
+                                aria-label={`数据包 ${localResourceTitle(item)}`}
+                                data-tooltip="数据包"
+                                aria-haspopup="dialog"
+                                onClick={() =>
+                                  setWorldDrawer({ panel: "datapacks", item })
+                                }
+                              >
+                                <Package size={17} />
+                              </Button>
+                            </>
+                          )}
                           <Button
-                            disabled={app.busy}
+                            aria-label={`打开 ${localResourceTitle(item)} 所在目录`}
+                            data-tooltip="打开所在目录"
                             inert={selectingMods}
-                            aria-label={`${item.disabled ? "启用" : "禁用"} ${resourceName(item.name, item.localizedName)}`}
-                            data-tooltip={
-                              item.disabled ? "启用模组" : "禁用模组"
-                            }
                             onClick={() =>
-                              void app.run(async () => {
-                                const disabled = !item.disabled;
-                                const path = await api<string>(
-                                  "resources.toggle",
-                                  {
-                                    versionId: version.id,
-                                    directory: version.directory,
-                                    path: item.path,
-                                    disabled,
-                                  },
-                                );
-                                setResources((current) => ({
-                                  ...current,
-                                  mod: (current.mod || []).map((resource) =>
-                                    resource.path === item.path
-                                      ? { ...resource, path, disabled }
-                                      : resource,
-                                  ),
-                                }));
-                              })
+                              void app.run(() => openLocalResource(item))
                             }
                           >
-                            <Power size={17} />
+                            <FolderOpen size={17} />
                           </Button>
-                        )}
-                        {kind === "resourcepack" &&
-                          item.entryType !== "directory" && (
+                          {kind === "mod" && (
                             <Button
-                              danger
                               disabled={app.busy}
-                              aria-label={`删除 ${localResourceTitle(item)}`}
-                              data-tooltip="删除材质包"
-                              onClick={async () => {
-                                if (
-                                  await confirmAction(
-                                    `删除材质包 ${localResourceTitle(item)}？${isLocalResourceDirectory(item) ? "将删除该文件夹及其全部内容。" : ""}`,
-                                  )
-                                )
-                                  await app.run(async () => {
-                                    await api("resources.deletePack", {
+                              inert={selectingMods}
+                              aria-label={`${item.disabled ? "启用" : "禁用"} ${resourceName(item.name, item.localizedName)}`}
+                              data-tooltip={
+                                item.disabled ? "启用模组" : "禁用模组"
+                              }
+                              onClick={() =>
+                                void app.run(async () => {
+                                  const disabled = !item.disabled;
+                                  const path = await api<string>(
+                                    "resources.toggle",
+                                    {
                                       versionId: version.id,
                                       directory: version.directory,
                                       path: item.path,
-                                    });
-                                    refresh();
-                                  });
-                              }}
+                                      disabled,
+                                    },
+                                  );
+                                  setResources((current) => ({
+                                    ...current,
+                                    mod: (current.mod || []).map((resource) =>
+                                      resource.path === item.path
+                                        ? { ...resource, path, disabled }
+                                        : resource,
+                                    ),
+                                  }));
+                                })
+                              }
                             >
-                              <Trash2 size={17} />
+                              <Power size={17} />
                             </Button>
                           )}
-                        {kind === "mod" && item.entryType !== "directory" && (
-                          <span className="local-resource-size">
-                            <HardDrive size={13} aria-hidden="true" />
-                            {localResourceSize(item)}
-                          </span>
-                        )}
-                      </div>
+                          {kind === "resourcepack" &&
+                            item.entryType !== "directory" && (
+                              <Button
+                                danger
+                                disabled={app.busy}
+                                aria-label={`删除 ${localResourceTitle(item)}`}
+                                data-tooltip="删除材质包"
+                                onClick={async () => {
+                                  if (
+                                    await confirmAction(
+                                      `删除材质包 ${localResourceTitle(item)}？${isLocalResourceDirectory(item) ? "将删除该文件夹及其全部内容。" : ""}`,
+                                    )
+                                  )
+                                    await app.run(async () => {
+                                      await api("resources.deletePack", {
+                                        versionId: version.id,
+                                        directory: version.directory,
+                                        path: item.path,
+                                      });
+                                      refresh();
+                                    });
+                                }}
+                              >
+                                <Trash2 size={17} />
+                              </Button>
+                            )}
+                          {kind === "mod" && item.entryType !== "directory" && (
+                            <span className="local-resource-size">
+                              <HardDrive size={13} aria-hidden="true" />
+                              {localResourceSize(item)}
+                            </span>
+                          )}
+                        </div>
+                      )}
                     </article>
-                  ))}
-                </div>
+                  )}
+                </VirtualList>
                 {kind === "mod" && (
                   <nav
                     className="pagination catalog-pagination local-mod-pagination"
@@ -871,12 +1070,22 @@ export function LocalResources({
                   description={
                     query
                       ? "试试其他名称，或清空搜索条件。"
-                      : "把资源放入对应目录，或从资源中心安装。"
+                      : kind === "screenshot"
+                        ? "在游戏中按 F2 截图，随后刷新此页。"
+                        : "把资源放入对应目录，或从资源中心安装。"
                   }
                   action={
                     query ? (
                       <Button onClick={() => searchResources("")}>
                         清空搜索
+                      </Button>
+                    ) : kind === "screenshot" || kind === "world" ? (
+                      <Button
+                        onClick={() =>
+                          void app.run(() => api("path.open", { path: folder }))
+                        }
+                      >
+                        打开目录
                       </Button>
                     ) : (
                       <Button
@@ -957,6 +1166,24 @@ export function LocalResources({
           </div>
         )}
       </div>
+      {worldDrawer && worldTarget && (
+        <Modal
+          variant="drawer"
+          title={worldDrawer.panel === "backups" ? "存档备份" : "数据包"}
+          subtitle={localResourceTitle(worldDrawer.item)}
+          onClose={() => setWorldDrawer(undefined)}
+        >
+          {worldDrawer.panel === "backups" ? (
+            <WorldBackups target={worldTarget} onRefresh={refresh} />
+          ) : (
+            <WorldDatapacks
+              target={worldTarget}
+              worldPath={worldDrawer.item.path}
+              onBrowse={browseDatapacks}
+            />
+          )}
+        </Modal>
+      )}
       {detail && (
         <LocalResourcePage
           key={JSON.stringify([
@@ -972,7 +1199,15 @@ export function LocalResources({
           }
           version={version}
           onOpenModProject={openModProject}
-          onBrowseDatapacks={browseDatapacks}
+        />
+      )}
+      {screenshotViewerItem && !detail && (
+        <ScreenshotViewer
+          item={screenshotViewerItem}
+          previous={screenshotViewerItems[screenshotViewerIndex - 1]}
+          next={screenshotViewerItems[screenshotViewerIndex + 1]}
+          onNavigate={setScreenshotViewerPath}
+          onClose={() => setScreenshotViewerPath(null)}
         />
       )}
     </section>
@@ -1021,8 +1256,12 @@ function LocalResourceInfo({
         <p data-tooltip={compact ? item.description : undefined}>
           {item.entryType === "directory"
             ? "普通文件夹"
-            : item.description ||
-              (item.kind === "resourcepack" ? "暂无说明" : "点击查看详细信息")}
+            : item.kind === "screenshot"
+              ? new Date(Number(item.details.modifiedAt)).toLocaleString()
+              : item.description ||
+                (item.kind === "resourcepack"
+                  ? "暂无说明"
+                  : "点击查看详细信息")}
         </p>
         {(item.version || item.disabled || item.entryType !== "directory") && (
           <div className="catalog-project-meta local-resource-meta">

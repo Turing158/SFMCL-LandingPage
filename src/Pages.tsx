@@ -26,7 +26,8 @@ import { RELEASES, REPO } from "./data";
 import { Landscape } from "./Scene";
 import type { ReleaseState } from "./useReleases";
 
-const downloadVersion = "v1.1.1";
+// Published packages can lag behind the launcher preview.
+const downloadVersion = "v1.1.2";
 
 const downloadPlatforms = [
   {
@@ -39,14 +40,14 @@ const downloadPlatforms = [
     id: "linux",
     name: "Linux",
     icon: Terminal,
-    description: "提供 x64 和 ARM64 架构的 .deb 安装包。",
+    description: "适用于 Ubuntu 等基于 Debian 的发行版，提供 x64 和 ARM64 安装包。",
     fileName: "SFMCL-T installer.deb",
   },
   {
     id: "macos",
     name: "macOS",
     icon: Laptop,
-    description: "提供 Apple 芯片与 Intel 芯片的 .dmg 安装包。",
+    description: "适用于 macOS 14 及以上版本，提供 Apple 芯片与 Intel 芯片的安装包。",
     fileName: "SFMCL-T installer.dmg",
   },
 ] as const;
@@ -57,12 +58,12 @@ const downloadArchitectures = {
     { name: "x86", detail: "32 位" },
   ] as const,
   linux: [
-    { name: "x64", detail: "x86_64", size: 7_674_576 },
-    { name: "ARM64", detail: "AArch64", size: 7_624_666 },
+    { name: "x64", detail: "x86_64 · .deb", size: 8_211_600 },
+    { name: "ARM64", detail: "AArch64 · .deb", size: 8_162_000 },
   ],
   macos: [
-    { name: "ARM64", detail: "Apple 芯片", size: 6_503_018 },
-    { name: "x64", detail: "Intel 芯片", size: 6_741_644 },
+    { name: "ARM64", detail: "Apple 芯片 · .dmg", size: 7_205_819 },
+    { name: "x64", detail: "Intel 芯片 · .dmg", size: 7_253_182 },
   ],
 };
 
@@ -72,14 +73,14 @@ const windowsPackages = [
     icon: FileBox,
     description: "下载 EXE 后直接运行，需先安装 WebView2 Runtime。",
     fileName: "SFMCL-T.exe",
-    sizes: { x64: 5_585_408, x86: 5_120_000 },
+    sizes: { x64: 6_068_736, x86: 5_591_040 },
   },
   {
     name: "安装包版",
     icon: Package,
     description: "按安装向导完成设置，可联网补装 WebView2。",
     fileName: "SFMCL-T installer.exe",
-    sizes: { x64: 5_725_229, x86: 5_535_673 },
+    sizes: { x64: 6_206_196, x86: 6_022_812 },
   },
 ];
 
@@ -308,7 +309,7 @@ export function Download() {
             <strong>运行前的准备</strong>
           </div>
           <p>
-            Minecraft 所需的 Java 需另行安装。
+            启动游戏时会优先使用已有的兼容 Java，缺少时默认联网下载并安装。
             {platform === "windows" && (
               <>
                 单文件版还需要系统已安装{" "}

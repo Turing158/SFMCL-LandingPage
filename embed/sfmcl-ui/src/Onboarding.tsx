@@ -1,3 +1,4 @@
+import { visibleFrames } from "./windowActivity";
 import {
   createContext,
   useContext,
@@ -71,7 +72,7 @@ const steps = [
     location: "设置 / 全局设置 / Java 运行环境",
     title: "为游戏准备 Java",
     description:
-      "Minecraft 需要 Java 运行环境。在这里扫描已安装的 Java，或从安装目录的 bin 文件夹手动添加。启动器也可以自动选择兼容版本。",
+      "Minecraft 需要 Java 运行环境。在这里下载 Java、扫描已安装的版本，或从安装目录的 bin 文件夹手动添加。启动器可以自动选择兼容版本。",
     hint: "现在不用扫描或修改设置，记住这个位置就好。",
     targets: ['.page[data-page="settings"] [data-setting-group="java"]'],
   },
@@ -356,7 +357,6 @@ function TourDialog({
   useLayoutEffect(() => {
     if (closing) return;
     heading.current?.focus({ preventScroll: true });
-    let frame = 0;
     let scrolled: Element | undefined;
     let transition: {
       from: MotionLayout;
@@ -375,7 +375,6 @@ function TourDialog({
     // Keep the last drawn geometry through navigation. A new step or resize
     // starts from that exact frame, including when a previous move is interrupted.
     const measure = (now: number) => {
-      frame = requestAnimationFrame(measure);
       if (!content.current) return;
       const targets = (step?.targets ?? []).flatMap((selector) =>
         [...document.querySelectorAll<HTMLElement>(selector)].filter(
@@ -486,8 +485,7 @@ function TourDialog({
       setMoving(transition !== null);
       setMeasuredIndex(index);
     };
-    frame = requestAnimationFrame(measure);
-    return () => cancelAnimationFrame(frame);
+    return visibleFrames(measure);
   }, [index, step, closing]);
 
   const motion = useInterfaceMotion();

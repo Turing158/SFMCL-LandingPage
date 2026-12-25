@@ -18,11 +18,23 @@ export const pageNames: Record<Page, string> = {
   settings: "设置",
 };
 
-export type VersionPage = "settings" | "resources" | "modpack-export" | "modpack-update";
+export type VersionPage =
+  | "settings"
+  | "resources"
+  | "modpack-export"
+  | "modpack-update"
+  | "loader-modify";
 export type ResourceTab =
-  "minecraft" | "mod" | "resourcepack" | "shader" | "datapack" | "modpack";
+  | "minecraft"
+  | "mod"
+  | "resourcepack"
+  | "shader"
+  | "datapack"
+  | "modpack"
+  | "java";
 export const resourceTabNames: Record<ResourceTab, string> = {
   minecraft: "Minecraft",
+  java: "Java",
   mod: "模组",
   resourcepack: "材质包",
   shader: "光影",
@@ -73,6 +85,7 @@ export type PrimaryNavigationEntry =
         kind: VersionPage;
         version: Version;
         resource?: LocalResource;
+        resourceKind?: "screenshot";
       };
     };
 export type NavigationEntry =
@@ -87,12 +100,30 @@ export type NavigationEntry =
 export interface NavigationState {
   route: NavigationEntry;
   pages: Partial<Record<Page, NavigationEntry>>;
+  recent: Page[];
 }
 
 export const initialNavigation: NavigationState = {
   route: { page: "home" },
   pages: { home: { page: "home" } },
+  recent: ["home"],
 };
+
+// Keep the current workspace and two recent ones warm. Navigation history
+// remains available independently, including a version's own resource chain.
+const pageCacheLimit = 3;
+
+export function keepPageMounted(route: NavigationEntry, recent: Page[]) {
+  if (recent.includes(navigationPage(route))) return true;
+  // Unmounting cancels browser sign-in or discards a multi-step editing session.
+  if (route.page === "players")
+    return !!route.login && route.login !== "offline";
+  return (
+    route.detail?.kind === "modpack-export" ||
+    route.detail?.kind === "modpack-update" ||
+    route.detail?.kind === "loader-modify"
+  );
+}
 
 // Shared detail components belong to the main page that opened their chain.
 export function navigationPage(entry: NavigationEntry): Page {
@@ -126,7 +157,14 @@ export function navigateTo(
     return { ...current, pages: { ...current.pages, [nextPage]: route } };
   }
   const route = resolveNavigation(current.route, next);
-  return { route, pages: { ...current.pages, [navigationPage(route)]: route } };
+  const recent =
+    current.recent[0] === nextPage
+      ? current.recent
+      : [nextPage, ...current.recent.filter((page) => page !== nextPage)].slice(
+          0,
+          pageCacheLimit,
+        );
+  return { route, pages: { ...current.pages, [nextPage]: route }, recent };
 }
 
 export function switchPage(
@@ -180,6 +218,7 @@ export function resolveNavigation(
 
 export function entryLabel(entry: NavigationEntry) {
   if (entry.page === "resources") {
+    if (entry.tab === "java") return "下载 Java";
     if (entry.resource?.kind === "minecraft")
       return `${entry.resource.version.id} · 安装配置`;
     if (entry.resource?.kind === "project")
@@ -202,7 +241,16 @@ export function entryLabel(entry: NavigationEntry) {
   if (!entry.detail) return pageNames[entry.page];
   if (entry.detail.kind === "resources" && entry.detail.resource)
     return localResourceTitle(entry.detail.resource);
-  const label = entry.detail.kind === "settings" ? "游戏设置" : entry.detail.kind === "modpack-export" ? "制作整合包" : entry.detail.kind === "modpack-update" ? "更新整合包" : "本地资源";
+  const label =
+    entry.detail.kind === "settings"
+      ? "游戏设置"
+      : entry.detail.kind === "modpack-export"
+        ? "制作整合包"
+        : entry.detail.kind === "modpack-update"
+          ? "更新整合包"
+          : entry.detail.kind === "loader-modify"
+            ? "修改加载器"
+            : "本地资源";
   return `${entry.detail.version.id} · ${label}`;
 }
 

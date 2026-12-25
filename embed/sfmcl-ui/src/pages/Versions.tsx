@@ -1,6 +1,6 @@
 import { useSessionState } from "../windowSession";
 import { SearchField, Select } from "../controls";
-import { useEffect, useId } from "react";
+import { useId, useMemo } from "react";
 import {
   Download,
   Check,
@@ -19,6 +19,7 @@ import { VersionSettingsPage } from "./VersionSettings";
 import { ModpackInstallDialog } from "./ModpackInstallDialog";
 import { ModpackExportPage } from "./ModpackExportPage";
 import { ModpackUpdatePage } from "./ModpackUpdatePage";
+import { LoaderModifyPage } from "./LoaderModifyPage";
 import { CatalogView } from "./CatalogView";
 import {
   gameDirectoryName,
@@ -38,14 +39,18 @@ import {
 import { versionPayload } from "../versionActions";
 import { matchesVersionFilter } from "../installOptions";
 import { useVersionViewTransition } from "../useVersionViewTransition";
+import { useCardListView } from "../useCardListView";
+import { useLoaderModifications } from "../useLoaderModifications";
 import { VersionDirectoryResults } from "../VersionDirectoryResults";
 import "../versions.css";
+import { VirtualList } from "../VirtualList";
 
-const viewKey = "sfmcl-t.versions.view";
 const allDirectories = "__all_directories__";
 
 export function Versions() {
   const app = useApp();
+  const { isModifying, signature: modificationSignature } =
+    useLoaderModifications();
   const selectionId = useId();
   const [query, setQuery] = useSessionState("Versions.query", "");
   const [typeFilter, setTypeFilter] = useSessionState(
@@ -64,29 +69,16 @@ export function Versions() {
   const setShowAll = app.setShowAllVersions;
   const s = app.data.settings;
   const all = app.allVersions;
-  const versions = showAll
-    ? all.versions
-    : app.versions.map((version) => ({
-        ...version,
-        directory: version.directory ?? s.activeDir,
-      }));
-  const [view, setView] = useSessionState<"grid" | "list">(
-    "Versions.view",
-    () => {
-      try {
-        return localStorage.getItem(viewKey) === "list" ? "list" : "grid";
-      } catch {
-        return "grid";
-      }
-    },
+  const versions = useMemo(
+    () =>
+      showAll
+        ? all.versions
+        : app.versions.map((version) => ({
+            ...version,
+            directory: version.directory ?? s.activeDir,
+          })),
+    [showAll, all.versions, app.versions, s.activeDir],
   );
-  useEffect(() => {
-    try {
-      localStorage.setItem(viewKey, view);
-    } catch {
-      /* Keep switching available when webview storage is unavailable. */
-    }
-  }, [view]);
   const [importPack, setImportPack] = useSessionState(
     "Versions.importPack",
     false,
@@ -101,13 +93,22 @@ export function Versions() {
     current.detail?.kind === "resources" ? currentVersion : null;
   const settingsVersion =
     current.detail?.kind === "settings" ? currentVersion : null;
-  const exportVersion = current.detail?.kind === "modpack-export" ? currentVersion : null;
-  const updateVersion = current.detail?.kind === "modpack-update" ? currentVersion : null;
+  const exportVersion =
+    current.detail?.kind === "modpack-export" ? currentVersion : null;
+  const updateVersion =
+    current.detail?.kind === "modpack-update" ? currentVersion : null;
+  const loaderVersion =
+    current.detail?.kind === "loader-modify" ? currentVersion : null;
   async function addDir() {
     const selection = await selectGameDirectory(s.gameDirs, "添加游戏目录");
     if (selection) {
       const { gameDirs, path } = selection;
-      await app.autoSaveSettings(s, { ...s, gameDirs, activeDir: path, activeVersion: "" });
+      await app.autoSaveSettings(s, {
+        ...s,
+        gameDirs,
+        activeDir: path,
+        activeVersion: "",
+      });
       await app.refresh();
       setShowAll(false);
     }
@@ -121,12 +122,16 @@ export function Versions() {
     a === "Vanilla" ? -1 : b === "Vanilla" ? 1 : a.localeCompare(b),
   );
   const filtersActive = typeFilter !== "all" || !!loaderFilter || favoritesOnly;
-  const items = versions.filter(
-    (v) =>
-      v.id.toLowerCase().includes(query.toLowerCase()) &&
-      matchesVersionFilter({ id: v.version, type: v.kind }, typeFilter) &&
-      (!loaderFilter || v.loader === loaderFilter) &&
-      (!favoritesOnly || v.favorite),
+  const items = useMemo(
+    () =>
+      versions.filter(
+        (v) =>
+          v.id.toLowerCase().includes(query.toLowerCase()) &&
+          matchesVersionFilter({ id: v.version, type: v.kind }, typeFilter) &&
+          (!loaderFilter || v.loader === loaderFilter) &&
+          (!favoritesOnly || v.favorite),
+      ),
+    [versions, query, typeFilter, loaderFilter, favoritesOnly],
   );
   const noMatches = versions.length > 0 && (!!query || filtersActive);
   const resetSearchAndFilters = () => {
@@ -136,31 +141,48 @@ export function Versions() {
     setFavoritesOnly(false);
   };
   const selected = (version: Version) =>
-    s.activeVersion === version.id && s.activeDir === version.directory;
+    !isModifying(version) &&
+    s.activeVersion === version.id &&
+    s.activeDir === version.directory;
+  const versionKeys = useMemo(
+    () =>
+      JSON.stringify([
+        showAll,
+        s.activeDir,
+        items.map((version) => version.path),
+      ]),
+    [showAll, s.activeDir, items],
+  );
   const viewMotion = useVersionViewTransition(
-    !settingsVersion && !localVersion && !exportVersion && !updateVersion,
-    JSON.stringify([
-      showAll,
-      s.activeDir,
-      items.map((version) => version.path),
-    ]),
+    !settingsVersion &&
+      !localVersion &&
+      !exportVersion &&
+      !updateVersion &&
+      !loaderVersion,
+    versionKeys,
+  );
+  const [view, setView] = useCardListView(
+    "grid",
+    "list",
+    viewMotion.animateView,
   );
   const versionMenu = useVersionContextMenu(
-    JSON.stringify([
-      showAll,
-      s.activeDir,
-      view,
-      query,
-      typeFilter,
-      loaderFilter,
-      favoritesOnly,
-      items.map((version) => version.path),
-    ]),
+    versionKeys +
+      modificationSignature +
+      JSON.stringify([view, query, typeFilter, loaderFilter, favoritesOnly]),
   );
   if (exportVersion)
-    return <ModpackExportPage key={exportVersion.path} version={exportVersion} />;
+    return (
+      <ModpackExportPage key={exportVersion.path} version={exportVersion} />
+    );
+  if (loaderVersion)
+    return (
+      <LoaderModifyPage key={loaderVersion.path} version={loaderVersion} />
+    );
   if (updateVersion)
-    return <ModpackUpdatePage key={updateVersion.path} version={updateVersion} />;
+    return (
+      <ModpackUpdatePage key={updateVersion.path} version={updateVersion} />
+    );
   if (settingsVersion)
     return (
       <VersionSettingsPage
@@ -236,7 +258,9 @@ export function Versions() {
             disabled={showAll || !s.activeDir}
             onClick={() =>
               void app.run(() =>
-                api("path.open", { path: minecraftDirectoryPath(s.activeDir, s.gameDirs) }),
+                api("path.open", {
+                  path: minecraftDirectoryPath(s.activeDir, s.gameDirs),
+                }),
               )
             }
           >
@@ -355,9 +379,7 @@ export function Versions() {
             <CatalogView
               className="version-view"
               value={view}
-              onValueChange={(next) =>
-                viewMotion.animateView(() => setView(next))
-              }
+              onValueChange={setView}
               aria-controls="local-version-results"
             />
           </div>
@@ -454,18 +476,25 @@ export function Versions() {
               />
             </section>
           ) : (
-            <div
+            <VirtualList
               key={showAll ? allDirectories : s.activeDir}
+              items={items}
+              itemSignature={versionKeys + modificationSignature}
+              getKey={(version) => version.path}
+              estimateSize={view === "list" ? 80 : 195}
               className={`version-grid ${view === "list" ? "version-list" : ""}`}
             >
-              {items.map((v) => (
+              {(v) => (
                 <article
                   className={`has-surface panel version-card ${selected(v) ? "selected" : ""}`}
                   key={v.path}
                   data-directory={v.directory}
+                  data-loader-modifying={isModifying(v) || undefined}
+                  aria-busy={isModifying(v) || undefined}
                   onContextMenu={(event) => {
                     event.preventDefault();
                     event.stopPropagation();
+                    if (isModifying(v)) return;
                     const element =
                       event.currentTarget.querySelector<HTMLButtonElement>(
                         ".version-select",
@@ -485,6 +514,7 @@ export function Versions() {
                     ) {
                       event.preventDefault();
                       event.stopPropagation();
+                      if (isModifying(v)) return;
                       const element = event.target as HTMLElement;
                       const rect = element.getBoundingClientRect();
                       versionMenu.openMenu(v, element, rect.right, rect.top);
@@ -496,13 +526,17 @@ export function Versions() {
                     id={`${selectionId}-${encodeURIComponent(v.path)}`}
                     type="button"
                     className="version-select"
-                    data-tooltip={v.id}
+                    data-tooltip={
+                      isModifying(v) ? "正在修改加载器，完成后可选择" : v.id
+                    }
                     aria-label={`选择 ${v.id}`}
                     aria-pressed={selected(v)}
                     aria-haspopup="menu"
                     aria-expanded={versionMenu.menu?.version.path === v.path}
-                    disabled={app.busy || !!v.error}
-                    onClick={() => void app.selectVersion(v)}
+                    disabled={app.busy || !!v.error || isModifying(v)}
+                    onClick={() => {
+                      if (!isModifying(v)) void app.selectVersion(v);
+                    }}
                   />
                   <ResourceImage path={versionIcon(v)} alt={v.loader} />
                   <div className="version-copy">
@@ -523,10 +557,23 @@ export function Versions() {
                       {v.loader !== "Vanilla" && `${v.version} · `}
                       {v.loader} · Java {v.javaMajor}
                     </p>
+                    {isModifying(v) && (
+                      <p className="version-modifying-status" role="status">
+                        <LoaderCircle
+                          size={13}
+                          className="spin"
+                          aria-hidden="true"
+                        />
+                        加载器修改中
+                      </p>
+                    )}
                     {showAll && (
                       <p
                         className="version-directory"
-                        data-tooltip={gameDirectoryPath(v.directory ?? "", s.gameDirs)}
+                        data-tooltip={gameDirectoryPath(
+                          v.directory ?? "",
+                          s.gameDirs,
+                        )}
                       >
                         {gameDirectoryName(
                           s.gameDirs.find(
@@ -550,7 +597,7 @@ export function Versions() {
                         data-tooltip={v.favorite ? "取消收藏" : "收藏版本"}
                         aria-label={`${v.favorite ? "取消收藏" : "收藏"} ${v.id}`}
                         aria-pressed={!!v.favorite}
-                        disabled={app.busy}
+                        disabled={app.busy || isModifying(v)}
                         onClick={() =>
                           void app.mutate(
                             "versions.favorite",
@@ -570,6 +617,7 @@ export function Versions() {
                         className="icon-button has-surface"
                         data-tooltip="本地资源"
                         aria-label={`查看 ${v.id} 本地资源`}
+                        disabled={isModifying(v)}
                         onClick={() => app.openVersionPage("resources", v)}
                       >
                         <PixelFrame />
@@ -580,6 +628,7 @@ export function Versions() {
                         className="icon-button has-surface"
                         data-tooltip={`游戏设置 · ${v.independentSettings ? "独立" : "全局"}`}
                         aria-label={`游戏设置 ${v.id}`}
+                        disabled={isModifying(v)}
                         onClick={() => app.openVersionPage("settings", v)}
                       >
                         <PixelFrame />
@@ -591,6 +640,7 @@ export function Versions() {
                         data-tooltip="更多操作"
                         aria-label={`管理 ${v.id}`}
                         aria-haspopup="dialog"
+                        disabled={isModifying(v)}
                         onClick={() => {
                           versionMenu.setManaged(v);
                         }}
@@ -602,8 +652,8 @@ export function Versions() {
                   </div>
                   {v.error && <p className="inline-error">{v.error}</p>}
                 </article>
-              ))}
-            </div>
+              )}
+            </VirtualList>
           )}
         </VersionDirectoryResults>
       </section>

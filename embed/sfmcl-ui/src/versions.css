@@ -261,6 +261,33 @@
 .versions-local .version-card.selected::after {
   display: none;
 }
+.versions-local .version-card[data-loader-modifying] {
+  --surface-edge: color-mix(in srgb, var(--accent), var(--line) 35%);
+  --surface-fill: color-mix(in srgb, var(--panel), var(--accent) 8%);
+  --surface-marker: transparent;
+}
+.version-card[data-loader-modifying] > .resource-icon {
+  filter: grayscale(0.7);
+  opacity: 0.6;
+}
+.version-card[data-loader-modifying] .version-select {
+  cursor: progress;
+}
+.version-card[data-loader-modifying] .version-kind .badge {
+  color: var(--muted);
+}
+.versions-local .version-modifying-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.version-modifying-status > svg {
+  flex-shrink: 0;
+}
 .version-select {
   position: absolute;
   inset: 0;
@@ -384,6 +411,21 @@
   font-size: 15px;
   margin: 0;
 }
+.settings-card-heading:has(.settings-card-actions) {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.settings-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+@media (max-width: 430px) {
+  .settings-card-actions .button {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+}
 .settings-card-fields {
   transition: opacity calc(220ms * var(--interface-motion-scale, 1)) ease;
 }
@@ -397,11 +439,15 @@
 .settings-card-fields > .input-action > .pixel-select {
   min-width: min(240px, 100%);
 }
-.settings-section[data-independent="false"] .settings-card-fields {
+.settings-section[data-independent="false"]:not([data-setting-group="java"])
+  .settings-card-fields,
+.settings-section[data-independent="false"][data-setting-group="java"]
+  .settings-card-fields
+  > p {
   opacity: 0.7;
 }
 
-/* Tabs, selects, switches, the shared view toggle and resource cards own their feedback.
+/* Tabs, selects, switches, the shared view toggle, resource cards and screenshot navigation own their feedback.
    Transforming/filtering a tab button traps its text underneath the shared sliding indicator. */
 :is(.version-management, .version-settings-page, .local-resources)
   button:not(
@@ -410,6 +456,11 @@
     .pixel-switch,
     .catalog-view,
     .local-resource-title,
+    .screenshot-viewer-nav,
+    .inspector-rename-trigger,
+    .inspector-row-action,
+    .inspector-row-split-main,
+    .inspector-row-split-side,
     [role="tab"]
   ) {
   transition:
@@ -428,6 +479,11 @@
     .pixel-switch,
     .catalog-view,
     .local-resource-title,
+    .screenshot-viewer-nav,
+    .inspector-rename-trigger,
+    .inspector-row-action,
+    .inspector-row-split-main,
+    .inspector-row-split-side,
     [role="tab"]
   )
   > .surface-frame::before,
@@ -438,6 +494,11 @@
     .pixel-switch,
     .catalog-view,
     .local-resource-title,
+    .screenshot-viewer-nav,
+    .inspector-rename-trigger,
+    .inspector-row-action,
+    .inspector-row-split-main,
+    .inspector-row-split-side,
     [role="tab"]
   )
   > .surface-frame::after {
@@ -451,20 +512,40 @@
     .pixel-switch,
     .catalog-view,
     .local-resource-title,
+    .screenshot-viewer-nav,
+    .inspector-rename-trigger,
+    .inspector-row-action,
+    .inspector-row-split-main,
+    .inspector-row-split-side,
     [role="tab"]
   ):active:not(:disabled) {
   scale: 0.96;
 }
 :is(.version-management, .version-settings-page, .local-resources)
-  button:not(.pixel-select-trigger, .catalog-view, [role="tab"])
+  button:not(
+    .pixel-select-trigger,
+    .catalog-view,
+    .screenshot-viewer-nav,
+    .inspector-rename-trigger,
+    .inspector-row-action,
+    .inspector-row-split-main,
+    .inspector-row-split-side,
+    [role="tab"]
+  )
   > svg {
   transition: transform calc(180ms * var(--interface-motion-scale, 1)) ease;
 }
 :is(.version-management, .version-settings-page, .local-resources)
-  button:not(.pixel-select-trigger, .catalog-view, [role="tab"]):is(
-    :hover,
-    :focus-visible
-  ):not(:disabled)
+  button:not(
+    .pixel-select-trigger,
+    .catalog-view,
+    .screenshot-viewer-nav,
+    .inspector-rename-trigger,
+    .inspector-row-action,
+    .inspector-row-split-main,
+    .inspector-row-split-side,
+    [role="tab"]
+  ):is(:hover, :focus-visible):not(:disabled)
   > svg {
   transform: rotate(8deg) scale(1.1);
 }

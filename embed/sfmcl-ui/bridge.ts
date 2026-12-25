@@ -1,7 +1,6 @@
 import type {
   Bootstrap,
   DownloadFile,
-  LocalResource,
   ResourceInstallPlan,
   Settings,
   Tasks,
@@ -15,8 +14,11 @@ import { version as launcherVersion } from "./source-manifest.json";
 import { localModSamples, sampleCategories, searchSamples } from "./resourceSamples";
 import { createLaunchSimulation } from "./launchSimulation";
 import { getHostLaunch, getHostLaunches } from "./src/launchState";
-import { launchSettingDefaults } from "./src/gameSettings";
+import { independentGroups, launchSettingDefaults, resolveGameSettings, withJavaPaths } from "./src/gameSettings";
 import { createModpackPreview } from "./modpackPreview";
+import { networkProxyDefaults } from "./src/networkProxy";
+import { createLoaderPreview, javaPackages, sampleLoaders, searchJava } from "./runtimeSamples";
+import { createWorldPreview, sampleScreenshots } from "./worldPreview";
 
 // Only the browser/IPC boundary is adapted. The application components and CSS
 // are the original files, and all demo operations stay in this frame's memory.
@@ -80,7 +82,7 @@ const data: Bootstrap = {
     activeDir: directory,
     activeVersion: "1.21.4",
     activePlayer: "showcase-alex",
-    javaPath: "C:/Java/jdk-21/bin/javaw.exe",
+    javaPath: "",
     javaPaths: ["C:/Java/jdk-21/bin/javaw.exe"],
     autoMemory: true,
     memoryMb: 4096,
@@ -96,6 +98,7 @@ const data: Bootstrap = {
     theme,
     accent: "forest",
     interfaceMotion: "on",
+    titlebarTabs: true,
     autoUpdate: false,
     backgroundType: "none",
     background: "",
@@ -107,6 +110,8 @@ const data: Bootstrap = {
     ...playerPreviewDefaults,
     downloadTaskDisplay: "always",
     minecraftDownloadSource: "auto",
+    autoDownloadJava: true,
+    networkProxy: networkProxyDefaults,
     downloadConcurrency: 8,
     downloadConnectionLimit: 16,
     downloadCacheDir: "",
@@ -132,23 +137,9 @@ const versions: Version[] = [
 }));
 const fabricVersion = versions[1];
 let localMods = localModSamples(fabricVersion.path);
-const sampleWorld: LocalResource = {
-  name: "周末的生存世界",
-  kind: "world",
-  path: `${fabricVersion.path}/saves/Weekend World`,
-  entryType: "directory",
-  description: "Minecraft 1.20.1",
-  version: "1.20.1",
-  authors: "",
-  icon: "",
-  disabled: false,
-  size: null,
-  details: { gameMode: 0, difficulty: 2, seed: "158", gameRules: { keepInventory: false } },
-};
-let datapacks = [
-  { name: "terralith.zip", description: "示例地形数据包",
-    directory: false, state: "enabled" },
-];
+const worlds = createWorldPreview(fabricVersion.path);
+const screenshots = new Map([versions[0], fabricVersion].map((v) => [v.id, sampleScreenshots()]));
+const loaderPreview = createLoaderPreview(versions);
 const tasks: Tasks = {
   jobs: [{
     id: "showcase-install", title: "安装 Minecraft 1.21.4", status: "completed",
@@ -188,16 +179,22 @@ let homeContent: HomeContentConfig = {
     { id: "showcase:player", type: "player", visible: true },
     { id: "showcase:version", type: "version", visible: true },
     { id: "builtin:notices", type: "notices", visible: true },
+    {
+      id: "showcase:guide", type: "info", visible: true,
+      title: "试试存档备份",
+      content: "版本管理 → 1.20.1-Fabric → 本地资源 → 存档",
+      note: "仅操作示例数据，刷新页面即可重置。",
+    },
   ],
 };
 const notices: Payload[] = [
   {
     id: "showcase:welcome",
     preset: false,
-    title: "准备好，下一次冒险。",
-    category: "欢迎",
+    title: `SFMCL-T ${launcherVersion} 更新亮点`,
+    category: "新版功能",
     content:
-      "**欢迎来到 SFMCL-T。**\n\n选择角色、准备版本，然后开始你的下一次冒险。",
+      "缺少 Java 时，启动游戏会自动安装。\n\n打开版本的「更多操作」修改加载器、浏览截图，或到「设置 → 启动器设置 → 外观」为明暗模式分别调色。",
   },
 ];
 const hidden: string[] = [];
@@ -224,12 +221,26 @@ const downloadFiles = new Map(tasks.downloads.map((download) => [
   }),
 ]));
 const gameSettings = () => copy(data.settings);
-const javaRuntime = (path: string) => ({
-  path,
-  major: Number(path.match(/jdk-(\d+)/)?.[1] || 21),
-  version: "21.0.1",
-  architecture: "x64",
-});
+// Removing an entry from the picker does not uninstall it. A scan can find it again.
+const installedJava = new Set(data.settings.javaPaths);
+const javaRuntime = (path: string) => {
+  const item = javaPackages.find((entry) => path.includes(entry.id));
+  return {
+    path, major: item?.major ?? 21, version: item?.version ?? "21.0.1",
+    architecture: item?.architecture ?? "x64",
+  };
+};
+function installJava(item: (typeof javaPackages)[number], versionId?: string) {
+  const path = `C:/SFMCL-T/java/${item.id}/bin/javaw.exe`;
+  installedJava.add(path);
+  const config = versionId && versionSettings.get(versionId);
+  const add = (paths: string[]) => {
+    if (!paths.includes(path)) paths.push(path);
+  };
+  add(data.settings.javaPaths);
+  if (config && independentGroups(config).java) add(config.settings.javaPaths);
+  return launchSimulation.recordCompletedJob(`安装 Java ${item.version}（示例）`);
+}
 const previewSuccess = (message = "操作成功") =>
   window.dispatchEvent(new CustomEvent("sfmcl-preview-success", { detail: message }));
 const idleMultiplayer: MultiplayerSnapshot = {
@@ -277,10 +288,20 @@ async function request(operation: string, payload: Payload) {
       const player = data.players.find((item) => item.uuid === data.settings.activePlayer);
       if (!version) throw new Error("请先选择一个游戏版本");
       if (!player) throw new Error("请先选择一个角色");
+      const config = versionSettings.get(version.id);
+      const settings = config ? resolveGameSettings(config, data.settings) : data.settings;
+      const paths = settings.javaPath ? [settings.javaPath] : settings.javaPaths;
+      if (!paths.some((path) => javaRuntime(path).major === version.javaMajor)) {
+        const item = javaPackages.find((entry) => entry.major === version.javaMajor &&
+          entry.architecture === "x64" && entry.packageType === "jre");
+        if (!item || settings.javaPath || !data.settings.autoDownloadJava)
+          throw new Error(`请在「游戏设置」中下载或选择 Java ${version.javaMajor}`);
+        installJava(item, version.id);
+      }
       return launchSimulation.launch({
         version, playerName: player.name,
         directory: version.directory || directory,
-        offlineLan: data.settings.offlineLan,
+        offlineLan: settings.offlineLan,
       });
     }
     case "jobs.cancel":
@@ -319,9 +340,19 @@ async function request(operation: string, payload: Payload) {
       const version = versions.find((item) => item.id === payload.id) || versions[0];
       return {
         id: version.id, clientVersion: version.version,
-        libraries: version.loader === "Fabric" ? [{ name: "net.fabricmc:fabric-loader:0.16.10" }] : [],
+        libraries: version.loader === "Fabric" ? [
+          { name: `net.fabricmc:fabric-loader:${loaderPreview.info(version.id).current?.version}` },
+        ] : [],
       };
     }
+    case "versions.loader.info":
+      return copy(loaderPreview.info(payload.id));
+    case "versions.loader.start":
+      loaderPreview.apply(payload.id, payload.loader, payload.newName);
+      return launchSimulation.recordCompletedJob(`修改加载器 · ${payload.newName || payload.id}（示例）`);
+    case "versions.loader.restore":
+      loaderPreview.restore(payload.id, payload.backup);
+      return;
     case "versions.settings.get":
       return copy(
         versionSettings.get(payload.id) || {
@@ -338,10 +369,17 @@ async function request(operation: string, payload: Payload) {
     case "players.select":
       data.settings.activePlayer = payload.id;
       return;
+    case "players.skin": {
+      const player = data.players.find((item) => item.uuid === payload.id);
+      if (player) player.slim = payload.slim;
+      return;
+    }
     case "system.memory":
       return { availableMb: 16384 };
     case "multiplayer.status":
       return copy(multiplayer);
+    case "multiplayer.avatar":
+      return;
     case "multiplayer.detect-lan-port": {
       const games = getHostLaunches(launchSimulation.getSnapshot());
       const host = getHostLaunch(games, payload.launchId || "");
@@ -351,29 +389,39 @@ async function request(operation: string, payload: Payload) {
       return { reachable: Number(payload.port) === 51234 };
     case "multiplayer.official.preview":
     case "multiplayer.preview":
-      return { name: "周末的生存世界", gameVersion: "1.21.4", server: "" };
+      return { name: "周末的生存世界（示例）", gameVersion: "1.21.4", server: "" };
     case "multiplayer.prepare":
+      return copy(multiplayer);
     case "multiplayer.create":
     case "multiplayer.official.create":
     case "multiplayer.join":
     case "multiplayer.official.join":
-      previewSuccess("操作成功");
-      return copy(multiplayer);
     case "multiplayer.terracotta.create":
     case "multiplayer.terracotta.join": {
-      const hosting = operation === "multiplayer.terracotta.create";
+      const hosting = operation.endsWith(".create");
+      const service = operation.includes(".terracotta.") ? "terracotta"
+        : operation.includes(".official.") ? "official" : "custom";
       const games = getHostLaunches(launchSimulation.getSnapshot());
       const host = getHostLaunch(games, payload.launchId || "");
-      if (hosting && !host?.launch?.running) throw new Error("请先启动游戏");
+      if (hosting && service === "terracotta" && !host?.launch?.running) throw new Error("请先启动游戏");
+      const selected = versions.find((v) => v.id === data.settings.activeVersion);
+      const code = service === "terracotta" ? terracottaCode
+        : service === "official" ? "ABCDEFGH" : `SFMCL${payload.server ? 1 : 2}.DEMO`;
       multiplayer = {
         ...idleMultiplayer,
-        state: "ready", sessionId: "showcase-terracotta", service: "terracotta",
-        role: hosting ? "host" : "guest", name: "周末的生存世界（示例）",
-        gameVersion: hosting ? host?.launch?.gameVersion || "" : "1.21.4",
+        state: "ready", sessionId: `showcase-${service}`, service,
+        role: hosting ? "host" : "guest", name: `${payload.name || "周末的生存世界"}（示例）`,
+        gameVersion: hosting ? host?.launch?.gameVersion || selected?.version || "" : "1.21.4",
         address: hosting ? null : "127.0.0.1:51234", worldOpen: true,
-        inviteCode: hosting ? terracottaCode : null,
-        members: [{ id: "showcase-terracotta-host", name: "Alex",
-          ip: "127.0.0.1", connection: "host", latency: null, local: hosting }],
+        inviteCode: hosting ? code : null,
+        members: [
+          { id: "showcase-local", name: (hosting && host?.launch?.playerName) ||
+              data.players.find((p) => p.uuid === data.settings.activePlayer)?.name || "Alex",
+            ip: "127.0.0.1", connection: hosting ? "host" : "local", latency: null, local: true },
+          { id: "showcase-friend", name: "Mia", ip: "",
+            connection: service === "terracotta" ? (hosting ? "guest" : "host") : "direct",
+            latency: 42, local: false },
+        ],
       };
       return copy(multiplayer);
     }
@@ -395,15 +443,30 @@ async function request(operation: string, payload: Payload) {
         directory,
         worlds: [{ id: "My World", name: "我的世界" }],
       };
+    case "java.packages.info":
+      return { majors: [...new Set(javaPackages.map((item) => item.major))], architecture: "x64", platform: "windows" };
+    case "java.packages.search":
+      return searchJava(payload);
+    case "java.packages.install": {
+      const item = javaPackages.find((entry) => entry.id === payload.id);
+      if (!item) throw new Error("未找到示例安装包");
+      return installJava(item, payload.versionId);
+    }
     case "java.discover":
-      return data.settings.javaPaths.map(javaRuntime);
+      return Array.from(installedJava, javaRuntime);
     case "java.list":
       return (payload.paths || data.settings.javaPaths).map(javaRuntime);
     case "java.probe":
       return javaRuntime(payload.path);
-    case "java.paths.save":
-      data.settings.javaPaths = copy(payload.paths);
-      return copy(payload.paths);
+    case "java.paths.save": {
+      const paths = copy(payload.paths);
+      const config = versionSettings.get(payload.versionId);
+      if (config && independentGroups(config).java)
+        config.settings = withJavaPaths(config.settings, paths, payload.removedPath);
+      else
+        data.settings = withJavaPaths(data.settings, paths, payload.removedPath);
+      return copy(paths);
+    }
     case "home.content.get":
       return copy(homeContent);
     case "home.content.save":
@@ -425,21 +488,37 @@ async function request(operation: string, payload: Payload) {
         })),
       };
     case "loaders":
-      return [
-        {
-          kind: payload.kind,
-          version: payload.kind === "Fabric" ? "0.16.10" : "47.2.18",
-          metadata: {},
-        },
-      ];
+      return sampleLoaders(payload.minecraft, payload.kind);
     case "resources.categories":
       return sampleCategories(payload.kind);
     case "resources.search":
       return searchSamples({ ...payload, kind: payload.kind });
     case "resources.local": {
+      if (payload.kind === "screenshot") return copy(screenshots.get(payload.versionId) ?? []);
       if (payload.versionId !== fabricVersion.id) return [];
       if (payload.kind === "mod") return copy(localMods);
-      return payload.kind === "world" ? [copy(sampleWorld)] : [];
+      return payload.kind === "world" ? copy(worlds.list()) : [];
+    }
+    case "resources.deleteScreenshot": {
+      const items = screenshots.get(payload.versionId) ?? [];
+      screenshots.set(payload.versionId, items.filter((item) => item.path !== payload.path));
+      return;
+    }
+    case "resources.worldBackups.list":
+      return copy(worlds.get(payload.target.worldId).backups);
+    case "path.open":
+    case "resources.worldBackups.open":
+      previewSuccess("请在桌面启动器中打开本地文件或目录");
+      return;
+    case "resources.worldBackups.create":
+      worlds.backup(payload.target.worldId);
+      return;
+    case "resources.worldBackups.restore":
+      return worlds.restore(payload.target.worldId, payload.name);
+    case "resources.worldBackups.delete": {
+      const world = worlds.get(payload.target.worldId);
+      world.backups = world.backups.filter((item) => item.name !== payload.name);
+      return true;
     }
     case "resources.localSize":
       return 1048576;
@@ -479,14 +558,16 @@ async function request(operation: string, payload: Payload) {
     case "resources.discardInstallPlan":
       return;
     case "resources.datapacks.list":
-      return { packs: copy(datapacks) };
-    case "resources.datapacks.edit":
-      datapacks = datapacks.flatMap((pack) => {
+      return { packs: copy(worlds.get(payload.target.worldId).packs) };
+    case "resources.datapacks.edit": {
+      const world = worlds.get(payload.target.worldId);
+      world.packs = world.packs.flatMap((pack) => {
         if (pack.name !== payload.name) return [pack];
         if (payload.action === "delete") return [];
         return [{ ...pack, state: payload.action === "enable" ? "enabled" : "disabled" }];
       });
       return;
+    }
     case "modpacks.export.inspect":
       return modpackPreview.inspect(payload.id);
     case "modpacks.export.saveDraft":
@@ -574,8 +655,10 @@ runtime.__TAURI_INTERNALS__ = {
       );
       return;
     }
-    if (command === "plugin:dialog|open" || command === "plugin:dialog|save")
+    if (command === "plugin:dialog|open" || command === "plugin:dialog|save") {
+      previewSuccess("请在桌面启动器中选择本地文件");
       return null;
+    }
     if (command === "plugin:opener|open_url") {
       previewSuccess("打开成功");
       return;
@@ -632,7 +715,7 @@ window.addEventListener(
     if (
       event.key === "Escape" &&
       !document.querySelector(
-        'dialog[open], [role="dialog"], .context-menu, [role="listbox"]',
+        'dialog[open], [role="dialog"], [role="menu"], [role="listbox"], .pixel-select-popup[data-state="open"]',
       )
     ) {
       window.parent.postMessage(

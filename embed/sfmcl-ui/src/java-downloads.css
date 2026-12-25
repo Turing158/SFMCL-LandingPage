@@ -1,0 +1,170 @@
+.java-downloads {
+  gap: 18px;
+}
+.java-source-policy {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px 0 10px;
+  min-height: var(--button-height);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  box-shadow:
+    0 2px 6px color-mix(in srgb, var(--ink) 3%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 15%, transparent);
+  backdrop-filter: blur(14px);
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.java-source-policy-label {
+  color: var(--muted);
+  font-size: 11px;
+}
+.java-source-policy-divider {
+  flex: 0 0 1px;
+  height: 15px;
+  background: var(--line);
+}
+.java-source-policy strong {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .java-source-policy {
+    background: var(--panel);
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .java-source-policy {
+    border-color: var(--muted);
+  }
+}
+.java-downloads .catalog-results {
+  justify-content: flex-start;
+}
+.java-downloads .catalog-projects {
+  flex: 0 0 auto;
+}
+.java-downloads .catalog-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-bottom: 0;
+}
+.java-downloads .catalog-header.java-search-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+.java-downloads .catalog-filter-fields label {
+  flex-grow: 0;
+}
+.java-downloads .catalog-filter-fields .pixel-select-trigger {
+  min-height: 32px;
+  padding: 4px 10px;
+  gap: 8px;
+  font-size: 11px;
+}
+.java-sidebar-content {
+  display: contents;
+}
+.java-sidebar-reset {
+  display: none;
+}
+.java-downloads .java-sidebar-refresh {
+  display: none;
+}
+.java-toolbar-refresh {
+  width: var(--button-height);
+  height: var(--button-height);
+}
+.java-package {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  min-width: 0;
+}
+.java-package .catalog-project-info {
+  flex: 1;
+  padding: 0;
+  min-width: 0;
+}
+.java-package-icon {
+  flex: 0 0 36px;
+  color: var(--accent);
+}
+.java-package-name {
+  overflow-wrap: anywhere;
+}
+.java-package > .button {
+  flex: 0 0 auto;
+}
+.java-downloads .catalog-projects.grid .java-package {
+  flex-direction: column;
+  align-items: stretch;
+}
+.java-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+@container resource-center (min-width: 1100px) {
+  .java-downloads .catalog-sidebar {
+    max-height: calc(
+      100dvh - var(--topbar-height) - var(--footer-status-height) - 100px
+    );
+    overflow: visible;
+    padding: 0;
+  }
+  .java-sidebar-content {
+    display: block;
+    max-height: inherit;
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 12px 16px;
+  }
+  .java-downloads .catalog-toolbar {
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .java-downloads .catalog-filter-fields {
+    --button-height: 32px;
+    gap: 12px;
+  }
+  .java-downloads .catalog-filter-fields label {
+    gap: 6px;
+  }
+  .java-toolbar-reset,
+  .java-toolbar-refresh {
+    display: none;
+  }
+  .java-sidebar-reset {
+    display: block;
+  }
+  .java-downloads .java-sidebar-refresh {
+    display: inline-flex;
+  }
+}
+@container resource-center (max-width: 620px) {
+  .java-downloads .catalog-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .java-source-policy {
+    justify-self: start;
+  }
+  .java-package {
+    flex-wrap: wrap;
+  }
+  .java-package .catalog-project-info {
+    flex-basis: 100%;
+  }
+  .java-package > button {
+    margin-left: auto;
+  }
+}

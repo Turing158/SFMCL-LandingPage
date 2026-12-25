@@ -1,14 +1,18 @@
 import { useSessionState } from "../windowSession";
 import { Input, Select, Switch } from "../controls";
 import { useEffect, useLayoutEffect } from "react";
-import { Check, FolderOpen } from "lucide-react";
+import { FolderOpen } from "lucide-react";
 import { BackgroundSettings } from "../BackgroundSettings";
+import { SettingsSegments } from "../SettingsSegments";
+import { ThemePicker } from "../ThemePicker";
+import { usePaletteEdits } from "../PaletteEditor";
 import { PageHeader } from "../PageHeader";
+import { PageTabList } from "../PageTabList";
 import { useApp } from "../store";
 import { useOnboarding } from "../Onboarding";
 import { invalidateImages } from "../images";
 import { api, pick } from "../api";
-import { Button, TabList, TabPanel, PixelFrame } from "../components";
+import { Button, TabPanel, PixelFrame } from "../components";
 import { GameSettingsFields } from "./GameSettingsFields";
 import type { HomeNoticeLayout, Settings } from "../types";
 import { useTabContentTransition } from "../useTabContentTransition";
@@ -22,6 +26,7 @@ import { previewInterfaceMotion } from "../interfaceMotion";
 import { useUpdateCheck } from "../UpdateCheckButton";
 import { About } from "./About";
 import { LocalDataSettings } from "../LocalDataSettings";
+import { NetworkProxyFields } from "../NetworkProxyFields";
 import { previewModeLabel } from "../playerPreview";
 import type {
   Player3DBackgroundType,
@@ -62,10 +67,15 @@ export function SettingsPage() {
   useLayoutEffect(() => () => previewInterfaceMotion(), []);
   const downloadSource = draft.minecraftDownloadSource || "auto";
   const { setDraft } = autoSave;
+  const paletteEdits = usePaletteEdits(setDraft);
   const change = <K extends keyof Settings>(key: K, value: Settings[K]) =>
     setDraft((s) => ({ ...s, [key]: value }));
   const toggle = (
-    key: "hardwareAcceleration" | "homeCleanMode",
+    key:
+      | "hardwareAcceleration"
+      | "homeCleanMode"
+      | "autoDownloadJava"
+      | "titlebarTabs",
     title: string,
     description?: string,
   ) => (
@@ -86,11 +96,16 @@ export function SettingsPage() {
     </div>
   );
   return (
-    <div className="settings-page" data-tab={tab} data-saving={autoSave.saving}>
+    <div
+      className="settings-page"
+      data-tab={tab}
+      data-saving={autoSave.saving || paletteEdits.hasPending}
+    >
       <PageHeader title="设置" />
-      <TabList
+      <PageTabList
         id="settings"
         className="settings-tabs"
+        titlebarTabs={draft.titlebarTabs}
         label="设置分类"
         value={tab}
         onValueChange={setTab}
@@ -122,66 +137,29 @@ export function SettingsPage() {
           <div className="settings-stack">
             <section className="panel settings-section has-surface">
               <PixelFrame />
-              <h2>外观</h2>
-              <div className="theme-options">
-                {[
-                  ["system", "跟随系统"],
-                  ["light", "明亮"],
-                  ["dark", "深色"],
-                ].map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className={`has-surface theme-option ${value} ${draft.theme === value ? "selected" : ""}`}
-                    aria-pressed={draft.theme === value}
-                    onClick={() => change("theme", value)}
-                  >
-                    <PixelFrame />
-                    <div className="theme-preview">
-                      <i />
-                      <span />
-                    </div>
-                    <span>
-                      {label}
-                      {draft.theme === value && <Check size={15} />}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <label className="field">
-                主题配色
-                <Select
-                  value={draft.accent}
-                  onValueChange={(value) => change("accent", value)}
-                >
-                  <option value="forest">主世界配色</option>
-                  <option value="nether">地狱配色</option>
-                  <option value="end">末地配色</option>
-                  <option value="sift">筛界配色</option>
-                </Select>
-              </label>
+              <ThemePicker
+                theme={draft.theme}
+                accent={draft.accent}
+                customPalette={draft.customPalette}
+                edits={paletteEdits}
+                onChange={(update) => setDraft((s) => ({ ...s, ...update }))}
+              />
               <fieldset className="field interface-motion-setting">
                 <legend>界面动画</legend>
-                <div className="interface-motion-options has-surface">
-                  <PixelFrame />
-                  <span className="interface-motion-indicator has-surface" aria-hidden="true">
-                    <PixelFrame />
-                  </span>
-                  {interfaceMotionOptions.map(([value, label]) => (
-                    <label key={value}>
-                      <input
-                        type="radio"
-                        name="interface-motion"
-                        value={value}
-                        checked={draft.interfaceMotion === value}
-                        onChange={() => change("interfaceMotion", value)}
-                      />
-                      <span>{label}</span>
-                    </label>
-                  ))}
-                </div>
+                <SettingsSegments
+                  name="interface-motion"
+                  options={interfaceMotionOptions}
+                  value={draft.interfaceMotion}
+                  onChange={(value) => change("interfaceMotion", value)}
+                />
               </fieldset>
-              {app.data.desktopCapabilities?.hardwareAccelerationSetting !== false &&
+              {toggle(
+                "titlebarTabs",
+                "标题栏标签页",
+                "在标题栏居中显示设置分类和联机服务。关闭后恢复页面顶部的标签栏。",
+              )}
+              {app.data.desktopCapabilities?.hardwareAccelerationSetting !==
+                false &&
                 toggle(
                   "hardwareAcceleration",
                   "硬件加速",
@@ -329,6 +307,11 @@ export function SettingsPage() {
             <section className="panel settings-section has-surface">
               <PixelFrame />
               <h2>下载</h2>
+              {toggle(
+                "autoDownloadJava",
+                "自动下载 Java",
+                "启动游戏时没有兼容的 Java，按当前下载源策略自动安装并继续启动。",
+              )}
               <div className="field">
                 <label htmlFor="download-cache-dir">下载缓存文件夹</label>
                 <div className="input-action cache-directory-actions">
@@ -464,6 +447,10 @@ export function SettingsPage() {
               </p>
             </section>
             <LocalDataSettings />
+            <NetworkProxyFields
+              value={draft.networkProxy}
+              onChange={(value) => change("networkProxy", value)}
+            />
             <section className="panel settings-section has-surface">
               <PixelFrame />
               <div className="setting-row setting-row-compact">

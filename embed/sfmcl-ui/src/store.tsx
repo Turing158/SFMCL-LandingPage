@@ -25,7 +25,9 @@ import { withJavaPaths, launchSettingDefaults } from "./gameSettings";
 import { changedValues, flushAutoSaves } from "./autoSave";
 import { playerPreviewDefaults } from "./playerPreview";
 import { setInterfaceMotion } from "./interfaceMotion";
+import { applyAppearance, darkPreference, setAppearance } from "./appearance";
 import { backgroundDefaults } from "./background";
+import { networkProxyDefaults } from "./networkProxy";
 import { useAllVersions } from "./useAllVersions";
 import type { Notification, NotificationKind } from "./notifications";
 import type {
@@ -67,6 +69,7 @@ const fallback: Settings = {
   theme: "light",
   accent: "forest",
   interfaceMotion: "on",
+  titlebarTabs: true,
   autoUpdate: false,
   backgroundType: "none",
   background: "",
@@ -77,9 +80,11 @@ const fallback: Settings = {
   ...playerPreviewDefaults,
   downloadTaskDisplay: "always",
   minecraftDownloadSource: "auto",
+  autoDownloadJava: true,
   downloadConcurrency: 8,
   downloadConnectionLimit: 16,
   downloadCacheDir: "",
+  networkProxy: { ...networkProxyDefaults },
   microsoftClientId: "",
   closeOnLaunch: false,
 };
@@ -97,6 +102,7 @@ interface AppState {
   setPage: (p: Page, sourcePage?: Page) => void;
   route: NavigationEntry;
   pageRoutes: NavigationState["pages"];
+  recentPages: Page[];
   navigate: (entry: NavigationEntry, sourcePage?: Page) => void;
   openVersionPage: (kind: VersionPage, version: Version) => void;
   openResources: (tab: ResourceTab) => void;
@@ -153,7 +159,7 @@ export function Provider({ children }: { children: ReactNode }) {
     settings: fallback,
     players: [],
     dataDir: "",
-    version: "1.1.1",
+    version: "1.1.2",
   });
   const [versions, setVersions] = useState<Version[]>([]);
   const [versionsRevision, setVersionsRevision] = useState(0);
@@ -243,6 +249,7 @@ export function Provider({ children }: { children: ReactNode }) {
         ...backgroundDefaults,
         ...launchSettingDefaults,
         ...value.settings,
+        titlebarTabs: value.settings.titlebarTabs ?? fallback.titlebarTabs,
         interfaceMotion:
           value.settings.interfaceMotion ?? fallback.interfaceMotion,
         downloadTaskDisplay:
@@ -348,9 +355,12 @@ export function Provider({ children }: { children: ReactNode }) {
             id: version.id,
             directory,
           });
+          // Selecting a version may reset LAN settings, but never edits the
+          // directory list. Preserve its identity so All keeps its focused row.
           settingsRef.current = {
             ...settingsRef.current,
             ...selected,
+            gameDirs: settingsRef.current.gameDirs,
             activeDir: directory,
             activeVersion: version.id,
           };
@@ -359,6 +369,7 @@ export function Provider({ children }: { children: ReactNode }) {
             settings: {
               ...current.settings,
               ...selected,
+              gameDirs: current.settings.gameDirs,
               activeDir: directory,
               activeVersion: version.id,
             },
@@ -470,6 +481,7 @@ export function Provider({ children }: { children: ReactNode }) {
           ...backgroundDefaults,
           ...launchSettingDefaults,
           ...saved,
+          titlebarTabs: saved.titlebarTabs ?? fallback.titlebarTabs,
           interfaceMotion: saved.interfaceMotion ?? fallback.interfaceMotion,
         };
         // Resolve bg.png/bg.jpg again when switching back to the config directory.
@@ -602,22 +614,14 @@ export function Provider({ children }: { children: ReactNode }) {
     if (data.localDataResult.success) notify(data.localDataResult.message);
     else setError(data.localDataResult.message);
   }, [initialized, data.localDataResult, setPage, notify, setError]);
-  useEffect(() => {
+  const { theme, accent, customPalette } = data.settings;
+  useLayoutEffect(() => {
     if (!initialized) return;
-    const media = matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      document.documentElement.dataset.theme =
-        data.settings.theme === "system"
-          ? media.matches
-            ? "dark"
-            : "light"
-          : data.settings.theme;
-      document.documentElement.dataset.accent = data.settings.accent;
-    };
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, [data.settings.theme, data.settings.accent, initialized]);
+    setAppearance({ theme, accent, customPalette });
+    const media = matchMedia(darkPreference);
+    media.addEventListener("change", applyAppearance);
+    return () => media.removeEventListener("change", applyAppearance);
+  }, [theme, accent, customPalette, initialized]);
   useLayoutEffect(() => {
     if (initialized) setInterfaceMotion(data.settings.interfaceMotion);
   }, [data.settings.interfaceMotion, initialized]);
@@ -637,6 +641,7 @@ export function Provider({ children }: { children: ReactNode }) {
       setPage,
       route,
       pageRoutes: navigation.pages,
+      recentPages: navigation.recent,
       navigate,
       openVersionPage,
       openResources,
@@ -673,6 +678,7 @@ export function Provider({ children }: { children: ReactNode }) {
       setPage,
       route,
       navigation.pages,
+      navigation.recent,
       navigate,
       openVersionPage,
       openResources,

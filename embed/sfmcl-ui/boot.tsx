@@ -7,6 +7,7 @@ import "./src/styles.css";
 import "./src/pixel-geometry.css";
 import "./src/controls.css";
 import "./src/surfaces.css";
+import "./src/drawer.css";
 import "./src/sidebar.css";
 import "./src/resources.css";
 import "./src/players.css";
@@ -16,6 +17,7 @@ import "./src/scrollbars.css";
 import App from "./src/App";
 import { OnboardingProvider } from "./src/Onboarding";
 import { initializeWindowSession } from "./src/windowSession";
+import { initializeWindowActivity, setWindowConcealed } from "./src/windowActivity";
 import { Provider, useApp } from "./src/store";
 import { ConfirmationDialogHost } from "./src/ConfirmationDialog";
 import { TooltipHost } from "./src/Tooltip";
@@ -42,8 +44,10 @@ function PreviewApp() {
       }
       if (event.data?.type === "sfmcl-preview-expanded")
         setPreviewExpanded(event.data.expanded === true);
-      if (event.data?.type === "sfmcl-preview-motion")
+      if (event.data?.type === "sfmcl-preview-motion") {
         document.documentElement.dataset.previewPaused = String(event.data.paused === true);
+        setWindowConcealed(event.data.paused === true);
+      }
     };
     const onSuccess = (event: Event) => current.current.notify((event as CustomEvent<string>).detail);
     window.addEventListener("message", onMessage);
@@ -68,9 +72,11 @@ function PreviewApp() {
   );
 }
 const disposeWindowSession = initializeWindowSession();
+const disposeWindowActivity = initializeWindowActivity();
 const disposeScrollbars = initializeScrollbars();
 if (import.meta.hot) import.meta.hot.dispose(() => {
   disposeWindowSession();
+  disposeWindowActivity();
   disposeScrollbars();
 });
 ReactDOM.createRoot(document.getElementById("root")!).render(

@@ -594,7 +594,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.app.has-launch-dock > .notification-deck {
+.app.has-launch-dock .notification-deck {
   --notification-bottom: calc(var(--launch-dock-height, 120px) + 8px);
 }
 
@@ -749,6 +749,12 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 2px 4px 8px;
+}
+.launch-version-rows {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  flex-shrink: 0;
 }
 .launch-version-list:empty {
   display: none;

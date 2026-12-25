@@ -1,7 +1,7 @@
 // Keep the synced launcher source untouched. The showcase retains navigation
 // and controls backed by sample data. Other desktop actions acknowledge a click.
 const controls = 'button, a[href], [role="button"], .pixel-select-option';
-const interactiveForms = '.catalog-search, .catalog-filter-fields, .multiplayer-page form, .home-custom-form';
+const interactiveForms = '.catalog-search, .catalog-filter-fields, .multiplayer-page form, .home-custom-form, .loader-modify-page form';
 const visualControls = [
   '#sidebar-navigation button',
   '.sidebar-collapse',
@@ -12,8 +12,15 @@ const visualControls = [
   '[role="combobox"]',
   '[role="switch"]',
   '.pixel-select-option',
+  '.pixel-option-remove',
   '.pixel-search-clear',
   '.theme-option',
+  '.custom-palette-toggle',
+  '.palette-reset',
+  '.players-skin-change',
+  '.players-skin-reset',
+  '.player-skin-dialog button',
+  '[data-player-login-trigger]',
   '.players-view-switch',
   '.catalog-view',
   '.catalog-search-submit',
@@ -40,6 +47,14 @@ const visualControls = [
   '.background-settings-actions button:last-child',
   '.settings-advanced-toggle',
   '.world-datapack-row button',
+  '.world-backups button',
+  '.local-resources-controls button[aria-label="刷新"]',
+  '.screenshot-card-open',
+  '.local-screenshot-row button[data-tooltip="删除截图"]',
+  '.screenshot-viewer button',
+  '.loader-modify-page button',
+  '.java-downloads button',
+  '.multiplayer-members-refresh',
 ].join(', ');
 const visualLabels = /^(?:选择角色 |选择 |切换模型|切换预览朝向|游戏设置 |查看 .+ 本地资源|显示 |仅显示收藏版本$|移除.+筛选$|移除分类筛选$|清空|上一页$|下一页$|返回|关闭$|编辑布局$|完成编辑$|重置筛选$|清除筛选$|筛选$|收起筛选$)/;
 const deepLabels = /^(?:查看 .+ (?:详情|日志)$|查看 Minecraft .+ 安装配置$|查看日志$|更多$|前往模组页面$|管理 )/;
@@ -51,9 +66,11 @@ function labelOf(control: Element) {
 }
 function interactionOf(control: Element): Interaction {
   const label = labelOf(control);
-  if (['重新查看引导', '查看文件', '关闭对话框', '关闭错误提示'].includes(label))
+  if (['重新查看引导', '查看文件', '关闭对话框', '关闭错误提示', '下载 Java', '扫描', '手动添加',
+    '修改加载器', '截图管理', '查看资源', '版本设置', '更新整合包'].includes(label))
     return 'visual';
   if (
+    /^(存档备份|数据包) /.test(label) ||
     control.matches('.versions-local button[aria-label^="管理 "], .local-resource-title') ||
     control.closest('[aria-label="整合包操作"], [aria-label="模组批量操作"]') ||
     /^(?:制作整合包|更新|浏览数据包|确认|取消|自动填写|检查端口|查看 .+ 崩溃分析)$/.test(label) ||
@@ -73,9 +90,11 @@ function interactionOf(control: Element): Interaction {
 export function initializePreviewInteractions(notify: (message: string) => void) {
   const acknowledge = (control: Element) => {
     const label = labelOf(control);
-    notify(label ? `${label}成功` : '操作成功');
+    if (control.closest('.onboarding-login-menu, .local-screenshot-row'))
+      notify('请在桌面启动器中完成此操作');
+    else notify(label ? `${label}成功` : '操作成功');
     // Action menus close normally, even though their desktop handlers are skipped.
-    if (control.closest('.context-menu, .pixel-select-popup'))
+    if (control.closest('.pixel-context-menu, .pixel-select-popup'))
       control.dispatchEvent(new KeyboardEvent('keydown', {
         key: 'Escape', bubbles: true,
       }));

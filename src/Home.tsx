@@ -7,6 +7,7 @@ import {
   Box,
   Check,
   ChevronRight,
+  Coffee,
   Compass,
   ExternalLink,
   Folder,
@@ -14,6 +15,7 @@ import {
   Layers3,
   Monitor,
   Palette,
+  Pipette,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -23,6 +25,7 @@ import { Landscape, MinecraftIcon } from "./Scene";
 import LauncherPreview from "./LauncherPreview";
 import ImportedModpack from "./ImportedModpack";
 import { appearancePalettes } from "./appearancePalettes";
+import { paletteVariables } from "../embed/sfmcl-ui/src/customPalette";
 import HomeDeck from "./HomeDeck";
 import MultiplayerInvite from "./MultiplayerInvite";
 
@@ -86,7 +89,7 @@ function Hero({ theme }: { theme: Theme }) {
             。
           </h1>
           <p className="hero-description">
-            装好模组，开个房间，和好友一起出发。
+            自动装好 Java，和好友一起出发。
           </p>
           <div className="hero-buttons">
             <Link to="/download" className="button button-primary">
@@ -123,8 +126,11 @@ function Hero({ theme }: { theme: Theme }) {
 
 function Features({ theme }: { theme: Theme }) {
   const [accent, setAccent] = useState(0);
+  const [custom, setCustom] = useState<Partial<Record<Theme, string>>>({});
   const palette = appearancePalettes[accent];
   const colors = palette[theme];
+  const customAccent = custom[theme];
+  const preview = customAccent && paletteVariables({ ...colors, accent: customAccent });
   return (
     <section id="features" className="section features-section">
       <div className="container">
@@ -170,7 +176,7 @@ function Features({ theme }: { theme: Theme }) {
               </div>
             </div>
             <h3>带着熟悉的自己出发。</h3>
-            <p>正版、离线与第三方角色，随时切换。</p>
+            <p>离线角色也能在本机游戏中换上皮肤。</p>
           </article>
           <article className="feature-card version-feature">
             <div className="card-label">
@@ -204,7 +210,7 @@ function Features({ theme }: { theme: Theme }) {
               </span>
             </div>
             <h3>每个世界，各有空间。</h3>
-            <p>独立管理版本与存档，批量管理已装模组。</p>
+            <p>管理模组、备份存档，随时翻看截图。</p>
           </article>
           <article className="feature-card download-feature">
             <div className="card-label">
@@ -214,9 +220,9 @@ function Features({ theme }: { theme: Theme }) {
             </div>
             <div className="download-illustration" aria-label="下载流程示意">
               <div>
-                <MinecraftIcon size={24} />
+                <Coffee size={24} aria-hidden="true" />
                 <span>
-                  Minecraft<span className="mini-label">游戏与依赖</span>
+                  Java 21<span className="mini-label">运行环境</span>
                 </span>
                 <Check size={17} />
               </div>
@@ -231,16 +237,16 @@ function Features({ theme }: { theme: Theme }) {
               </div>
             </div>
             <h3>下载进度，心中有数。</h3>
-            <p>自动解析模组前置，下载进度集中查看。</p>
+            <p>自动安装所需的 Java，集中查看进度。</p>
           </article>
           <article
             className="feature-card appearance-feature"
-            data-accent={palette.id}
+            data-accent={preview ? "custom" : palette.id}
             style={{
-              "--palette-accent": colors.accent,
+              "--palette-accent": customAccent ?? colors.accent,
               "--palette-background": colors.bg,
               "--palette-panel": colors.panel,
-              "--palette-soft": colors.soft,
+              "--palette-soft": preview ? preview["--soft"] : colors.soft,
               "--palette-line": colors.line,
               "--palette-ink": colors.ink,
               "--palette-sidebar": colors.sidebar,
@@ -277,17 +283,34 @@ function Features({ theme }: { theme: Theme }) {
                       "--swatch-ink": item[theme].onAccent,
                     } as CSSProperties}
                     aria-label={`预览${item.name}`}
-                    aria-pressed={accent === index}
-                    onClick={() => setAccent(index)}
+                    aria-pressed={!customAccent && accent === index}
+                    onClick={() => {
+                      setAccent(index);
+                      setCustom({ ...custom, [theme]: undefined });
+                    }}
                   >
-                    {accent === index && <Check size={15} />}
+                    {!customAccent && accent === index && <Check size={15} />}
                   </button>
                 ))}
-                <span aria-live="polite">{palette.name}</span>
+                <label
+                  className="palette-swatch palette-custom"
+                  data-selected={!!customAccent}
+                  title="自定义主题强调色"
+                  style={{ "--swatch-ink": preview ? preview["--on-accent"] : undefined } as CSSProperties}
+                >
+                  <Pipette size={15} aria-hidden="true" />
+                  <input
+                    type="color"
+                    aria-label="自定义主题强调色"
+                    value={customAccent ?? colors.accent}
+                    onChange={(event) => setCustom({ ...custom, [theme]: event.target.value })}
+                  />
+                </label>
+                <span aria-live="polite">{customAccent ? "自定义配色" : palette.name}</span>
               </div>
             </div>
             <h3>有像素感，也有你的风格。</h3>
-            <p>配色与背景随心调，节日界面按日期自动呈现。</p>
+            <p>四套预设，明暗模式也能分别调色。</p>
           </article>
         </div>
         <div className="feature-footnote">
@@ -333,7 +356,7 @@ function Loaders() {
       <div className="container">
         <div className="section-heading centered">
           <h2>原版，或不止原版。</h2>
-          <p>六种加载器，让玩法更多一点。</p>
+          <p>安装时有六种选择，装好后也能修改。</p>
         </div>
         <div className="loader-ribbon" style={{ "--loader-count": loaders.length } as CSSProperties}>
           <div className="loader-ribbon-viewport">
@@ -378,7 +401,7 @@ function Loaders() {
           </div>
         </div>
         <div className="loader-guide">
-          <Link to="/docs#versions" className="text-link">了解版本与加载器 <ArrowRight size={16} /></Link>
+          <Link to="/docs/install" className="text-link">了解如何安装与修改加载器 <ArrowRight size={16} /></Link>
         </div>
       </div>
     </section>
@@ -456,8 +479,8 @@ function QuickStart() {
   const steps = [
     {
       icon: "steve-head",
-      title: "选择你的Steve",
-      text: "添加角色，选择登录方式。",
+      title: "选择你的角色",
+      text: "登录账号，或创建离线角色。",
       note: "角色管理",
     },
     {
@@ -469,7 +492,7 @@ function QuickStart() {
     {
       icon: "diamond-sword",
       title: "开始这次冒险",
-      text: "配置 Java，确认角色和版本，开始游戏。",
+      text: "点击「开始游戏」，自动补齐 Java。",
       note: "开始游戏",
     },
   ];
@@ -479,7 +502,7 @@ function QuickStart() {
         <div className="section-heading">
           <div>
             <h2>三步，然后出发。</h2>
-            <p>首次打开有新手引导，带你找到每个入口。</p>
+            <p>首次打开时，跟着新手引导试一遍。</p>
           </div>
         </div>
         <div className="steps-grid">
@@ -508,9 +531,9 @@ function QuickStart() {
 
 function Faq() {
   const questions: [string, ReactNode][] = [
-    ["支持哪些系统？", "支持 Windows、Linux 和 macOS。Windows 提供 x64 与 x86，Linux 提供 x64 与 ARM64，macOS 提供 Intel 与 Apple 芯片版本。"],
-    ["需要安装 Java 吗？", "需要。在设置中扫描或添加 Java，选择适合游戏版本的环境。"],
-    ["支持哪些登录方式？", "Microsoft、离线、LittleSkin 与第三方登录。第三方账号不能代替正版认证。"],
+    ["支持哪些系统？", "支持 Windows 10 / 11、Ubuntu 等基于 Debian 的 Linux 发行版和 macOS 14 及以上版本。可在下载页按处理器架构选择安装包。"],
+    ["需要自己安装 Java 吗？", <>通常不用。启动器优先使用已有的兼容 Java，缺少时默认联网下载安装。也可以手动下载或添加本机环境，详见<Link to="/docs/java" className="faq-doc-link">Java 与启动设置</Link>。</>],
+    ["支持哪些登录方式？", <>支持 Microsoft、离线、LittleSkin 和第三方登录。离线皮肤仅在本机游戏中显示。详见<Link to="/docs/accounts" className="faq-doc-link">角色与登录</Link>。</>],
     ["已有游戏可以导入吗？", <>可以。添加已有游戏目录或拖入整合包。已安装的版本也可以制作、导出或更新整合包。详见<Link to="/docs/modpacks" className="faq-doc-link">整合包指南</Link>。</>],
     [
       "如何重新查看新手引导？",

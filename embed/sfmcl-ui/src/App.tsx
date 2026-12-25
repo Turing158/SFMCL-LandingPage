@@ -19,7 +19,7 @@ import { Downloads } from "./pages/Downloads";
 import { SettingsPage } from "./pages/Settings";
 import { useNotices } from "./Notices";
 import { HomeContent } from "./HomeContent";
-import { Titlebar } from "./Titlebar";
+import { Titlebar, TitlebarTabHost } from "./Titlebar";
 import { LaunchDock } from "./LaunchDock";
 import { FavoriteVersions } from "./FavoriteVersions";
 import { WorkspaceFooter } from "./WorkspaceFooter";
@@ -28,7 +28,7 @@ import { FooterStatusIcon } from "./FooterStatusIcon";
 import { NotificationDeck } from "./NotificationDeck";
 import { ModpackDropTarget } from "./ModpackDropTarget";
 import { YggdrasilDropTarget } from "./YggdrasilDropTarget";
-import { navigationPage, pageNames, pageViews } from "./navigation";
+import { keepPageMounted, navigationPage, pageNames, pageViews } from "./navigation";
 import { useNavigationTransition } from "./useNavigationTransition";
 import { usePlayerCaption } from "./usePlayerCaption";
 import { playerAccountLabel } from "./playerAccountLabel";
@@ -68,6 +68,7 @@ export default function App() {
   useLauncherQuit(app.reportError);
   useWindowSession(app.reportError);
   const { workspace, pageKey } = useNavigationTransition(app.route);
+  const [tabHost, setTabHost] = useState<HTMLDivElement | null>(null);
   const [collapsed, setCollapsed] = useSessionState("sidebar.collapsed", false);
   const [narrow, setNarrow] = useState(
     () => window.matchMedia("(max-width: 850px)").matches,
@@ -183,7 +184,7 @@ export default function App() {
         </div>
       </aside>
       <div className="workspace" ref={workspace}>
-        <Titlebar />
+        <Titlebar onTabHostChange={setTabHost} />
         <div className="workspace-content">
           <ContentBackground
             image={background}
@@ -199,6 +200,7 @@ export default function App() {
                   key={`${owner}:${view.page}`}
                   page={owner}
                   view={view.page}
+                  cached={keepPageMounted(route, app.recentPages)}
                   active={app.page === owner && route.page === view.page}
                 >
                   <PageRouteProvider route={view}>
@@ -208,7 +210,9 @@ export default function App() {
                         浏览器界面预览 · 文件、账号和游戏操作请在桌面应用运行
                       </div>
                     )}
-                    <Page />
+                    <TitlebarTabHost.Provider value={tabHost}>
+                      <Page />
+                    </TitlebarTabHost.Provider>
                   </PageRouteProvider>
                 </PageActivity>
               );

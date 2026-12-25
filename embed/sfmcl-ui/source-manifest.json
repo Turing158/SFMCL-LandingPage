@@ -1,10 +1,10 @@
 {
   "source": "D:\\EducationalData\\rust\\SFMCL-T\\SFMCL-T",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "files": [
     {
       "path": "about.css",
-      "sha256": "837a99d4da3e05e88e24fa8dd5a48d8e65a1ebefc2b8d17d63ddcd73dd3b3296"
+      "sha256": "ec4d554ee75d26379511ed58fc384ce799a5815f1803f17944cbbcca5bc65bfa"
     },
     {
       "path": "AnimatedNoticeList.tsx",
@@ -20,7 +20,11 @@
     },
     {
       "path": "App.tsx",
-      "sha256": "73cf4e9064484bf64118419b4ac26e1f4ef57e6df11b97ea61564cc95e6a812d"
+      "sha256": "76aa5bd61dca9c6f21b443efcc1b3732dcf918509d8e3afa196c9d201cdf5f40"
+    },
+    {
+      "path": "appearance.ts",
+      "sha256": "6ba8e361c3f6a220e1fdd344cbb72f13b23bc3027ff111da8799ff665f9b2ce9"
     },
     {
       "path": "autoSave.ts",
@@ -40,7 +44,7 @@
     },
     {
       "path": "BackgroundSettings.tsx",
-      "sha256": "56bf114662f0019f74d7c0ba5ab9426199dc4ed31f5206bd57ed9b5cd00966a1"
+      "sha256": "ad3716e70e859dd7c056eeaf6f3a9352b1fe82e905363c3bb705b1d9ca50e4cd"
     },
     {
       "path": "branding.ts",
@@ -56,7 +60,7 @@
     },
     {
       "path": "components.tsx",
-      "sha256": "7e0bd01165ecc357ad49668a7dd2d5dd64c5dc32b27df07af1730691e2746013"
+      "sha256": "f080e52b05d9ad3910cf37a7863596b016579ceb17fe57f7b48556f1fb59ffb7"
     },
     {
       "path": "confirmation.ts",
@@ -76,11 +80,11 @@
     },
     {
       "path": "ContextMenu.tsx",
-      "sha256": "797f7dd0cfb43c9e968ddbbabd0cc5a17fbb7e86a2fea73752482fe5f61622ec"
+      "sha256": "8c40de4779e7a2e3c3b0d708c245a6e92ab71ebe7a908e1a1db3936634c96e49"
     },
     {
       "path": "controls.css",
-      "sha256": "146efb64cf411bd95d066a0a4f5f92ec52973b38b027049cb21acba6b7bb85e8"
+      "sha256": "5ab15091a3a0ea08468842c869e82700bff20245a4d8e29c1dd3af33a1217b40"
     },
     {
       "path": "controls.tsx",
@@ -92,7 +96,11 @@
     },
     {
       "path": "CrashAnalysisDialog.tsx",
-      "sha256": "000fa95b142bfac3a11caa1cc46fb2cfebd8f2dd0285c7879bbd1b5e11bf9ea9"
+      "sha256": "a2b6c7f9a15133417d4f3d88f04bc7b08dd1c6b9c84c525750403be41c2f1dc7"
+    },
+    {
+      "path": "customPalette.ts",
+      "sha256": "ef0c9cbf4c29dd6b0a7ec316e5ef546141a1a92d6725e443f8c374c8dc7bc55d"
     },
     {
       "path": "download-mining.css",
@@ -104,7 +112,7 @@
     },
     {
       "path": "downloadMiningMotion.ts",
-      "sha256": "9c7ec82ef1150fdea3785c553c15f43cadf313514f78fbad9b7e05452bbce74b"
+      "sha256": "f8728343bc29ea193d2447a093fb27ce1447490a2edceedb4622bd48648f4cb4"
     },
     {
       "path": "downloadMiningState.ts",
@@ -113,6 +121,10 @@
     {
       "path": "downloads.css",
       "sha256": "7d516989c7c18adbc89fb350f2ba1a0d5ac9b7b5b325ee2779b1857cf54a170a"
+    },
+    {
+      "path": "drawer.css",
+      "sha256": "4e945cdf7d416baecfe6f04fff8114c634953fb2f9ec7b91d72fe39f0d90ea7e"
     },
     {
       "path": "DropOverlay.tsx",
@@ -128,7 +140,7 @@
     },
     {
       "path": "FavoriteVersions.tsx",
-      "sha256": "d18e46b9887a00817ef1ec0876e8775aeb788817edc8d9809af2d435ab54a9c0"
+      "sha256": "9abc8610518422c67031a2520bf915abdc309428ef848eb6512575347c9f49ce"
     },
     {
       "path": "footerMotion.ts",
@@ -148,7 +160,7 @@
     },
     {
       "path": "gameSettings.ts",
-      "sha256": "0a5376666983f32638d2c8addaa536d05e77bcb7f3418cac8a8013bf444eb04a"
+      "sha256": "34a6e32df7f97c47cfa52461ee82831681b7b226bd477c5fa585a0dd82642886"
     },
     {
       "path": "holidays/artwork.ts",
@@ -188,19 +200,19 @@
     },
     {
       "path": "holidays/HolidayDecorations.tsx",
-      "sha256": "70a89256348a8d4507d7970feb0e39bd28ee9a102a54a3a921c75ff4bb5c1f9b"
+      "sha256": "7a9d3a9ee0a13fc0ab8763cc579a19486045654379169e45bb77ed88eda03d5a"
     },
     {
       "path": "holidays/HolidayProvider.tsx",
-      "sha256": "09df573713f4189058a2d340fde9326f2518798c89c3199da9d0a4ca23c121e2"
+      "sha256": "6ead200a4e938bfa866d6457c1d5fc46c38ea1769c72ee258b98b1e1378337ab"
     },
     {
       "path": "holidays/overlays.d.mts",
-      "sha256": "441f1cde0de9f84f135a07a0971e1203dce8dd2cc08aca2838ce69642d79a214"
+      "sha256": "c23b37540d18ac8c784b18cbad8f6ac3064223d4756736582f10edbed3b8639f"
     },
     {
       "path": "holidays/overlays.mjs",
-      "sha256": "1cbe704060328d59323ff1f5bd18644f88c93b75261e4128d28a28fee5c19cc3"
+      "sha256": "99ab48c5ea715252777022ab0ad21d1ad373e273e6bf5aadcdd60f07e0c8b23b"
     },
     {
       "path": "holidays/types.ts",
@@ -208,7 +220,7 @@
     },
     {
       "path": "home-content.css",
-      "sha256": "394b68b9a9afee09bcc5da2de9649f89d4fc583839819a47d45738d0eb55c711"
+      "sha256": "e7fa29afd812d16d0f3ca8c5d05b8d0511e0c92164cc6aed9de501f94549b9c3"
     },
     {
       "path": "home.css",
@@ -216,7 +228,7 @@
     },
     {
       "path": "HomeContent.tsx",
-      "sha256": "9b91e9a7ad81c1ae141e7c9c03e31b1d8118ebacf01d2bb00af001d18bb4f35c"
+      "sha256": "8f411de15e60cf84ba3172581cdbfcfeff68be2b6d3b70db3243e9e0bb4fa290"
     },
     {
       "path": "homeContentConfig.ts",
@@ -231,8 +243,12 @@
       "sha256": "9841a62fbf2a4f1f20cbe4446ce8819adc6c41df252fc76053d90617849eaf57"
     },
     {
+      "path": "imagePreview.ts",
+      "sha256": "c9a4d05aecb42aaf6816988ceb4b9bd2c4da821ae6d8beb133773558e52b2332"
+    },
+    {
       "path": "images.ts",
-      "sha256": "68640e2ace71620193f5caadebe065460491c9c7a683b1f91bf5fe020c7a790d"
+      "sha256": "b0cb84357ffd1ad3359ea74c75593749e355f69ab26a0672aae80afc7344d1c6"
     },
     {
       "path": "installOptions.ts",
@@ -243,16 +259,20 @@
       "sha256": "21ab3b6e248322f1d17d4944bc0ba5d5fb26e4824b6705ad3bd17fd6003984f1"
     },
     {
+      "path": "java-downloads.css",
+      "sha256": "e06d00b856e18bafe6d0353e1e894250f01d62b1c100ee91bbca04a39e1836cf"
+    },
+    {
       "path": "jobPresentation.ts",
       "sha256": "3a41fcbe511cfcbe999bcd26109b8b51c5aaed52419cedb57bf1851879028cfe"
     },
     {
       "path": "launch-dock.css",
-      "sha256": "76c2f47c385a9d7ebc8d9e307b759c970a8e9ee45832020ae4b7388e8d1353e3"
+      "sha256": "79d8879d5cd02b02cce31837291109ef1165c1716ce9c6944eced2b997fe7c89"
     },
     {
       "path": "LaunchDock.tsx",
-      "sha256": "edb5530866d6fe7ecdc9649387b6c97aa088c3a78c5f3777d3acec0c41778f7c"
+      "sha256": "21bf70ac819f5a0e8189f13a05bdafafd101e771a7dcabb33a478e48f3a6f0d4"
     },
     {
       "path": "launcherUpdate.ts",
@@ -261,6 +281,14 @@
     {
       "path": "launchState.ts",
       "sha256": "8fceec1c15e72b1925d4a019aeb7852fcffbac400f8d82cb0ffc9ab48df78c60"
+    },
+    {
+      "path": "loader-modify.css",
+      "sha256": "09108d43d6a2fa08d4abc1ad0c30fba70c6eab7f56876e6ba6c38d0a6dd437b7"
+    },
+    {
+      "path": "loaderModify.ts",
+      "sha256": "cc312086d2ed6aa6c0c329dbbfdb47026eef010fe1fa99610cef4a9f45fcea32"
     },
     {
       "path": "loading-state.css",
@@ -288,7 +316,7 @@
     },
     {
       "path": "MinecraftText.tsx",
-      "sha256": "78fc297b4b2742d099c9d2d0b24c5377bc763027f59143e0cc8fd5a6e2889cb3"
+      "sha256": "82f8b083fec72ce81b1c1fc73752968cf8d1558f50a71a3fd1c3fdea28a3a317"
     },
     {
       "path": "modpack-drop.css",
@@ -320,11 +348,23 @@
     },
     {
       "path": "multiplayer.css",
-      "sha256": "867e3916913f74efffb4aad17143961d0527cf58c2de0ee869132cc41ebdfc37"
+      "sha256": "52a20da10b4f47c41eb92d8d8905aa523b74f604fe87d4a46d316fe51b351855"
+    },
+    {
+      "path": "multiplayerMembers.ts",
+      "sha256": "260797163e3a2c751a55405358fbae5d77ac89782232d9fb3a96609180a006e9"
     },
     {
       "path": "navigation.ts",
-      "sha256": "fc51c99036fe03a2484ec6f12f5cd7ea9960c5b74b3a02d9197ee08ba43a0d47"
+      "sha256": "bc19493f71e6a9b736fda0fe8e412c7db3f8bd035ac5f889b5744f3b537352ee"
+    },
+    {
+      "path": "networkProxy.ts",
+      "sha256": "7e41d1f5315986efb07ff5257a8b14a41925efe389b4512caddd76e86687008a"
+    },
+    {
+      "path": "NetworkProxyFields.tsx",
+      "sha256": "8224564906383adda339afabfc402d2fc50b91c5a49a9a4d54b5c40f39e4669d"
     },
     {
       "path": "notices.css",
@@ -332,15 +372,15 @@
     },
     {
       "path": "Notices.tsx",
-      "sha256": "27c51ba2b29daa5a3a3f8a2799683b0f216df5b19922a18719dbb1bf9264f9dc"
+      "sha256": "8d75c8e2388c3d97dd29e38d234394d68e1dd78d14926d5fa414788ebeeff8d8"
     },
     {
       "path": "NotificationDeck.tsx",
-      "sha256": "e56d842163883b6fccc896a08110fa7295c01f2967ef621c9468002d3c00b2c6"
+      "sha256": "53eee607ac38e8eadf4344a2b06a4b0a594fe10780ccb8e60e7dbee545f0537a"
     },
     {
       "path": "notifications.css",
-      "sha256": "4b8b5ec914f5180112c33d94cf42902ebf40bd321e86e95988f1b37c4ff58c55"
+      "sha256": "51faca19e559ee47672c7aefeccddaa4f570a8ab8d4ed762462d7f48a67b035b"
     },
     {
       "path": "notifications.ts",
@@ -356,11 +396,11 @@
     },
     {
       "path": "Onboarding.tsx",
-      "sha256": "547ed4be5780ee8dd1320ff08780d6e77784e2d7d532f78b6dc041337605a812"
+      "sha256": "54798a3f5c627a2004a8fbfc02d36038c2e223867f490392428b7b31ebbce10d"
     },
     {
       "path": "PageActivity.tsx",
-      "sha256": "f678ff683c50c6a38a8648552e7f94357b023f60020afec81f231d8b134d02fd"
+      "sha256": "7c22c39dd05bb5d0f6f2ef934667374e1f448d546f5b40214ee659adadbb60e9"
     },
     {
       "path": "PageHeader.tsx",
@@ -372,23 +412,35 @@
     },
     {
       "path": "pages/CatalogMotion.tsx",
-      "sha256": "eb6405665d7c344cfb18d4dd5a9175045bfd22c4bf480f2fd7c18d4a481ba505"
+      "sha256": "4419c6618ee11af158e15137576453c3e01f430a3f1439009441e6ad2ae62e13"
     },
     {
       "path": "pages/CatalogView.tsx",
-      "sha256": "d03491df3a8a85db04c24ca9fe8ea01ca29684668476c5f0836b7a3cc17610e6"
+      "sha256": "508cf8cf5c6e7808b1d1a2ae86f7a9adcbdc8a7a66d73b435bb25b662d6c0679"
     },
     {
       "path": "pages/Downloads.tsx",
-      "sha256": "f7969ee707115bc434017de5f502d20c28b1ec84d44c431fc35cd8f27c97b6d2"
+      "sha256": "eae0ba6b61bc2a56673a2923d57edeeed20def2ab47fec98cc00868422f2915f"
     },
     {
       "path": "pages/GameSettingsFields.tsx",
-      "sha256": "d97f1ff0e627b2a12d2be94ea9dc2d2b9e0137c43c8886da82225b8e79b9c0d2"
+      "sha256": "ac4780fbe96f99dd13afe070f972a7a69c98cfc229d17456a8b131eaa3bb3016"
     },
     {
       "path": "pages/InstallComponentCard.tsx",
       "sha256": "6d2d242adfbc885190631679e8e40c8459fc6a2d6a2ca89c6598ee773e07ed7f"
+    },
+    {
+      "path": "pages/InstallComponents.tsx",
+      "sha256": "f279c06cee4e205c5a8d4a08326c7502db962c69707d89fc86d9e7ea0cb62560"
+    },
+    {
+      "path": "pages/JavaDownloads.tsx",
+      "sha256": "047ac6b04f646cd78ae09bcc90eb699495d88d1b3e8c8f236eff845211538842"
+    },
+    {
+      "path": "pages/LoaderModifyPage.tsx",
+      "sha256": "3db92698e4673625733b91541542a5d68489fc7fee5b914d0864d68e0b7d4d57"
     },
     {
       "path": "pages/LocalModChannels.tsx",
@@ -396,19 +448,19 @@
     },
     {
       "path": "pages/LocalResourcePage.tsx",
-      "sha256": "532db0f72295b3777a1f4558ae0845dcf7abb124fcd062f17ed9743f070141d4"
+      "sha256": "2666309e5d02fd2e13887360ecbb53051e940271870fe32b8b22356ac8c6752b"
     },
     {
       "path": "pages/LocalResources.tsx",
-      "sha256": "2d3877affaa7994452e3c3eea0b7f1e8b1732f9df702f06743e3203e92828f33"
+      "sha256": "8771852db8d4c556bb307f8e84fbebf231b6fd70174a3412eb25db111d31b73d"
     },
     {
       "path": "pages/MinecraftInstall.tsx",
-      "sha256": "98b23c9a987b3a5525e9495a28ca0f5536481aed55f496644f098af7f91875c0"
+      "sha256": "8d7830816b53544c922dcd325ead6f044d0ccaa106f43ce88bf6c7f5a60c2979"
     },
     {
       "path": "pages/MinecraftInstallPage.tsx",
-      "sha256": "fe49a358ffd6699dc493322096357032df3fba82a2372c78a44a2242bb1d89cc"
+      "sha256": "95e04ed23c9d6992ba8d05d22a6fefab84e2a588f3efefc510edb7ce78b24bf7"
     },
     {
       "path": "pages/MinecraftTypeIcon.tsx",
@@ -432,15 +484,19 @@
     },
     {
       "path": "pages/Multiplayer.tsx",
-      "sha256": "280bc68cc4f576203993a4b90f70e2dfdec4b44a72059e0b3cde739b7cbba68c"
+      "sha256": "30c80759102ceaf4f60786220de9da3ae58ad356046753833b1660af54a2d694"
     },
     {
       "path": "pages/MultiplayerInviteInput.tsx",
       "sha256": "ce7c7d4d2d20d18ff4906988e7aa62890d352326ce82ec66d51380173221ad44"
     },
     {
+      "path": "pages/MultiplayerMembers.tsx",
+      "sha256": "100829936d9ce41737d1e4a90c87a55aa796e8c946715d2e5144cc62047fe43d"
+    },
+    {
       "path": "pages/MultiplayerOfflineLan.tsx",
-      "sha256": "ed6d05933d605a88a90230546410bf1c125b85ccfb64f347a1593451b853b56d"
+      "sha256": "3067369806f7591aaf297ed2e228bff26fdfee186c72bd63155ea6a446de3cd9"
     },
     {
       "path": "pages/MultiplayerTerracotta.tsx",
@@ -456,7 +512,7 @@
     },
     {
       "path": "pages/PlayerLittleSkinLogin.tsx",
-      "sha256": "7cc5f1e3aa8ba596da036e15622d5b70106c6dc78692661dc3164f7b9eabfbd6"
+      "sha256": "6aa77e5a9ca80b3bbab910ded874eb93b1bf7bd60890524d7ac7b72358cccd42"
     },
     {
       "path": "pages/PlayerLogin.tsx",
@@ -468,11 +524,11 @@
     },
     {
       "path": "pages/Players.tsx",
-      "sha256": "7f90ad75bdd2fd0415f2c8a51253b37484983d75cd1a653bcb5731b4e8568381"
+      "sha256": "9481b072de8f5c47984d188385a4e7dbb110533fa5e510c8e645343844eb6a83"
     },
     {
       "path": "pages/PlayerSkinDialog.tsx",
-      "sha256": "6d4833b3fa80c841604dc653ab722114cd0b8cd56a55a2fe51e90fcb1bd7e583"
+      "sha256": "5bbc6e2fb5addaa1fef966bd2a9abc7e5bb00a64e4fa3a4be2886ad12a552319"
     },
     {
       "path": "pages/PlayerYggdrasilLogin.tsx",
@@ -488,7 +544,7 @@
     },
     {
       "path": "pages/ProjectPage.tsx",
-      "sha256": "cce2f38ab406289c2d6a8ef9118d568f6daa0f275164f070f7a47fcd56d73485"
+      "sha256": "283cfce0d82299aa2bf0f6f7aa42f05ef9bce9119fa552f1d62854f9f4b1cc4b"
     },
     {
       "path": "pages/ResourceDownloadDialog.tsx",
@@ -496,39 +552,67 @@
     },
     {
       "path": "pages/Resources.tsx",
-      "sha256": "079eb01483c0fe4b869318066b07a88915aede31277db4b512dac36c11d87ec7"
+      "sha256": "9cdd70a98e77546c367c6ca3bca328e751db0553558b843669773013425ca7d9"
     },
     {
       "path": "pages/ResourceSubpage.tsx",
-      "sha256": "489a2b276163a0fc9371345956485c70fb0b921d748b97d17872713be2d5e0eb"
+      "sha256": "6f90b634d8cfc30d8fe80d3385d49639c1a6843c271706587673271318f30817"
+    },
+    {
+      "path": "pages/ScreenshotViewer.tsx",
+      "sha256": "29e9448021a47b385cff338eb17eec624d1c8cbbd01c1e5ccace1991c8695b8c"
     },
     {
       "path": "pages/Settings.tsx",
-      "sha256": "762771e530778a288457f332b43416aa60c4d8076a648ec98b08826919ccc845"
+      "sha256": "9cb965fca297a8eed8ca3bc8ad4736e3168b221ce929d7cb2130d05558734b10"
     },
     {
       "path": "pages/useInstallCatalog.ts",
-      "sha256": "e05c409bad9bc6d7fe22b18e8210fbf47f5630e056efa2028e39f96137458ee0"
+      "sha256": "c5980a1145ac2d4cb39a0b78f131c30427df4f2e934c6bceba1e112036413183"
     },
     {
       "path": "pages/useLocalModUpdate.tsx",
       "sha256": "352ee56c4ac11e1b450126c77c5aa46740aecc1d7c675cca97c233305f9c8fcd"
     },
     {
+      "path": "pages/useScreenshotImageTransition.ts",
+      "sha256": "2fe3606594c2102882c5977a81dcbd88ed9b3903032b7bbdd0b4c1f62a531196"
+    },
+    {
+      "path": "pages/useScreenshotTextTransition.ts",
+      "sha256": "1cf279f46810c27ce1e5faaec26e8768c22dff4f8bd8f8b883f5afd7726e2eff"
+    },
+    {
+      "path": "pages/useScreenshotViewerMotion.ts",
+      "sha256": "4974fe03c6ed97ed3fb92824b097071b6e53a1354a69f7148894d5cb4f041b1d"
+    },
+    {
       "path": "pages/Versions.tsx",
-      "sha256": "a07e7303cba996eea258d7c2125f7cc6cc2f61c275f2995bf7e307821bc0f280"
+      "sha256": "3814cab965ed46e6eef74cf441e3e7384f0bd69092d822111933d8b42995e152"
     },
     {
       "path": "pages/VersionSettings.tsx",
-      "sha256": "13dc5d906db877d386f4d5b2d1f92459ee3c536bbf973916e8c55a7b00e92b7c"
+      "sha256": "2725fa11b7361f5e55ff3a507a50a7b0ff2dd1feb43706478de36b14a216fcc6"
+    },
+    {
+      "path": "pages/WorldBackups.tsx",
+      "sha256": "def40b207d5c5b8e894fd7d271f8d9beabfab293c9525ccbfc99c89333c88307"
     },
     {
       "path": "pages/WorldDatapacks.tsx",
-      "sha256": "8ed2f67357a7e14a1bbc4d6a322f3f0fcc3c7adf1afcaaafb52bbc2c701df22f"
+      "sha256": "90fba22da303f613fd87a343e11c919a36105aa302a4a12b1ba18de7a10ce54f"
     },
     {
       "path": "pages/YggdrasilServerSelect.tsx",
       "sha256": "16ea8b7230c702e829489f65e1f0bc24a86f8291b6dfefe3e2cdd8568980ba3d"
+    },
+    {
+      "path": "PageTabList.tsx",
+      "sha256": "3a121f3ec0a9c3d6a940b8e2291abd3bc04b04971a14bb9b12f6b3607b97999f"
+    },
+    {
+      "path": "PaletteEditor.tsx",
+      "sha256": "35b6f01a7c0d0c8cdd9da49db818067648bfbb929f325c1ec3497c38bd2b9e52"
     },
     {
       "path": "pixel-geometry.css",
@@ -540,15 +624,19 @@
     },
     {
       "path": "player-login.css",
-      "sha256": "e7ed9f7b6215142ba21efda459f2fc91d6de6520224dba3bda4075ac7a0633b7"
+      "sha256": "3dbf517e5dbbbde88a1945c6f780683cb1080191338e892f1bcd1fc798095a2d"
     },
     {
       "path": "player3dActions.ts",
       "sha256": "f1fb85fde48a618bb94375765d04a5306be2273c8c4815f0f2f68510c861d67e"
     },
     {
+      "path": "PlayerAccountImprint.tsx",
+      "sha256": "66a87a542340f65d20540439a6b5b8b04331413acbf2227e44956801737a94ba"
+    },
+    {
       "path": "playerAccountLabel.ts",
-      "sha256": "279fcec10974edc1bb360cc2688eae77582dd345768d6ca67dc84807a545876f"
+      "sha256": "e50fb03971f8676c14a4b4ad170580b728cbd2925eebbe452821cc4d40ec7862"
     },
     {
       "path": "PlayerCamp.tsx",
@@ -564,7 +652,7 @@
     },
     {
       "path": "players.css",
-      "sha256": "c2f4a179e436e82ea475216ecfb9f7b3c06dac6f5fab65f76c52695ce26bf55c"
+      "sha256": "b4c09e6827012a3fb7a3705197d1b15bd8317127ad41e25bad4422d481eb294c"
     },
     {
       "path": "PlayerSkinPreview.tsx",
@@ -580,7 +668,7 @@
     },
     {
       "path": "resources.css",
-      "sha256": "ed50d8a471667f4d49471db6ae51b7f11fd4ac7b3bfbc62b9d0a16dbe8fbb9f7"
+      "sha256": "1c478db390d43edba7820889f4ae0223a0e49f014b3dd094fa4c9102bcd0d97d"
     },
     {
       "path": "resourceSources.tsx",
@@ -588,7 +676,7 @@
     },
     {
       "path": "scrollbars.css",
-      "sha256": "331975290037d558f311524d5f5fa4607406896bb795b8f183a5690a166a9f6b"
+      "sha256": "e2ae013bb1a8c79d818b53f3ac854d147ebf2491f13c8801d723ec3d055f88a1"
     },
     {
       "path": "scrollbars.ts",
@@ -600,15 +688,19 @@
     },
     {
       "path": "settings.css",
-      "sha256": "a8c5f02487a867ed1a3ff20585b59f9ed58fe9c7e59f09a6c5a1403cfe600a0a"
+      "sha256": "46f9abfb5f886145b46c7b5144729ce54205b28826a5f070a6640b607bcc0c6a"
+    },
+    {
+      "path": "SettingsSegments.tsx",
+      "sha256": "8390430b6d019b1813ef09da004beb08760aa5483a9bb41c6d004036d0d6cf10"
     },
     {
       "path": "sidebar.css",
-      "sha256": "a04afe98627e317313399d01c73a9f7b8317f199fa5becee3f048c11417bb55f"
+      "sha256": "318a2e7fcc9c838d8b9604ad0feae9a77c6c9eb5e99e472b592c6ab4262f1ef5"
     },
     {
       "path": "SidebarDownloads.tsx",
-      "sha256": "54a1d11b93461887fa8a7b1b0cba2c561ec8365ca4fa133655b36ce4fb1e7ac0"
+      "sha256": "b4bdfa5f8367e3387b987097718c204a60230b5062317a777592bd6e6d9ef28f"
     },
     {
       "path": "SidebarProgress.tsx",
@@ -620,7 +712,7 @@
     },
     {
       "path": "skinview3dAdapter.ts",
-      "sha256": "be0f758a94dcc822413b5d90225938eb6f0157415a3a8281ca77be7c80cfbde6"
+      "sha256": "dd294b6c6fd67cd5a2291a0e6d465fb9c685e5f5cfa1ee013d3828eecd98de8c"
     },
     {
       "path": "split-button.css",
@@ -636,11 +728,11 @@
     },
     {
       "path": "store.tsx",
-      "sha256": "18ed006502317088fb105bb3600118c0f614781f84278a50026a87899d88f83c"
+      "sha256": "106ae8ec3e4e1671181971ab7157a581a331d848c202f6272a89de0b26dad844"
     },
     {
       "path": "styles.css",
-      "sha256": "8742c498cf05fd97eb6b87d89e6c9e063e7c06a379de3bcc4dfeba8309659a59"
+      "sha256": "bc0dd74af226e7a5eb3ae90024c7a2e6ef926264157dba2e92bf66cd31aa82a6"
     },
     {
       "path": "surfaceMotion.ts",
@@ -648,19 +740,23 @@
     },
     {
       "path": "surfaces.css",
-      "sha256": "85b1e4562c96f10f0ca589caf2f1ae66a31bb0c5517153544c6f8ad274eabbc9"
+      "sha256": "6550688f657a1445f4b1d75cd945e090606dfcc069cee875833ae652e2716a1f"
     },
     {
       "path": "tasks.tsx",
-      "sha256": "5f405ddc677e3b0e33e12a527a8f547ef512dd13e34037f7f5b9aefd7173b60f"
+      "sha256": "0697b2ddf8e4bc03009025dc06c704423234c17fa9c575c3eecfe740ad51193a"
     },
     {
       "path": "taskStore.ts",
       "sha256": "16d4305aef978b073385dec628e1a746e087492651af3f53b03eb0f704b2f956"
     },
     {
+      "path": "ThemePicker.tsx",
+      "sha256": "232297a3a137cdffa25cd6df6e56c72b0ed4d64e427a19ba93dce51e6a5d5cb4"
+    },
+    {
       "path": "Titlebar.tsx",
-      "sha256": "bfe661dbe1a6f52ae8a059185e719db52bac97d2ab3bca2d285d06eed0683bc5"
+      "sha256": "faadcda6dc68fbf5cd7ceb0e83dd6c78739a7aee5a034df3a68c19642844f6cf"
     },
     {
       "path": "tooltip.css",
@@ -672,7 +768,7 @@
     },
     {
       "path": "types.ts",
-      "sha256": "c946c7d116504a6be660c6853ea1b4d909190f7204028f316cf2019e9c06a64a"
+      "sha256": "d7ebd6f08de265a6bbdc35953b1ffea15a12b443169de701a633562eb5a13681"
     },
     {
       "path": "UpdateCheckButton.tsx",
@@ -684,11 +780,15 @@
     },
     {
       "path": "useAutoSavedSettings.ts",
-      "sha256": "2407409aead613731f5e6705d5f75b9cf3a9e5959ce1a89aa0483df074e0ea27"
+      "sha256": "4166f9956488f5a0d6b4247957522950f622cc5b20d6e03572f9e436c3534eec"
     },
     {
       "path": "useAvailableMemory.ts",
-      "sha256": "7cd9b71e40d7af61681512c1a6e63a03cb9bbaf4226b7d3c5ba59d3a79407a3e"
+      "sha256": "9701b018ff72e0d9ae7c09cce41048b7635eedbd4d65f80545e1b1c1ba85aeea"
+    },
+    {
+      "path": "useCardListView.ts",
+      "sha256": "7a93001a9b11c7e0186fa0eeae014e08eed00ecae5f7dc682ef0dc7df5c7e2c9"
     },
     {
       "path": "useHomeContent.ts",
@@ -704,7 +804,7 @@
     },
     {
       "path": "useImageResource.ts",
-      "sha256": "2a914c3691f45352c287a62f0665f4de4112187a136accfb25943a3731c19509"
+      "sha256": "7f75c6a5167a63c4b6e94c6883c9823d68d0a9e3363e59313ffebb1df73786b5"
     },
     {
       "path": "useInterfaceMotion.ts",
@@ -720,23 +820,31 @@
     },
     {
       "path": "useLittleSkinLogin.ts",
-      "sha256": "ce4a8c96fc734d0ab1df52d72a726a23d7fb47d83b9d43f19a2b0cf15c406094"
+      "sha256": "e43c1a7d8b996cd58bb4757f6839722468421c2c253519bbf09b6c33afb438d4"
+    },
+    {
+      "path": "useLoaderModifications.ts",
+      "sha256": "01804a38b3e9e08e6d68f37a39703916a31d33b5ae27b0429cf007ab4a4547f3"
     },
     {
       "path": "useModalMotion.ts",
-      "sha256": "35e389cdb520c970ea9e39962488dd75a8eaeb36800021e0cdd0f7d478050426"
+      "sha256": "96cc819e0aebfde90ccd76be48808d80ae0d68d7b7dd150910489d3d7fb911b5"
     },
     {
       "path": "useMultiplayer.ts",
-      "sha256": "0a98753af2263c24495bec9b4097e9494d9498aec0249f98f57b35bb2b2a8dab"
+      "sha256": "6fb92b49a4c2a080568161656434d37687cf4a29ee0166076d491db5dc61b07e"
     },
     {
       "path": "useNavigationTransition.ts",
-      "sha256": "87739532879033faf18013004565dfa75096492f506f5b17e6fcb9f5478bd5a0"
+      "sha256": "ad1e147c2fb832f49412908ab1975f4d8ddfc5d25cc0e72855a67fae50ecf10c"
     },
     {
       "path": "useNoticeReorder.ts",
       "sha256": "fcf3af6cb1cc764cb0dbb4529551a921d02ec7ca198d9b877a81cd52ba195daf"
+    },
+    {
+      "path": "useNotificationLayer.ts",
+      "sha256": "467f2809b87b04f255b1e614e74e78ff00dc406f75936d0ef6c8c0597c24c9b6"
     },
     {
       "path": "usePlayerAppearanceTransition.ts",
@@ -747,8 +855,12 @@
       "sha256": "b6f365e319986ca6e08a17e668d8918a27fb0306a8377b1336ccc269cad73d1e"
     },
     {
+      "path": "usePlayerIdentityTransition.ts",
+      "sha256": "195aa397ce70a8db97cb89bc22b324df034d51314d25dcc1a85f2521650e7aaf"
+    },
+    {
       "path": "usePlayerLogin.ts",
-      "sha256": "1534419c8f9a206c0652ebb10f7c010f162a8e1722fa132f9987a1eef5dc4688"
+      "sha256": "abc4f5f862c2381b9e715f0027f928a843b0b3161ea53f63b56c622f0879856a"
     },
     {
       "path": "usePlayerLoginTransition.ts",
@@ -756,11 +868,15 @@
     },
     {
       "path": "usePlayerViewTransition.ts",
-      "sha256": "421b40b920dbe7b8a092738abc39950af684aeace6ca9de5c7d62a3374ede8f3"
+      "sha256": "b658526846b0410105cd6b66dbf0e780eff632c811018b881e9aca61ac1dc552"
     },
     {
       "path": "usePointerReorder.ts",
       "sha256": "314734579104ddd2ebb4bf360e1941ccaaab026dfb69df87916337f0865f0cf0"
+    },
+    {
+      "path": "useScrollEdges.ts",
+      "sha256": "7dcc6b43c8334dc481c8d623044c53605694f971e19ffbaf4f0a1f78ac3e7b8a"
     },
     {
       "path": "useSelectPopupMotion.ts",
@@ -772,7 +888,7 @@
     },
     {
       "path": "useVersionPickerPopup.ts",
-      "sha256": "c6fa3f73fc3794529f3ad7c40e8e60ff7789e27813b7161496394a3e7a702ee3"
+      "sha256": "4f7eca862cf045caaa48cefd27e567aa7f9ed9a7360fc7d0be9ceb6f1cdd86c9"
     },
     {
       "path": "useVersionViewTransition.ts",
@@ -788,7 +904,7 @@
     },
     {
       "path": "VersionContextMenu.tsx",
-      "sha256": "9d4fcd034aeaf54c4d813f1e73385c905c7f30abc36728952eb02c7053ce2d26"
+      "sha256": "e74ab19cbb9c3300573b5dbd3e1b11c64fa63c2390a8825a75fdc0677b4f49ce"
     },
     {
       "path": "VersionDirectoryResults.tsx",
@@ -800,19 +916,27 @@
     },
     {
       "path": "VersionManageDialog.tsx",
-      "sha256": "328b2429f53e05df5bb72574b62a29e8014208c6028f87a124bc98a3036f7649"
+      "sha256": "19564671fd5c5604528a838b488b8f2899535560cfe053b7248027b5e2ab675f"
     },
     {
       "path": "versions.css",
-      "sha256": "27b609956542c74bb4791efbd55f4ce26a42c27bec0f74e8e25abf1946c8b1b5"
+      "sha256": "4739568d2de609d6c0a39b380265c6a4b1f08608caa3182f3ba265b16ba5033d"
     },
     {
       "path": "VersionSwitchButton.tsx",
       "sha256": "819d773d4b594c18b0e7fbfdee48d3da1ed5f32b8f3aaa857677fd79e15c2737"
     },
     {
+      "path": "VirtualList.tsx",
+      "sha256": "4cdb83c66b5e233ac1ee9aa9ccd64d40436091fbe8d02b1ccfad942851d1255c"
+    },
+    {
       "path": "window-motion.css",
       "sha256": "b51f3e7f37ab22955c79647b7c2ab0c91aac26643c80e7abf01218530cc183ab"
+    },
+    {
+      "path": "windowActivity.ts",
+      "sha256": "880e805dca050332c3ab44c10bf3aa1216d9af17549b7d681c0bedfc7649b2b7"
     },
     {
       "path": "windowDrag.ts",
@@ -820,11 +944,11 @@
     },
     {
       "path": "windowMotion.ts",
-      "sha256": "4856c67f839526929a98eda4053a6142285849eb6d84d9097eac77c0680ccf72"
+      "sha256": "806cebf91392036f103eed65eb24144052601a21580d945679b37241987a658f"
     },
     {
       "path": "windowSession.ts",
-      "sha256": "f07bb8c1ebc98591f6de1a53c7990af270b6312b5f05a73e15f9df72e7a3c979"
+      "sha256": "11b676975e1936e054e4dc43bc1928fbc78bfac0373f3770574b63023e98b18d"
     },
     {
       "path": "WorkspaceFooter.tsx",

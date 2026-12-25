@@ -1,7 +1,31 @@
-/* Layouts share the app theme; switching scenes only changes their arrangement. */
+/* Both views keep the preview on the left and the collection on the right. */
 .players-page {
   --players-stage: var(--soft);
   --players-font: PlayerPixel, "Microsoft YaHei", monospace;
+  --players-heading-gap: clamp(6px, 1.5cqh, 12px);
+  /* Account identity nameplate tokens — Light mode */
+  --ms-ink: #0b6645;
+  --ms-badge-bg-top: color-mix(in srgb, #daf8ea 84%, var(--panel));
+  --ms-badge-bg-bot: color-mix(in srgb, #b8ecd3 78%, var(--panel));
+  --ms-badge-edge: color-mix(in srgb, #149664 56%, var(--panel));
+  --ms-badge-sheen: rgba(255, 255, 255, 0.78);
+
+  --ygg-ink: #16488f;
+  --ygg-plate-bg-top: color-mix(in srgb, #e6f2ff 86%, var(--panel));
+  --ygg-plate-bg-bot: color-mix(in srgb, #d0e5ff 80%, var(--panel));
+  --ygg-plate-edge: color-mix(in srgb, #2f7ae5 50%, var(--panel));
+  --ygg-plate-sheen: rgba(255, 255, 255, 0.74);
+
+  --off-ink: #4b5156;
+  --off-bevel-hi: rgba(255, 255, 255, 0.64);
+  --off-bevel-lo: rgba(66, 70, 75, 0.14);
+  --off-badge-bg: color-mix(in srgb, #e2e0da 66%, var(--panel));
+  --off-badge-edge: color-mix(in srgb, #82878c 48%, var(--panel));
+  --off-icon-border: #63686d;
+  --off-icon-mid: #9ba0a5;
+  --off-icon-light: #bcc0c4;
+  --off-icon-mortar: #74797e;
+  --off-icon-hi: #dcdfe2;
   color: var(--ink);
   background: var(--bg);
   display: flex;
@@ -10,6 +34,30 @@
   min-height: 0;
   padding: 8px;
   container: players / size;
+}
+:root[data-theme="dark"] .players-page {
+  --ms-ink: #86f2c4;
+  --ms-badge-bg-top: color-mix(in srgb, #174c39 86%, var(--panel));
+  --ms-badge-bg-bot: color-mix(in srgb, #0f3628 90%, var(--panel));
+  --ms-badge-edge: color-mix(in srgb, #34d399 54%, var(--panel));
+  --ms-badge-sheen: rgba(167, 243, 208, 0.24);
+
+  --ygg-ink: #9bd0ff;
+  --ygg-plate-bg-top: color-mix(in srgb, #1d3556 88%, var(--panel));
+  --ygg-plate-bg-bot: color-mix(in srgb, #142740 92%, var(--panel));
+  --ygg-plate-edge: color-mix(in srgb, #60a5fa 50%, var(--panel));
+  --ygg-plate-sheen: rgba(186, 230, 253, 0.2);
+
+  --off-ink: #bfc5cb;
+  --off-bevel-hi: rgba(226, 232, 240, 0.11);
+  --off-bevel-lo: rgba(6, 9, 13, 0.36);
+  --off-badge-bg: color-mix(in srgb, #31373e 72%, var(--panel));
+  --off-badge-edge: color-mix(in srgb, #949da6 40%, var(--panel));
+  --off-icon-border: #4e555d;
+  --off-icon-mid: #747c85;
+  --off-icon-light: #949ca5;
+  --off-icon-mortar: #525961;
+  --off-icon-hi: #b9c0c8;
 }
 .page:has(> .players-page) {
   display: flex;
@@ -28,10 +76,8 @@
   align-items: center;
 }
 .players-heading {
-  flex-shrink: 0;
-  justify-content: flex-end;
-  gap: 16px;
-  margin-bottom: clamp(10px, 3cqh, 28px);
+  grid-area: 1 / 1;
+  min-height: max(36px, var(--button-height));
 }
 .players-page .button {
   min-height: var(--button-compact-height);
@@ -45,12 +91,18 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  /* Keep the action row usable when a short window reduces the scene width. */
-  grid-template-columns: minmax(280px, min(40cqw, 54cqh, 420px)) minmax(0, 1fr);
+  grid-template-columns: min(40cqw, clamp(280px, 54cqh, 420px)) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  gap: clamp(12px, 3cqw, 28px);
+  column-gap: clamp(12px, 3cqw, 28px);
   align-items: stretch;
   overflow-anchor: none;
+}
+.players-workspace:has(> .players-heading) {
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: var(--players-heading-gap);
+}
+.players-heading + .player-preview {
+  grid-row: 2;
 }
 
 /* Shared feedback covers raw buttons, login forms and the rename dialog. */
@@ -101,7 +153,7 @@
     ease;
 }
 
-/* Separate snapshots let the preview, list and cards move and resize together. */
+/* Keep the preview stable while the cards move between grid and list. */
 .players-page .player-preview {
   view-transition-name: sfmcl-t-player-preview;
 }
@@ -172,6 +224,7 @@
   min-width: 0;
 }
 .player-preview {
+  grid-column: 1;
   padding: 2px;
   display: flex;
   flex-direction: column;
@@ -210,12 +263,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    #0006,
-    transparent 24%,
-    transparent 72%,
-    #0006
-  );
+  background: linear-gradient(#0006, transparent 24%, transparent 72%, #0006);
   pointer-events: none;
 }
 :root[data-theme="dark"] .players-scenery img {
@@ -392,10 +440,26 @@
   pointer-events: none;
 }
 .players-kind {
+  position: relative;
+  overflow-wrap: anywhere;
   gap: 5px;
   margin-top: clamp(4px, 1cqh, 8px);
   color: var(--muted);
   font-size: 11px;
+}
+.players-kind-current,
+.players-kind-outgoing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+.players-kind-outgoing {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
 }
 .players-kind svg,
 .players-info small svg {
@@ -407,6 +471,26 @@
   font-size: 10px;
   gap: 4px;
   white-space: nowrap;
+}
+.players-actions-stage {
+  position: relative;
+}
+.players-actions-outgoing {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  pointer-events: none;
+}
+.players-actions-outgoing > .players-yggdrasil-manage {
+  margin-top: 0;
+}
+.players-action-item-outgoing {
+  position: absolute;
+  pointer-events: none;
+}
+.players-action-item-outgoing > * {
+  width: 100%;
+  height: 100%;
 }
 .players-actions {
   flex-wrap: nowrap;
@@ -531,6 +615,7 @@
   opacity: 1;
 }
 .players-collection {
+  grid-area: 1 / 2 / -1;
   min-width: 0;
   min-height: 0;
   display: flex;
@@ -541,7 +626,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 36px;
-  margin-bottom: clamp(6px, 1.5cqh, 12px);
+  margin-bottom: var(--players-heading-gap);
 }
 .players-collection-heading h2 {
   display: flex;
@@ -573,8 +658,16 @@
   --surface-fill: var(--soft);
   color: var(--accent);
 }
+.players-cards-viewport {
+  --scroll-edge-fade-color: var(--bg);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
 .players-cards {
   position: relative;
+  z-index: 0;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -653,7 +746,68 @@ body[data-player-dragging="true"] * {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
+
+/* Inline account identity nameplates */
+.players-account-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  font-weight: 600;
+  clip-path: var(--corner-badge);
+}
+.players-account-badge[data-account-kind="microsoft"] {
+  color: var(--ms-ink);
+  background: linear-gradient(
+    180deg,
+    var(--ms-badge-bg-top),
+    var(--ms-badge-bg-bot)
+  );
+  box-shadow:
+    inset 0 1px 0 var(--ms-badge-sheen),
+    inset 0 0 0 1px var(--ms-badge-edge);
+  letter-spacing: 0.01em;
+}
+.players-account-badge[data-account-kind="yggdrasil"] {
+  color: var(--ygg-ink);
+  background: linear-gradient(
+    180deg,
+    var(--ygg-plate-bg-top),
+    var(--ygg-plate-bg-bot)
+  );
+  box-shadow:
+    inset 0 1px 0 var(--ygg-plate-sheen),
+    inset 0 0 0 1px var(--ygg-plate-edge);
+}
+.players-account-badge[data-account-kind="offline"] {
+  color: var(--off-ink);
+  background: var(--off-badge-bg);
+  box-shadow:
+    inset 1px 1px 0 var(--off-bevel-hi),
+    inset -1px -1px 0 var(--off-bevel-lo),
+    inset 0 0 0 1px var(--off-badge-edge);
+}
+.players-account-glyph {
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+}
+.players-account-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .players-select {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -693,15 +847,19 @@ body[data-player-dragging="true"] * {
   overflow-wrap: anywhere;
 }
 .players-info small {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: 5px;
+  min-width: 0;
+  max-width: 100%;
   color: var(--muted);
   font-size: 11px;
   margin-top: 5px;
 }
 .players-page .players-icon-button {
   position: absolute;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: var(--button-small-height);
@@ -821,21 +979,6 @@ body[data-player-dragging="true"] * {
   padding: 4px;
 }
 
-.players-page[data-view="gallery"] .players-workspace {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, min(42cqh, 326px)) minmax(0, 1fr);
-}
-.players-page[data-view="gallery"] .player-preview {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-}
-.players-page[data-view="gallery"] .players-figure {
-  --players-scene-height: min(350px, 107.36cqh, 58.333cqw);
-}
-.players-page[data-view="gallery"] .players-scenery {
-  clip-path: var(--corner-feature-left-inset-2);
-}
 .players-scenery[data-custom-background]::after {
   content: none;
 }
@@ -843,55 +986,24 @@ body[data-player-dragging="true"] * {
   object-position: center;
   filter: none;
 }
-.players-page[data-view="gallery"] .players-figure {
-  bottom: calc(var(--players-scene-height) * 49 / 350);
-}
-.players-page[data-view="gallery"] .players-figure-3d {
-  width: calc(var(--players-scene-height) * 185 / 350);
-  height: calc(var(--players-scene-height) * 266 / 350);
-  bottom: calc(var(--players-scene-height) * 35 / 350);
-}
-.players-page[data-view="gallery"] .players-figure .skin-body {
-  width: calc(var(--players-scene-height) * 112 / 350);
-  height: calc(var(--players-scene-height) * 238 / 350);
-}
-.players-page[data-view="gallery"] .players-identity {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: clamp(12px, 3cqh, 28px);
-  border-top: 0;
-  border-left: 1px solid var(--line);
-}
-.players-page[data-view="gallery"]:not([data-login]) .players-identity {
-  justify-content: flex-start;
-  gap: clamp(12px, 2cqh, 18px);
-}
-.players-page[data-view="gallery"]:not([data-login]) .players-identity-top {
-  flex-shrink: 0;
-  margin-bottom: 0;
-}
-.players-page[data-view="gallery"]:not([data-login])
-  :is(.players-actions, .players-yggdrasil-manage) {
-  margin-top: auto;
-}
-.players-page[data-view="gallery"] .players-identity h2,
-.players-page[data-view="gallery"] .players-name-transition {
-  font-size: clamp(20px, 4.2cqh, 32px);
-}
 .players-page[data-view="gallery"] .players-cards {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+  gap: 12px;
 }
 .players-page[data-view="gallery"] .players-card {
-  min-height: 64px;
+  padding: 14px 10px;
 }
 .players-page[data-view="gallery"] .players-select {
-  min-height: 40px;
-  padding: 0;
+  flex-direction: column;
+  align-self: stretch;
+  text-align: center;
 }
-.players-page[data-view="gallery"] .players-empty {
-  flex-direction: row;
+.players-page[data-view="gallery"] .players-info {
+  max-width: 100%;
+}
+.players-page[data-view="gallery"] .players-info small {
+  justify-content: center;
+  padding-inline: 18px;
 }
 .players-page[data-view="gallery"] .players-decoration {
   display: none;
@@ -909,69 +1021,83 @@ body[data-player-dragging="true"] * {
   .players-select {
     gap: 8px;
   }
-  .players-page[data-view="gallery"] .players-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @container players (max-width: 580px) {
-  .players-heading {
-    gap: 12px;
-  }
   .players-workspace {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, min(52cqh, 280px)) minmax(0, 1fr);
-    gap: 12px;
+    column-gap: 10px;
   }
-  .players-page .player-preview,
-  .players-page[data-view="gallery"] .player-preview {
-    display: grid;
-    grid-template-columns: minmax(0, 0.82fr) minmax(245px, 1.18fr);
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .players-page[data-view="gallery"] .players-workspace {
-    grid-template-rows: minmax(0, min(46cqh, 240px)) minmax(0, 1fr);
-  }
-  .players-page .players-identity,
-  .players-page[data-view="gallery"] .players-identity {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    border-left: 1px solid var(--line);
-    border-top: 0;
+  .players-identity {
     padding: 10px;
   }
-  .players-page .players-scenery {
-    clip-path: var(--corner-feature-left-inset-2);
+  .players-actions {
+    flex-wrap: wrap;
+    gap: 6px;
   }
-  .players-identity-top {
-    flex-wrap: nowrap;
-  }
+  .players-actions .players-action-label,
   .players-decoration {
     display: none;
   }
-  .players-page[data-view="gallery"] .players-info small {
-    font-size: 10px;
-  }
-  .players-page[data-view="gallery"] .players-select {
-    gap: 7px;
-    padding: 0;
+  .players-actions .players-action:is(:hover, :focus-visible):not(:disabled),
+  .players-skin-split:is(:hover, :has(button:focus-visible)):has(button:enabled)
+    .players-action {
+    padding-inline: 6px;
   }
 }
-@container players (max-width: 450px) {
-  /* Stack the scene above the identity before two side-by-side panels get cramped. */
-  .players-page .player-preview,
-  .players-page[data-view="gallery"] .player-preview {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+@container players (max-width: 400px) {
+  .players-workspace {
+    grid-template-columns: 32cqw minmax(0, 1fr);
+    column-gap: 8px;
   }
-  .players-page .players-identity,
-  .players-page[data-view="gallery"] .players-identity {
-    border-left: 0;
-    border-top: 1px solid var(--line);
+  .players-identity {
+    padding: 8px 6px;
   }
-  .players-page .players-scenery,
-  .players-page[data-view="gallery"] .players-scenery {
-    clip-path: var(--corner-feature-top-inset-2);
+  .players-identity h2,
+  .players-name-transition {
+    font-size: 15px;
+  }
+  .players-actions {
+    gap: 4px;
+  }
+  .players-page .players-yggdrasil-manage .button {
+    white-space: normal;
+    padding-inline: 4px;
+  }
+  .players-collection-heading,
+  .players-collection-heading h2 {
+    gap: 4px;
+  }
+  .players-card {
+    padding-left: 6px;
+  }
+  .players-select {
+    gap: 5px;
+  }
+  .players-avatar {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .players-avatar .skin-face {
+    width: 24px;
+    height: 24px;
+  }
+  .players-info strong {
+    font-size: 13px;
+  }
+  .players-info small {
+    font-size: 10px;
+    gap: 3px;
+  }
+  .players-account-badge {
+    height: 18px;
+    padding: 0 4px;
+    gap: 3px;
+    font-size: 9.5px;
+  }
+  .players-account-glyph {
+    width: 10px;
+    height: 10px;
+    flex-basis: 10px;
   }
 }
 @container players (max-height: 540px) {
@@ -992,15 +1118,10 @@ body[data-player-dragging="true"] * {
     font-size: 0;
   }
 }
-@container players (max-width: 350px) {
-  .players-heading > .button {
-    padding-inline: 9px;
-  }
-  .players-page[data-view="gallery"] .players-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .players-equipped {
-    font-size: 9px;
+@container player-stage (max-width: 130px) {
+  .players-page .players-model {
+    padding-inline: 4px;
+    gap: 3px;
   }
 }
 
@@ -1090,5 +1211,14 @@ body[data-player-dragging="true"] * {
   }
   .player-skin-file .helper {
     min-width: 0;
+  }
+}
+@media (forced-colors: active) {
+  .players-account-badge {
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
   }
 }
