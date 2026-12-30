@@ -1,4 +1,5 @@
 import type { Job, Tasks, Version } from "./src/types";
+import { offlineLanModLoader } from "./src/offlineLan";
 
 const stages = [
   { name: "检查环境", detail: "正在检查角色、游戏版本与 Java 环境…", delay: 900 },
@@ -78,6 +79,7 @@ export function createLaunchSimulation(initial: Tasks) {
     pendingLaunch = (async () => {
       // Leave time for the original request/indeterminate animation to appear.
       await wait(500);
+      const skipLan = selection.offlineLan && offlineLanModLoader(selection.version.loader);
       const job: Job = {
         id,
         createdAt: Math.floor(Date.now() / 1000),
@@ -85,13 +87,13 @@ export function createLaunchSimulation(initial: Tasks) {
         status: "running",
         steps: [],
         currentStep: 0,
-        log: [],
+        log: skipLan ? ["当前加载器暂不支持离线局域网，本次启动已自动关闭"] : [],
         launch: {
           versionId: selection.version.id,
           gameVersion: selection.version.version,
           directory: selection.directory,
           playerName: selection.playerName,
-          offlineLan: selection.offlineLan,
+          offlineLan: selection.offlineLan && !skipLan,
           running: false,
         },
       };
@@ -130,10 +132,10 @@ export function createLaunchSimulation(initial: Tasks) {
 
   return {
     getSnapshot: () => snapshot,
-    recordCompletedJob(title: string) {
+    recordCompletedJob(title: string, log = [title + "已完成"]) {
       const id = `showcase-job-${++sequence}`;
       const job: Job = {
-        id, title, status: "completed", clearable: true, steps: [], currentStep: 0, log: [],
+        id, title, status: "completed", clearable: true, steps: [], currentStep: 0, log,
       };
       snapshot = { ...snapshot, jobs: [job, ...snapshot.jobs] };
       return id;

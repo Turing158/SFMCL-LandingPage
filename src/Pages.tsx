@@ -27,7 +27,7 @@ import { Landscape } from "./Scene";
 import type { ReleaseState } from "./useReleases";
 
 // Published packages can lag behind the launcher preview.
-const downloadVersion = "v1.1.2";
+const downloadVersion = "v1.1.3";
 
 const downloadPlatforms = [
   {
@@ -58,12 +58,12 @@ const downloadArchitectures = {
     { name: "x86", detail: "32 位" },
   ] as const,
   linux: [
-    { name: "x64", detail: "x86_64 · .deb", size: 8_211_600 },
-    { name: "ARM64", detail: "AArch64 · .deb", size: 8_162_000 },
+    { name: "x64", detail: "x86_64 · .deb", size: 8_217_744 },
+    { name: "ARM64", detail: "AArch64 · .deb", size: 8_162_782 },
   ],
   macos: [
-    { name: "ARM64", detail: "Apple 芯片 · .dmg", size: 7_205_819 },
-    { name: "x64", detail: "Intel 芯片 · .dmg", size: 7_253_182 },
+    { name: "ARM64", detail: "Apple 芯片 · .dmg", size: 7_020_639 },
+    { name: "x64", detail: "Intel 芯片 · .dmg", size: 7_260_812 },
   ],
 };
 
@@ -73,14 +73,14 @@ const windowsPackages = [
     icon: FileBox,
     description: "下载 EXE 后直接运行，需先安装 WebView2 Runtime。",
     fileName: "SFMCL-T.exe",
-    sizes: { x64: 6_068_736, x86: 5_591_040 },
+    sizes: { x64: 6_144_512, x86: 5_659_648 },
   },
   {
     name: "安装包版",
     icon: Package,
     description: "按安装向导完成设置，可联网补装 WebView2。",
     fileName: "SFMCL-T installer.exe",
-    sizes: { x64: 6_206_196, x86: 6_022_812 },
+    sizes: { x64: 6_280_573, x86: 6_096_028 },
   },
 ];
 
@@ -140,7 +140,7 @@ function DownloadAction({
       <span>
         <strong>下载 {name}</strong>
         <small>
-          {detail} · {(size / 1024 / 1024).toFixed(1)} MB
+          {detail} · {(size / 1024 / 1024).toFixed(2)} MiB
         </small>
       </span>
     </a>
@@ -309,7 +309,7 @@ export function Download() {
             <strong>运行前的准备</strong>
           </div>
           <p>
-            启动游戏时会优先使用已有的兼容 Java，缺少时默认联网下载并安装。
+            启动 Minecraft Java 版时会优先使用已有的兼容 Java，缺少时默认联网下载并安装。
             {platform === "windows" && (
               <>
                 单文件版还需要系统已安装{" "}
@@ -328,6 +328,12 @@ export function Download() {
             <p>
               x64 适用于 Windows 10 / 11 64 位系统。x86 适用于 Windows 10 32
               位系统，也可在 64 位 Windows 上运行。
+              <Link to="/docs/bedrock">基岩版安装与启动</Link>仅在 Windows 开放测试，需对应的游戏许可。
+            </p>
+          )}
+          {platform === "macos" && (
+            <p>此版本未经 Developer ID 签名与 Apple 公证。若首次打开受到拦截，请先核实文件来源，再参阅
+              <a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noreferrer">Apple 支持 <ExternalLink size={12} /></a>。
             </p>
           )}
           <Link to="/docs" className="text-link">

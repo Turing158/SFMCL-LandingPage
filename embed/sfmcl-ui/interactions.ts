@@ -1,7 +1,16 @@
 // Keep the synced launcher source untouched. The showcase retains navigation
 // and controls backed by sample data. Other desktop actions acknowledge a click.
 const controls = 'button, a[href], [role="button"], .pixel-select-option';
-const interactiveForms = '.catalog-search, .catalog-filter-fields, .multiplayer-page form, .home-custom-form, .loader-modify-page form';
+// The two editions share a drawer. Only the Bedrock drawer has an icon file input.
+const bedrockDrawer = '.version-inspector-drawer:has(input[type="file"])';
+const interactiveForms = [
+  '.catalog-search', '.catalog-filter-fields', '.multiplayer-page form',
+  '.home-custom-form', '.loader-modify-page form', `${bedrockDrawer} .inspector-rename-form`,
+].join(', ');
+const bedrockControls = [
+  '.bedrock-catalog button', '.bedrock-local button', '.bedrock-install-actions button',
+  '.bedrock-gdk-banner button', `${bedrockDrawer} button`,
+].join(', ');
 const visualControls = [
   '#sidebar-navigation button',
   '.sidebar-collapse',
@@ -14,6 +23,7 @@ const visualControls = [
   '.pixel-select-option',
   '.pixel-option-remove',
   '.pixel-search-clear',
+  '.pixel-number-step',
   '.theme-option',
   '.custom-palette-toggle',
   '.palette-reset',
@@ -57,7 +67,7 @@ const visualControls = [
   '.multiplayer-members-refresh',
 ].join(', ');
 const visualLabels = /^(?:选择角色 |选择 |切换模型|切换预览朝向|游戏设置 |查看 .+ 本地资源|显示 |仅显示收藏版本$|移除.+筛选$|移除分类筛选$|清空|上一页$|下一页$|返回|关闭$|编辑布局$|完成编辑$|重置筛选$|清除筛选$|筛选$|收起筛选$)/;
-const deepLabels = /^(?:查看 .+ (?:详情|日志)$|查看 Minecraft .+ 安装配置$|查看日志$|更多$|前往模组页面$|管理 )/;
+const deepLabels = /^(?:查看 .+ 详情$|查看 Minecraft .+ 安装配置$|查看日志$|更多$|前往模组页面$|管理 )/;
 
 type Interaction = 'visual' | 'success' | 'deep';
 function labelOf(control: Element) {
@@ -66,6 +76,8 @@ function labelOf(control: Element) {
 }
 function interactionOf(control: Element): Interaction {
   const label = labelOf(control);
+  if (control.matches(bedrockControls) || label === '确认卸载' || /^查看 .+ 日志$/.test(label))
+    return 'visual';
   if (['重新查看引导', '查看文件', '关闭对话框', '关闭错误提示', '下载 Java', '扫描', '手动添加',
     '修改加载器', '截图管理', '查看资源', '版本设置', '更新整合包'].includes(label))
     return 'visual';
@@ -90,7 +102,7 @@ function interactionOf(control: Element): Interaction {
 export function initializePreviewInteractions(notify: (message: string) => void) {
   const acknowledge = (control: Element) => {
     const label = labelOf(control);
-    if (control.closest('.onboarding-login-menu, .local-screenshot-row'))
+    if (control.closest('.onboarding-login-menu, .local-screenshot-row, .bedrock-testing-banner'))
       notify('请在桌面启动器中完成此操作');
     else notify(label ? `${label}成功` : '操作成功');
     // Action menus close normally, even though their desktop handlers are skipped.

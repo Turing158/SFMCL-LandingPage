@@ -80,6 +80,107 @@ export function MinecraftInstall({
     results.current?.scrollIntoView({ block: "start" });
   };
 
+  const content = (
+    <LoadingState loading={loading} label="正在加载 Minecraft 版本…">
+      {error ? (
+        <section className="panel has-surface" role="alert">
+          <PixelFrame />
+          <Empty
+            title="暂时无法获取版本"
+            description={error}
+            action={
+              <Button onClick={() => setRevision((value) => value + 1)}>
+                <RefreshCw size={16} />
+                重新获取列表
+              </Button>
+            }
+          />
+        </section>
+      ) : list.length ? (
+        <>
+          <CatalogItems
+            items={list.slice(
+              currentPage * pageSize,
+              (currentPage + 1) * pageSize,
+            )}
+            getKey={(version) => version.id}
+            view={view}
+            revision={`${filter}:${query}:${currentPage}`}
+          >
+            {(version) => (
+              <article key={version.id} className="catalog-project has-surface">
+                <PixelFrame />
+                <button
+                  className="catalog-project-info"
+                  aria-label={`查看 Minecraft ${version.id} 安装配置`}
+                  onClick={() => onSelect(version)}
+                >
+                  <MinecraftTypeIcon version={version} />
+                  <div className="catalog-project-copy">
+                    <div className="catalog-project-title">
+                      <h2>{version.id}</h2>
+                    </div>
+                    {view === "grid" && (
+                      <p>
+                        发布于{" "}
+                        <time dateTime={version.releaseTime}>
+                          {version.releaseTime.slice(0, 10)}
+                        </time>
+                      </p>
+                    )}
+                  </div>
+                </button>
+                {view === "list" && (
+                  <div className="catalog-project-footer">
+                    <p className="minecraft-release-date">
+                      发布于{" "}
+                      <time dateTime={version.releaseTime}>
+                        {version.releaseTime.slice(0, 10)}
+                      </time>
+                    </p>
+                  </div>
+                )}
+              </article>
+            )}
+          </CatalogItems>
+          <nav
+            className="pagination catalog-pagination"
+            aria-label="Minecraft 版本分页"
+          >
+            <Button
+              disabled={currentPage === 0}
+              onClick={() => goToPage(currentPage - 1)}
+            >
+              上一页
+            </Button>
+            <span
+              className="page-indicator catalog-page-indicator has-surface"
+              tabIndex={0}
+            >
+              <PixelFrame />
+              <span className="page-indicator-text">
+                第 {currentPage + 1} / {pages} 页
+              </span>
+            </span>
+            <Button
+              disabled={currentPage + 1 >= pages}
+              onClick={() => goToPage(currentPage + 1)}
+            >
+              下一页
+            </Button>
+          </nav>
+        </>
+      ) : (
+        <section className="panel has-surface">
+          <PixelFrame />
+          <Empty
+            title="没有找到匹配版本"
+            description="试试其他关键词或版本类型。"
+          />
+        </section>
+      )}
+    </LoadingState>
+  );
   return (
     <section
       className="minecraft-install catalog-layout"
@@ -105,108 +206,7 @@ export function MinecraftInstall({
         aria-busy={loading}
         tabIndex={0}
       >
-        <LoadingState loading={loading} label="正在加载 Minecraft 版本…">
-          {error ? (
-            <section className="panel has-surface" role="alert">
-              <PixelFrame />
-              <Empty
-                title="暂时无法获取版本"
-                description={error}
-                action={
-                  <Button onClick={() => setRevision((value) => value + 1)}>
-                    <RefreshCw size={16} />
-                    重新获取列表
-                  </Button>
-                }
-              />
-            </section>
-          ) : list.length ? (
-            <>
-              <CatalogItems
-                items={list.slice(
-                  currentPage * pageSize,
-                  (currentPage + 1) * pageSize,
-                )}
-                getKey={(version) => version.id}
-                view={view}
-                revision={`${filter}:${query}:${currentPage}`}
-              >
-                {(version) => (
-                  <article
-                    key={version.id}
-                    className="catalog-project has-surface"
-                  >
-                    <PixelFrame />
-                    <button
-                      className="catalog-project-info"
-                      aria-label={`查看 Minecraft ${version.id} 安装配置`}
-                      onClick={() => onSelect(version)}
-                    >
-                      <MinecraftTypeIcon version={version} />
-                      <div className="catalog-project-copy">
-                        <div className="catalog-project-title">
-                          <h2>{version.id}</h2>
-                        </div>
-                        {view === "grid" && (
-                          <p>
-                            发布于{" "}
-                            <time dateTime={version.releaseTime}>
-                              {version.releaseTime.slice(0, 10)}
-                            </time>
-                          </p>
-                        )}
-                      </div>
-                    </button>
-                    {view === "list" && (
-                      <div className="catalog-project-footer">
-                        <p className="minecraft-release-date">
-                          发布于{" "}
-                          <time dateTime={version.releaseTime}>
-                            {version.releaseTime.slice(0, 10)}
-                          </time>
-                        </p>
-                      </div>
-                    )}
-                  </article>
-                )}
-              </CatalogItems>
-              <nav
-                className="pagination catalog-pagination"
-                aria-label="Minecraft 版本分页"
-              >
-                <Button
-                  disabled={currentPage === 0}
-                  onClick={() => goToPage(currentPage - 1)}
-                >
-                  上一页
-                </Button>
-                <span
-                  className="page-indicator catalog-page-indicator has-surface"
-                  tabIndex={0}
-                >
-                  <PixelFrame />
-                  <span className="page-indicator-text">
-                    第 {currentPage + 1} / {pages} 页
-                  </span>
-                </span>
-                <Button
-                  disabled={currentPage + 1 >= pages}
-                  onClick={() => goToPage(currentPage + 1)}
-                >
-                  下一页
-                </Button>
-              </nav>
-            </>
-          ) : (
-            <section className="panel has-surface">
-              <PixelFrame />
-              <Empty
-                title="没有找到匹配版本"
-                description="试试其他关键词或版本类型。"
-              />
-            </section>
-          )}
-        </LoadingState>
+        {content}
       </div>
     </section>
   );

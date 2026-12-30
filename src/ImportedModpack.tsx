@@ -91,7 +91,7 @@ export default function ImportedModpack() {
               <br />
               装下整个新世界。
             </h2>
-            <p>导入、更新，也能制作和分享。</p>
+            <p>导入和更新 Java 版整合包，也能自己制作和分享。</p>
             <ol className="import-steps">
               <li>
                 <span>01</span>

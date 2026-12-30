@@ -28,6 +28,10 @@ import { PageTitle } from "../PageHeader";
 import { ProjectPage } from "./ProjectPage";
 import { MinecraftInstallPage } from "./MinecraftInstallPage";
 import { MinecraftInstall } from "./MinecraftInstall";
+import { BedrockCatalog } from "./BedrockCatalog";
+import { BedrockTestingBanner } from "./BedrockTestingBanner";
+import { BedrockInstallPage } from "./BedrockInstallPage";
+import { bedrockIcon, useBedrockCatalog } from "./bedrock";
 import { JavaDownloads } from "./JavaDownloads";
 import { CatalogView } from "./CatalogView";
 import { useCardListView } from "../useCardListView";
@@ -97,15 +101,24 @@ function ResourceCatalog() {
   const tab = route?.tab === "java" ? "minecraft" : (route?.tab ?? "minecraft");
   const datapackTarget = tab === "datapack" ? route?.datapackTarget : undefined;
   const isMinecraft = tab === "minecraft";
+  const windows = app.data.desktopCapabilities?.platform === "windows";
+  const bedrock = windows && isMinecraft && !!route?.bedrock;
   const [filters, setFilters] = useSessionState(
     "Resources.filters",
     initialFilters,
   );
   const [query, setQuery] = useSessionState("Resources.query", "");
-  const [minecraftQuery, setMinecraftQuery] = useSessionState(
+  const [javaQuery, setJavaQuery] = useSessionState(
     "Resources.minecraftQuery",
     "",
   );
+  const [bedrockQuery, setBedrockQuery] = useSessionState(
+    "Resources.bedrockQuery",
+    "",
+  );
+  const minecraftQuery = bedrock ? bedrockQuery : javaQuery;
+  const setMinecraftQuery = bedrock ? setBedrockQuery : setJavaQuery;
+  const catalog = useBedrockCatalog(bedrock, bedrockQuery);
   const [versionInput, setVersionInput] = useSessionState(
     "Resources.versionInput",
     "",
@@ -129,8 +142,24 @@ function ResourceCatalog() {
   const [retry, setRetry] = useState(0);
   const detail =
     app.route.page === "resources" ? app.route.resource : undefined;
+  const activeTab = bedrock ? "bedrock" : tab;
+  const tabs = [
+    { value: "minecraft", label: "Minecraft", icon: <Gamepad2 size={17} /> },
+    ...kinds.map(({ id, label, icon: Icon }) => ({
+      value: id,
+      label,
+      icon: <Icon size={17} />,
+    })),
+  ];
+  if (windows) {
+    tabs.push({
+      value: "bedrock",
+      label: "Minecraft 基岩版",
+      icon: <Gamepad2 size={17} />,
+    });
+  }
   const catalogContent = useTabContentTransition(
-    ["minecraft", ...kinds.map((kind) => kind.id)].indexOf(tab),
+    tabs.findIndex((item) => item.value === activeTab),
     !detail,
   );
   const root = useRef<HTMLElement>(null);
@@ -150,6 +179,7 @@ function ResourceCatalog() {
     app.navigate({
       page: "resources",
       tab,
+      ...(bedrock && { bedrock: true }),
       resource:
         datapackTarget && resource.kind === "project"
           ? { ...resource, gameVersion: datapackTarget.version.version }
@@ -157,7 +187,7 @@ function ResourceCatalog() {
       ...(datapackTarget && route ? { datapackTarget, returnTo: route } : {}),
     });
   };
-  const backToList = () => app.openResources(tab);
+  const backToList = () => app.navigate({ page: "resources", tab, bedrock });
   useLayoutEffect(() => {
     const page = root.current?.closest<HTMLElement>(".page");
     if (detail && page) page.scrollTop = 0;
@@ -187,8 +217,8 @@ function ResourceCatalog() {
   const changeFilters = (change: Partial<typeof filters>) =>
     setFilters((current) => ({ ...current, ...change, offset: 0 }));
   const changeTab = (value: string) => {
-    const next = value as ResourceTab;
-    app.openResources(next);
+    const next = value === "bedrock" ? "minecraft" : (value as ResourceTab);
+    app.navigate({ page: "resources", tab: next, bedrock: value === "bedrock" });
     if (next === tab) return;
     if (next !== "minecraft") {
       changeFilters({
@@ -312,7 +342,11 @@ function ResourceCatalog() {
           <SearchField
             label={isMinecraft ? "搜索可安装版本" : "搜索资源"}
             placeholder={
-              isMinecraft ? "搜索 Minecraft 版本…" : `搜索${kindLabel}…`
+              bedrock
+                ? "搜索基岩版版本…"
+                : isMinecraft
+                  ? "搜索 Minecraft 版本…"
+                  : `搜索${kindLabel}…`
             }
             value={isMinecraft ? minecraftQuery : query}
             onValueChange={(value) => {
@@ -342,11 +376,15 @@ function ResourceCatalog() {
         >
           {isMinecraft && <PixelFrame />}
           <ResourceImage
-            path={`/assets/DefaultGameIcon/${isMinecraft ? "Minecraft" : filters.source === "modrinth" ? "modrinth" : "curseForge"}.png`}
+            path={
+              bedrock
+                ? bedrockIcon
+                : `/assets/DefaultGameIcon/${isMinecraft ? "Minecraft" : filters.source === "modrinth" ? "modrinth" : "curseForge"}.png`
+            }
             alt=""
           />
           {isMinecraft ? (
-            <span>官方版本</span>
+            <span>{bedrock ? "基岩版" : "官方版本"}</span>
           ) : (
             <Select
               aria-label="资源来源"
@@ -371,25 +409,15 @@ function ResourceCatalog() {
           id="resource-center"
           label="资源中心分类"
           className="resource-center-tabs"
-          value={tab}
+          overlayScrollbar
+          value={activeTab}
           onValueChange={changeTab}
-          items={[
-            {
-              value: "minecraft",
-              label: "Minecraft",
-              icon: <Gamepad2 size={17} />,
-            },
-            ...kinds.map(({ id, label, icon: Icon }) => ({
-              value: id,
-              label,
-              icon: <Icon size={17} />,
-            })),
-          ]}
+          items={tabs}
         />
       </div>
       <TabPanel
         id="resource-center"
-        value={tab}
+        value={activeTab}
         className="resource-center-content"
       >
         <div
@@ -397,7 +425,16 @@ function ResourceCatalog() {
           className="resource-catalog"
           hidden={!!detail}
         >
-          {isMinecraft ? (
+          {bedrock && <BedrockTestingBanner />}
+          {bedrock ? (
+            <BedrockCatalog
+              catalog={catalog}
+              view={view}
+              onViewChange={setView}
+              query={bedrockQuery}
+              onSelect={(version) => openDetail({ kind: "bedrock", version })}
+            />
+          ) : isMinecraft ? (
             <MinecraftInstall
               query={minecraftQuery}
               view={view}
@@ -726,6 +763,13 @@ function ResourceCatalog() {
             </div>
           )}
         </div>
+        {bedrock && detail?.kind === "bedrock" && (
+          <BedrockInstallPage
+            key={detail.version.id}
+            version={detail.version}
+            catalog={catalog}
+          />
+        )}
         {detail?.kind === "minecraft" && (
           <MinecraftInstallPage
             key={detail.version.id}

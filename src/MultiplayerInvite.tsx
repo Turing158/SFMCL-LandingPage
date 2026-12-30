@@ -45,7 +45,7 @@ export default function MultiplayerInvite() {
         <div className="multiplayer-copy">
           <div className="multiplayer-label">
             <UsersRound size={18} aria-hidden="true" />
-            <span>联机，不止一种方式</span>
+            <span>Java 版好友联机</span>
           </div>
           <h2 id="multiplayer-title">
             好世界，

@@ -84,7 +84,7 @@ html.home-deck-open, .home-deck-open body { overflow: hidden; overscroll-behavio
 .home-deck .world-folders > div + div { margin-top: 5px; }
 .home-deck .world-folders small { margin-top: 0; }
 .home-deck .folder-icon { width: 26px; height: 26px; }
-.home-deck .folder-path { display: none; }
+.home-deck .folder-icon img { image-rendering: pixelated; }
 .home-deck .download-illustration { margin: 10px auto 0; padding: 6px 14px; min-height: 88px; }
 .home-deck .appearance-visual { height: 88px; margin: 10px 0 0; }
 .home-deck .palette-preview { height: 88px; }
@@ -320,7 +320,7 @@ html.home-deck-open, .home-deck-open body { overflow: hidden; overscroll-behavio
   .home-deck .hero-copy h1 { font-size: 30px; }
   .home-deck .hero-description { margin-top: 10px; }
   .home-deck .hero-meta { margin-top: 8px; }
-  .home-deck .platform-section .section-heading p { display: none; }
+  .home-deck .platform-section .section-heading p { margin-top: 6px; font-size: 14px; }
   .tech-grid { margin-top: 14px; }
   .tech-card { padding: 16px 14px; }
   .home-deck .feature-card { padding: 12px; }
@@ -344,6 +344,13 @@ html.home-deck-open, .home-deck-open body { overflow: hidden; overscroll-behavio
 @media (max-width: 380px), (min-width: 540px) and (max-width: 959px) and (max-height: 560px), (min-width: 1100px) and (max-width: 1200px) {
   .home-deck .hero-meta > span:last-child { display: none; }
 }
+@media (max-width: 380px) and (max-height: 610px) {
+  .home-deck .platform-section .section-heading { margin-bottom: 12px; }
+  .tech-card { padding: 10px 12px; }
+  .tech-card > svg { width: 22px; height: 22px; margin-bottom: 6px; }
+  .tech-card > strong { font-size: 22px; margin-bottom: 4px; }
+  .tech-card h3 { font-size: 12px; }
+}
 @media (min-width: 701px) and (max-height: 630px) {
   .deck-chapters { top: calc(50% + var(--deck-top) / 2); }
   .deck-chapter { height: min(44px, calc((100dvh - var(--deck-top)) / 10)); }
@@ -352,8 +359,15 @@ html.home-deck-open, .home-deck-open body { overflow: hidden; overscroll-behavio
   .home-deck .section { padding-block: 6px; }
   .home-deck .section-heading { margin-bottom: 10px; }
   .home-deck .section-heading h2, .home-deck .features-section .section-heading h2 { font-size: 24px; }
+  .home-deck .platform-section h2 br { display: none; }
+  .home-deck .platform-section .section-heading p { margin-top: 6px; font-size: 14px; }
+  .tech-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; }
+  .tech-card { padding: 14px; }
+  .tech-card > svg { width: 26px; height: 26px; margin-bottom: 8px; }
+  .tech-card > strong { font-size: 24px; margin-bottom: 6px; }
   .home-deck .features-section h2 br, .home-deck .feature-card h3,
-  .home-deck .quickstart-section .section-heading p, .home-deck .resource-card-copy p { display: none; }
+  .home-deck .quickstart-section .section-heading p { margin-top: 4px; font-size: 14px; }
+  .home-deck .resource-card-copy p { display: none; }
   .home-deck .feature-card { padding: 10px 14px; }
   .home-deck .feature-grid { gap: 8px; }
   .home-deck .feature-footnote, .home-deck .resource-footer { margin-top: 4px; }

@@ -19,6 +19,7 @@ import { createModpackPreview } from "./modpackPreview";
 import { networkProxyDefaults } from "./src/networkProxy";
 import { createLoaderPreview, javaPackages, sampleLoaders, searchJava } from "./runtimeSamples";
 import { createWorldPreview, sampleScreenshots } from "./worldPreview";
+import { createBedrockPreview } from "./bedrockPreview";
 
 // Only the browser/IPC boundary is adapted. The application components and CSS
 // are the original files, and all demo operations stay in this frame's memory.
@@ -55,6 +56,10 @@ const theme =
 const directory = "C:/Minecraft";
 const data: Bootstrap = {
   version: launcherVersion,
+  desktopCapabilities: {
+    platform: "windows", hardwareAccelerationSetting: true, hideToTray: true,
+    powershellAvailable: true,
+  },
   dataDir: "C:/SFMCL-T",
   backgroundPath: "/assets/minecraft-wiki/forest.webp",
   defaultDownloadCacheDir: "C:/SFMCL-T/downloads/cache",
@@ -181,9 +186,9 @@ let homeContent: HomeContentConfig = {
     { id: "builtin:notices", type: "notices", visible: true },
     {
       id: "showcase:guide", type: "info", visible: true,
-      title: "试试存档备份",
-      content: "版本管理 → 1.20.1-Fabric → 本地资源 → 存档",
-      note: "仅操作示例数据，刷新页面即可重置。",
+      title: "试试 Windows 基岩版",
+      content: "资源中心 → Minecraft 基岩版",
+      note: "安装和启动处于测试阶段。此处仅作模拟，刷新即可重置。",
     },
   ],
 };
@@ -194,13 +199,14 @@ const notices: Payload[] = [
     title: `SFMCL-T ${launcherVersion} 更新亮点`,
     category: "新版功能",
     content:
-      "缺少 Java 时，启动游戏会自动安装。\n\n打开版本的「更多操作」修改加载器、浏览截图，或到「设置 → 启动器设置 → 外观」为明暗模式分别调色。",
+      "在「版本管理 → 基岩版」查看已安装的游戏，点「更多操作」修改名称和图标。\n\n「设置 → 启动器设置 → 下载」支持最多 128 个同时连接，可用加减按钮调整。",
   },
 ];
 const hidden: string[] = [];
 const versionSettings = new Map<string, VersionSettings>();
 const copy = <T>(value: T): T => structuredClone(value);
 const launchSimulation = createLaunchSimulation(tasks);
+const bedrock = createBedrockPreview(launchSimulation.recordCompletedJob);
 const modpackPreview = createModpackPreview(versions, launchSimulation.recordCompletedJob);
 if (import.meta.hot) import.meta.hot.dispose(() => launchSimulation.dispose());
 const downloadFiles = new Map(tasks.downloads.map((download) => [
@@ -280,6 +286,28 @@ async function request(operation: string, payload: Payload) {
       return copy(data);
     case "tasks":
       return launchSimulation.getSnapshot();
+    case "bedrock.catalog":
+      return copy(bedrock.catalog());
+    case "bedrock.installed":
+      return copy(bedrock.scan());
+    case "bedrock.installGdkCore":
+      return bedrock.installGdkCore();
+    case "bedrock.openDeveloperSettings":
+      bedrock.enableDeveloperMode();
+      previewSuccess("已模拟开启开发人员模式，未更改系统设置");
+      return;
+    case "bedrock.install":
+      return bedrock.install(payload.id, payload.name, payload.downloadOnly, payload.currentId);
+    case "bedrock.customize":
+      return bedrock.customize(payload.id, payload.name, payload.icon);
+    case "bedrock.uninstall":
+      return bedrock.uninstall(payload.id);
+    case "bedrock.launch":
+      previewSuccess(bedrock.launch(payload.id));
+      return null;
+    case "bedrock.store":
+      previewSuccess("请在 Windows 桌面版中打开微软商店");
+      return;
     case "launch": {
       const version = versions.find((item) =>
         item.id === (payload.id || data.settings.activeVersion) &&

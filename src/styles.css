@@ -948,12 +948,6 @@ button.text-link {
   margin-left: auto;
   color: var(--green);
 }
-.folder-path {
-  display: block;
-  margin: 12px 0 0 23px;
-  color: var(--muted);
-  font-size: 9px;
-}
 .download-illustration {
   width: 85%;
   max-width: 390px;
@@ -1762,7 +1756,7 @@ button.text-link {
   color: var(--muted);
   padding: 0 35px 24px;
 }
-.faq-doc-link {
+.inline-doc-link {
   color: var(--green);
   text-decoration: underline;
   text-underline-offset: 3px;

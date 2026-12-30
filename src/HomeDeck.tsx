@@ -20,7 +20,7 @@ const pieces = [
   ".feature-card", ".resource-card", ".tech-card", ".loader-card", ".loader-rope", ".step", ".faq-list details",
   "h1", "h2", "h3", "h4", "p", "a", "button", "summary",
   ".hero-copy", ".launcher-preview-slot", ".avatar-stage", ".identity-card",
-  ".world-folders > div", ".folder-path", ".download-illustration > div",
+  ".world-folders > div", ".download-illustration > div",
   ".palette-stack", ".scene", ".floating-file",
   ".package-center", ".package-orbit", ".import-ready", ".art-cross",
   ".import-steps li", ".format-tags > span", ".hero-platform",

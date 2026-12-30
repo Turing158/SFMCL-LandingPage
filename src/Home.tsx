@@ -89,7 +89,7 @@ function Hero({ theme }: { theme: Theme }) {
             。
           </h1>
           <p className="hero-description">
-            自动装好 Java，和好友一起出发。
+            畅玩 Java 版，Windows 还可试用基岩版。
           </p>
           <div className="hero-buttons">
             <Link to="/download" className="button button-primary">
@@ -187,30 +187,27 @@ function Features({ theme }: { theme: Theme }) {
             <div className="world-folders">
               <div>
                 <span className="folder-icon">
-                  <Folder size={24} />
+                  <img src="./assets/DefaultGameIcon/Minecraft.png" alt="" width="24" height="24" />
                 </span>
                 <span>
-                  <strong>原版生存</strong>
-                  <small>Vanilla · 独立目录</small>
+                  <strong>Java 版</strong>
+                  <small>Fabric · 独立目录</small>
                 </span>
                 <Check size={16} />
               </div>
               <div>
                 <span className="folder-icon">
-                  <Layers3 size={24} />
+                  <img src="./assets/element/bedrock.png" alt="" width="24" height="24" />
                 </span>
                 <span>
-                  <strong>模组冒险</strong>
-                  <small>Fabric · 独立目录</small>
+                  <strong>基岩版（测试中）</strong>
+                  <small>Windows · UWP / GDK</small>
                 </span>
                 <Check size={16} />
               </div>
-              <span className="folder-path mono">
-                .minecraft / versions / your-world
-              </span>
             </div>
-            <h3>每个世界，各有空间。</h3>
-            <p>管理模组、备份存档，随时翻看截图。</p>
+            <h3>两个版本，分开管理。</h3>
+            <p>管理 Java 版存档，在 Windows 试用基岩版。</p>
           </article>
           <article className="feature-card download-feature">
             <div className="card-label">
@@ -237,7 +234,7 @@ function Features({ theme }: { theme: Theme }) {
               </div>
             </div>
             <h3>下载进度，心中有数。</h3>
-            <p>自动安装所需的 Java，集中查看进度。</p>
+            <p>下载、安装一起看，最多同时连接 128 路。</p>
           </article>
           <article
             className="feature-card appearance-feature"
@@ -335,7 +332,10 @@ function Platform() {
       <div className="container">
         <div className="section-heading centered">
           <h2>像素之下，<br />是扎实的准备。</h2>
-          <p>为 Minecraft Java 版而打造。</p>
+          <p>
+            三个平台都支持 Minecraft Java 版。Windows 还可
+            <Link to="/docs/bedrock" className="inline-doc-link">试用基岩版</Link>。
+          </p>
         </div>
         <div className="tech-grid">
           {technologies.map((item) => (
@@ -356,7 +356,7 @@ function Loaders() {
       <div className="container">
         <div className="section-heading centered">
           <h2>原版，或不止原版。</h2>
-          <p>安装时有六种选择，装好后也能修改。</p>
+          <p>Java 版有六种加载器可选，四种支持安装后修改。</p>
         </div>
         <div className="loader-ribbon" style={{ "--loader-count": loaders.length } as CSSProperties}>
           <div className="loader-ribbon-viewport">
@@ -420,7 +420,7 @@ function Resources() {
           </div>
           <span className="resource-source">
             <Compass size={16} />
-            连接 Modrinth 与 CurseForge
+            Java 版 · Modrinth 与 CurseForge
           </span>
         </div>
         <div className="resource-selector" aria-label="选择资源分类">
@@ -501,8 +501,8 @@ function QuickStart() {
       <div className="container">
         <div className="section-heading">
           <div>
-            <h2>三步，然后出发。</h2>
-            <p>首次打开时，跟着新手引导试一遍。</p>
+            <h2>三步启动 Java 版。</h2>
+            <p>想玩 Windows 基岩版？<Link to="/docs/bedrock" className="inline-doc-link">查看安装与启动指南</Link></p>
           </div>
         </div>
         <div className="steps-grid">
@@ -531,26 +531,26 @@ function QuickStart() {
 
 function Faq() {
   const questions: [string, ReactNode][] = [
-    ["支持哪些系统？", "支持 Windows 10 / 11、Ubuntu 等基于 Debian 的 Linux 发行版和 macOS 14 及以上版本。可在下载页按处理器架构选择安装包。"],
-    ["需要自己安装 Java 吗？", <>通常不用。启动器优先使用已有的兼容 Java，缺少时默认联网下载安装。也可以手动下载或添加本机环境，详见<Link to="/docs/java" className="faq-doc-link">Java 与启动设置</Link>。</>],
-    ["支持哪些登录方式？", <>支持 Microsoft、离线、LittleSkin 和第三方登录。离线皮肤仅在本机游戏中显示。详见<Link to="/docs/accounts" className="faq-doc-link">角色与登录</Link>。</>],
-    ["已有游戏可以导入吗？", <>可以。添加已有游戏目录或拖入整合包。已安装的版本也可以制作、导出或更新整合包。详见<Link to="/docs/modpacks" className="faq-doc-link">整合包指南</Link>。</>],
+    ["支持哪些系统和游戏版本？", <>Java 版支持 Windows 10 / 11、Ubuntu 等 Debian 系发行版和 macOS 14 及以上版本。<Link to="/docs/bedrock" className="inline-doc-link">基岩版</Link>仅限 Windows，安装和启动仍在测试中。</>],
+    ["需要自己安装 Java 吗？", <>Java 版优先使用本机环境，缺少时默认自动下载安装，详见<Link to="/docs/java" className="inline-doc-link">Java 与启动设置</Link>。基岩版无需 Java。</>],
+    ["支持哪些登录方式？", <>Java 版支持 Microsoft、离线、LittleSkin 和<Link to="/docs/accounts" className="inline-doc-link">第三方登录</Link>。基岩版需要相应的游戏许可，请在微软商店登录拥有游戏的账号。</>],
+    ["已有游戏可以导入吗？", <>Java 版可添加已有目录或<Link to="/docs/modpacks" className="inline-doc-link">导入整合包</Link>。Windows 已安装的基岩版会自动出现在「版本管理 → 基岩版」。</>],
     [
       "如何重新查看新手引导？",
-      <>在「设置 → 启动器设置 → 新手引导」点击「重新查看引导」，跟随提示认识登录、目录、Java 和启动入口。也可阅读<Link to="/docs" className="faq-doc-link">快速上手</Link>。</>,
+      <>在「设置 → 启动器设置 → 新手引导」点击「重新查看引导」，跟随提示认识登录、目录、Java 和启动入口。也可阅读<Link to="/docs" className="inline-doc-link">快速上手</Link>。</>,
     ],
     [
       "可以同时运行多个游戏吗？",
       <>
-        可以。点击「继续启动」可启动另一实例，展开进程列表可分别管理。隐藏到托盘会在启动进度达到 100% 后保存界面，重新显示后恢复操作；退出启动器后游戏继续运行。操作详见
-        <Link to="/docs/java" className="faq-doc-link">启动设置</Link>。
+        Java 版运行后点击「继续启动」即可多开，展开进程列表可分别管理。基岩版同一渠道只保留一个系统安装版本。Java 版多开详见
+        <Link to="/docs/java" className="inline-doc-link">启动设置</Link>。
       </>,
     ],
     [
       "如何和好友一起联机？",
       <>
-        房主对局域网开放世界，在「陶瓦联机」建房并分享邀请码。SFMCL 联机和自定义联机也可自动填写游戏端口。连接步骤与离线角色设置详见
-        <Link to="/docs/multiplayer" className="faq-doc-link">联机教程</Link>。
+        Java 版房主对局域网开放世界，在「陶瓦联机」建房并分享邀请码。SFMCL 联机和自定义联机也可自动填写游戏端口。连接步骤与离线角色设置详见
+        <Link to="/docs/multiplayer" className="inline-doc-link">联机教程</Link>。
       </>,
     ],
   ];
