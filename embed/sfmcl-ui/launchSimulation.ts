@@ -3,7 +3,7 @@ import { offlineLanModLoader } from "./src/offlineLan";
 
 const stages = [
   { name: "检查环境", detail: "正在检查角色、游戏版本与 Java 环境…", delay: 900 },
-  { name: "准备游戏文件", detail: "正在检查游戏文件与模组…", delay: 1400 },
+  { name: "准备游戏文件", detail: "正在检查游戏文件与运行库…", delay: 1400 },
   { name: "启动 Java", detail: "正在准备启动参数并启动游戏…", delay: 1800 },
   { name: "游戏运行", detail: "游戏已启动 · 祝你玩得开心", delay: 0 },
 ];
@@ -117,6 +117,7 @@ export function createLaunchSimulation(initial: Tasks) {
       update(id, (current) => ({
         ...current,
         status: wasRunning ? "completed" : "cancelled",
+        clearable: true,
         launch: { ...current.launch!, running: false },
         steps: current.steps.map((step, index) => step.status === "completed" ? step : {
           ...step,
@@ -132,6 +133,9 @@ export function createLaunchSimulation(initial: Tasks) {
 
   return {
     getSnapshot: () => snapshot,
+    updateTasks(change: (tasks: Tasks) => Tasks) {
+      snapshot = change(snapshot);
+    },
     recordCompletedJob(title: string, log = [title + "已完成"]) {
       const id = `showcase-job-${++sequence}`;
       const job: Job = {

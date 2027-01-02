@@ -6,6 +6,7 @@ const bedrockDrawer = '.version-inspector-drawer:has(input[type="file"])';
 const interactiveForms = [
   '.catalog-search', '.catalog-filter-fields', '.multiplayer-page form',
   '.home-custom-form', '.loader-modify-page form', `${bedrockDrawer} .inspector-rename-form`,
+  '.direct-download-dialog form',
 ].join(', ');
 const bedrockControls = [
   '.bedrock-catalog button', '.bedrock-local button', '.bedrock-install-actions button',
@@ -36,6 +37,8 @@ const visualControls = [
   '.catalog-search-submit',
   '.catalog-filter-toggle',
   '.job-toggle',
+  '.downloads-page button',
+  '.direct-download-dialog button',
   '.launch-switch',
   '.launch-primary',
   '.launch-process-stop',
@@ -77,6 +80,8 @@ function labelOf(control: Element) {
 function interactionOf(control: Element): Interaction {
   const label = labelOf(control);
   if (control.matches(bedrockControls) || label === '确认卸载' || /^查看 .+ 日志$/.test(label))
+    return 'visual';
+  if (/^(清理|重试|取消) /.test(label) && control.closest('.job-card, .download-card'))
     return 'visual';
   if (['重新查看引导', '查看文件', '关闭对话框', '关闭错误提示', '下载 Java', '扫描', '手动添加',
     '修改加载器', '截图管理', '查看资源', '版本设置', '更新整合包'].includes(label))

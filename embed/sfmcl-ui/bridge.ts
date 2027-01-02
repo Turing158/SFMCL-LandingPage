@@ -20,6 +20,8 @@ import { networkProxyDefaults } from "./src/networkProxy";
 import { createLoaderPreview, javaPackages, sampleLoaders, searchJava } from "./runtimeSamples";
 import { createWorldPreview, sampleScreenshots } from "./worldPreview";
 import { createBedrockPreview } from "./bedrockPreview";
+import { createDownloadPreview } from "./downloadPreview";
+import { directDownloadFile } from "./src/directDownload";
 
 // Only the browser/IPC boundary is adapted. The application components and CSS
 // are the original files, and all demo operations stay in this frame's memory.
@@ -147,13 +149,13 @@ const screenshots = new Map([versions[0], fabricVersion].map((v) => [v.id, sampl
 const loaderPreview = createLoaderPreview(versions);
 const tasks: Tasks = {
   jobs: [{
-    id: "showcase-install", title: "安装 Minecraft 1.21.4", status: "completed",
+    id: "showcase-install", title: "安装 Minecraft 1.21.4", status: "completed", clearable: true,
     steps: ["检查环境", "下载游戏", "安装完成"].map((name) => ({
       name, status: "completed", detail: "成功",
     })),
     currentStep: 2, log: ["Minecraft 1.21.4 安装成功"],
   }, {
-    id: "showcase-crash", title: "启动 1.20.1-Fabric（示例）", status: "failed",
+    id: "showcase-crash", title: "启动 1.20.1-Fabric（示例）", status: "failed", clearable: true,
     steps: [{ name: "启动 Java", status: "failed", detail: "Minecraft 异常退出" }],
     currentStep: 0, log: [],
     crashReport: {
@@ -162,16 +164,22 @@ const tasks: Tasks = {
       suggestions: ["在对应版本的本地模组中检查 Fabric API。", "安装与 Minecraft 版本匹配的依赖后重新启动。"],
       exitCode: 1, acknowledged: true,
     },
+  }, {
+    id: "showcase-retry", title: "安装 Fabric API（重试示例）", status: "failed",
+    clearable: true, retry: { kind: "modInstall" },
+    steps: [{ name: "安装模组", status: "failed", detail: "示例安装中断，可点击重试" }],
+    currentStep: 0, error: "此失败状态用于演示任务重试。", log: ["示例安装中断"],
   }],
-  downloads: ["Minecraft 1.21.4", "Fabric API", "Sodium"].map((title, i) => ({
+  downloads: ["Minecraft 1.21.4", "Fabric API", "Sodium", "资源文件（重试示例）"].map((title, i) => ({
     id: `showcase-download-${i}`,
     title,
-    status: i === 0 ? "running" : i === 1 ? "paused" : "completed",
+    status: i === 0 ? "running" : i === 1 ? "paused" : i === 2 ? "completed" : "failed",
     downloaded: i === 2 ? 104857600 : 67108864,
     total: 104857600,
     unknownSize: false,
     completed: i === 2 ? 80 : 51,
-    failed: 0,
+    failed: i === 3 ? 1 : 0,
+    error: i === 3 ? "示例连接中断，可点击重试" : undefined,
     fileCount: 80,
     speed: i === 0 ? 5242880 : 0,
     workers: i === 0 ? 8 : 0,
@@ -186,9 +194,9 @@ let homeContent: HomeContentConfig = {
     { id: "builtin:notices", type: "notices", visible: true },
     {
       id: "showcase:guide", type: "info", visible: true,
-      title: "试试 Windows 基岩版",
-      content: "资源中心 → Minecraft 基岩版",
-      note: "安装和启动处于测试阶段。此处仅作模拟，刷新即可重置。",
+      title: "试试直链下载与任务重试",
+      content: "下载中心 → 直链下载 / 重试",
+      note: "操作仅在浏览器中模拟，不会下载文件。刷新即可重置。",
     },
   ],
 };
@@ -199,7 +207,7 @@ const notices: Payload[] = [
     title: `SFMCL-T ${launcherVersion} 更新亮点`,
     category: "新版功能",
     content:
-      "在「版本管理 → 基岩版」查看已安装的游戏，点「更多操作」修改名称和图标。\n\n「设置 → 启动器设置 → 下载」支持最多 128 个同时连接，可用加减按钮调整。",
+      "在「下载中心」点击「直链下载」，填写 HTTP / HTTPS 文件链接和示例保存位置，体验下载队列。\n\n点击失败下载或操作任务的「重试」，可查看模拟进度与完成状态。加入 SFMCL 联机或自定义房间后，还会显示游戏多人列表中的房间名称。",
   },
 ];
 const hidden: string[] = [];
@@ -226,6 +234,8 @@ const downloadFiles = new Map(tasks.downloads.map((download) => [
     };
   }),
 ]));
+const downloads = createDownloadPreview(launchSimulation, downloadFiles);
+if (import.meta.hot) import.meta.hot.dispose(() => downloads.dispose());
 const gameSettings = () => copy(data.settings);
 // Removing an entry from the picker does not uninstall it. A scan can find it again.
 const installedJava = new Set(data.settings.javaPaths);
@@ -333,11 +343,25 @@ async function request(operation: string, payload: Payload) {
       });
     }
     case "jobs.cancel":
-      return launchSimulation.cancel(payload.id);
+      return launchSimulation.getSnapshot().jobs.find((job) => job.id === payload.id)?.launch
+        ? launchSimulation.cancel(payload.id) : downloads.cancelJob(payload.id);
+    case "jobs.clear":
+      return downloads.clearJob(payload.id);
+    case "jobs.retry":
+      return downloads.retryJob(payload.id);
+    case "downloads.control":
+      return downloads.control(payload.id, payload.action);
+    case "downloads.folder.open":
+      previewSuccess("此处为模拟下载，未保存文件；请在桌面启动器中打开下载目录");
+      return;
     case "downloads.files":
-      return copy((downloadFiles.get(payload.id) || []).slice(
-        payload.offset || 0, (payload.offset || 0) + 100,
-      ));
+      return copy(downloads.files(payload.id, payload.offset || 0));
+    case "resources.download": {
+      if (payload.kind !== "file") throw new Error("请在桌面启动器中下载此资源");
+      const file = directDownloadFile(payload.file?.url || "", payload.file?.path || "");
+      if (!payload.directory) throw new Error("请选择下载保存位置。");
+      return downloads.queue(file, payload.directory, `直链下载 · ${file.path}`);
+    }
     case "settings.save":
       data.settings = copy(payload as Settings);
       previewSuccess("设置修改成功");
@@ -441,6 +465,7 @@ async function request(operation: string, payload: Payload) {
         role: hosting ? "host" : "guest", name: `${payload.name || "周末的生存世界"}（示例）`,
         gameVersion: hosting ? host?.launch?.gameVersion || selected?.version || "" : "1.21.4",
         address: hosting ? null : "127.0.0.1:51234", worldOpen: true,
+        lanDiscoveryName: !hosting && service !== "terracotta" ? "SFMCL 联机 · 周末的生存世界（示例）" : undefined,
         inviteCode: hosting ? code : null,
         members: [
           { id: "showcase-local", name: (hosting && host?.launch?.playerName) ||
@@ -684,6 +709,10 @@ runtime.__TAURI_INTERNALS__ = {
       return;
     }
     if (command === "plugin:dialog|open" || command === "plugin:dialog|save") {
+      if (args.options?.title === "选择下载保存位置") {
+        previewSuccess("已选择示例目录，不会访问本地文件");
+        return "C:/SFMCL-T/downloads/showcase";
+      }
       previewSuccess("请在桌面启动器中选择本地文件");
       return null;
     }

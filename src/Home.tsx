@@ -230,11 +230,11 @@ function Features({ theme }: { theme: Theme }) {
                 <span>
                   <ShieldCheck size={13} /> 文件校验
                 </span>
-                <span>暂停 / 继续 / 重试</span>
+                <span>直链下载 / 失败重试</span>
               </div>
             </div>
             <h3>下载进度，心中有数。</h3>
-            <p>下载、安装一起看，最多同时连接 128 路。</p>
+            <p>直链加入队列，下载与安装失败后可重试。</p>
           </article>
           <article
             className="feature-card appearance-feature"
@@ -549,7 +549,7 @@ function Faq() {
     [
       "如何和好友一起联机？",
       <>
-        Java 版房主对局域网开放世界，在「陶瓦联机」建房并分享邀请码。SFMCL 联机和自定义联机也可自动填写游戏端口。连接步骤与离线角色设置详见
+        房主开放 Java 版世界并分享邀请码。加入 SFMCL 或自定义房间后，可从游戏多人列表进入，也能复制地址直连。具体步骤详见
         <Link to="/docs/multiplayer" className="inline-doc-link">联机教程</Link>。
       </>,
     ],
